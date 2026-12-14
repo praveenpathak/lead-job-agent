@@ -280,6 +280,19 @@
   .onboarding-hero h3 { margin:0 0 6px; font-size:19px; color:var(--txt); }
   .onboarding-hero p { margin:0 0 18px; font-size:13px; color:var(--muted); max-width:560px; margin-left:auto; margin-right:auto; }
 
+  /* Mini CRM Kanban & Analytics */
+  .kanban-board { display:grid; grid-template-columns:repeat(5, minmax(220px, 1fr)); gap:12px; overflow-x:auto; padding-bottom:10px; margin-top:12px; }
+  .kanban-col { background:#f8fafc; border:1px solid var(--bd); border-radius:12px; padding:10px; min-height:340px; display:flex; flex-direction:column; gap:8px; transition:background .15s, border-color .15s; }
+  .kanban-col.drag-over { border-color:var(--acc); background:#eef2ff; }
+  .kanban-col-hdr { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:700; padding-bottom:6px; border-bottom:1px solid var(--bd); }
+  .kanban-card { background:#ffffff; border:1px solid var(--bd); border-radius:10px; padding:10px; box-shadow:var(--shadow); cursor:grab; font-size:12px; }
+  .kanban-card:active { cursor:grabbing; opacity:.85; }
+  .analytics-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:16px; }
+  .analytics-card { background:#ffffff; border:1px solid var(--bd); border-radius:14px; padding:16px; box-shadow:var(--shadow); }
+  .analytics-two-col { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px; margin-bottom:14px; }
+  .funnel-bar-bg { height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin-top:4px; }
+  .funnel-bar-fill { height:100%; border-radius:99px; transition:width .35s ease; }
+
   /* Dark Mode Theme */
   body.dark {
     --bg:#0b1120; --panel:#0f172a; --card:#1e293b; --card2:#1e293b;
@@ -311,6 +324,9 @@
   body.dark .ms-item:hover { background:#334155; }
   body.dark #log, body.dark #jlog, body.dark #clog { background:#0f172a; color:#cbd5e1; border-color:#334155; }
   body.dark .onboarding-hero { background:linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%) !important; }
+  body.dark .kanban-col { background:#1e293b !important; border-color:#334155 !important; }
+  body.dark .kanban-card, body.dark .analytics-card { background:#0f172a !important; border-color:#334155 !important; color:var(--txt) !important; }
+  body.dark .funnel-bar-bg { background:#334155 !important; }
 </style>
 </head>
 <body>
@@ -326,6 +342,7 @@
         <div class="tab" data-p="check">🔍 Check My URL List</div>
         <div class="tab" data-p="jobs">💼 Remote Jobs</div>
         <div class="tab" data-p="apps">📋 My Applications</div>
+        <div class="tab" data-p="analytics">📈 Analytics</div>
         <div class="tab" data-p="profile">👤 My Profile</div>
         <div class="tab" data-p="admin" id="adminNavTab" style="display:none;color:#7c3aed;background:#faf5ff;border:1px solid #e9d5ff">👑 Super Admin</div>
       </div>
@@ -362,6 +379,7 @@
           <span>⚡</span>
           <span id="headerQuotaLabel">10 / 10 Leads Left</span>
         </div>
+        <button type="button" id="headerBellBtn" class="sec" onclick="openDueList()" style="padding:5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:5px" title="Today's Follow-up Reminders">🔔 <span id="headerBellCount">0</span></button>
         <a href="https://docs.google.com/spreadsheets/d/1qyaz_ecGGaj80m6r207WKzYuytHO53r91MMnyHWmQBQ/edit?usp=sharing" target="_blank" style="text-decoration:none">
           <button type="button" class="sec" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12px;color:#047857;background:#ecfdf5;border-color:#a7f3d0">
             📊 Open Connected Sheet
@@ -610,10 +628,32 @@
       <button class="sec" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
       <button class="sec" onclick="restoreSyncCode()">📥 Restore Sync Code</button>
       <button class="sec" onclick="openCallScript()">📞 Call Script</button>
+      <div style="display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#f8fafc">
+        <button type="button" id="btnAppsTable" onclick="setAppsViewMode('table')" style="padding:6px 10px;font-size:12px;background:var(--acc);color:#fff;border:none;border-radius:0;box-shadow:none">📋 Table</button>
+        <button type="button" id="btnAppsKanban" onclick="setAppsViewMode('kanban')" class="sec" style="padding:6px 10px;font-size:12px;border:none;border-radius:0;box-shadow:none">📊 CRM Kanban</button>
+      </div>
       <label class="chk"><select id="appFilter" onchange="renderApps()" style="min-width:160px"><option value="">All</option><option>Job</option><option>Lead</option><option value="DUE">⏰ Follow-up Due (3d+)</option></select></label>
     </div>
     <div class="stats" id="astats"></div>
-    <div class="wrap"><table id="atable"></table></div>
+    <div class="wrap" id="atableWrap"><table id="atable"></table></div>
+    <div id="appsKanbanWrap" class="kanban-board" style="display:none"></div>
+  </section>
+
+  <!-- ANALYTICS -->
+  <section class="panel" id="analytics">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div>
+        <h3 style="margin:0;font-size:17px">📈 Outreach &amp; Revenue Analytics</h3>
+        <span class="small">Live conversion funnel, outreach channels, pipeline &amp; last 7 days activity</span>
+      </div>
+      <button type="button" class="sec" onclick="renderAnalytics()">↻ Refresh Analytics</button>
+    </div>
+    <div class="analytics-grid" id="analyticsKpis"></div>
+    <div class="analytics-two-col">
+      <div class="analytics-card" id="analyticsFunnel"></div>
+      <div class="analytics-card" id="analyticsChannels"></div>
+    </div>
+    <div class="analytics-card" id="analyticsDailyChart"></div>
   </section>
 
   <!-- PROFILE -->
@@ -1874,6 +1914,7 @@ document.querySelectorAll('.tab').forEach((t) => t.onclick = () => {
   t.classList.add('active'); $(t.dataset.p).classList.add('active');
   if ($('pageTitle')) $('pageTitle').textContent = t.textContent;
   if (t.dataset.p === 'apps') loadApps();
+  if (t.dataset.p === 'analytics') renderAnalytics();
   if (t.dataset.p === 'profile') loadProfile();
   if (t.dataset.p === 'admin') loadAdminData();
 });
@@ -3995,27 +4036,64 @@ async function submitBulkQA() {
 }
 
 function isDue(a) {
-  if (!['Pitched', 'Applied'].includes(a.status) || !a.updatedAt) return false;
+  if (!a || ['Won', 'Rejected'].includes(a.status)) return false;
+  if (a.nextFollowUpDate) {
+    const dueMs = new Date(a.nextFollowUpDate + 'T00:00:00').getTime();
+    if (!Number.isNaN(dueMs)) return dueMs <= Date.now();
+  }
+  if (!['Pitched', 'Applied', 'Follow-up'].includes(a.status) || !a.updatedAt) return false;
   return (Date.now() - new Date(a.updatedAt).getTime()) > 3 * 86400 * 1000;
 }
+
+let currentFollowUpIdx = null;
+function setFollowUpTemplate(idx, stage = 'day3') {
+  const a = data.apps[idx];
+  if (!a) return;
+  const biz = (a.title || 'Your Business').replace(/\s*\([^)]+\)$/, '');
+  const sender = getActiveSender();
+  const phonePart = sender.phone ? ` | ${sender.phone}` : '';
+
+  ['fuStage1', 'fuStage3', 'fuStage7'].forEach((id) => { if ($(id)) $(id).className = 'sec'; });
+  if (stage === 'day1') {
+    if ($('fuStage1')) $('fuStage1').className = '';
+    if ($('m_body_lbl')) $('m_body_lbl').textContent = 'Day-1 Follow-Up (Soft Nudge)';
+    $('m_subject').value = `Quick check — ${biz}`;
+    $('m_body').value = `Hi ${biz} Team,\n\nHope your week is going well! Just making sure my note from yesterday landed in the right inbox.\n\nIf you'd like me to share that free 2-minute website & growth preview, simply reply "Yes"!\n\nWarm regards,\n${sender.name}\n${sender.email}${phonePart}`;
+  } else if (stage === 'day7') {
+    if ($('fuStage7')) $('fuStage7').className = '';
+    if ($('m_body_lbl')) $('m_body_lbl').textContent = 'Day-7 Follow-Up (Final Breakup Nudge)';
+    $('m_subject').value = `Closing the loop — ${biz}`;
+    $('m_body').value = `Hi ${biz} Team,\n\nSince I haven't heard back, I'll assume improving online enquiries isn't a priority this month — totally okay!\n\nI'll close your audit file for now. Feel free to message anytime whenever you're ready to boost calls & WhatsApp leads.\n\nWishing ${biz} great success ahead,\n${sender.name}\n${sender.email}${phonePart}`;
+  } else {
+    if ($('fuStage3')) $('fuStage3').className = '';
+    if ($('m_body_lbl')) $('m_body_lbl').textContent = 'Day-3 Follow-Up (Value & Audit Reminder — +70% Reply Rate)';
+    $('m_subject').value = `Re: Quick follow-up — ${biz}`;
+    $('m_body').value = `Hi ${biz} Team,\n\nJust floating this back to the top of your inbox in case my last note got buried.\n\nHappy to send over that free 2-minute fix/growth checklist whenever you have a moment — just reply "Yes"!\n\nWarm regards,\n${sender.name}\n${sender.email}${phonePart}`;
+  }
+}
+
 function openFollowUp(idx) {
   const a = data.apps[idx];
+  if (!a) return;
+  currentFollowUpIdx = idx;
   if ($('m_preview_card')) $('m_preview_card').style.display = 'none';
+  if ($('m_tech_audit_box')) $('m_tech_audit_box').style.display = 'none';
   if ($('m_tabs')) $('m_tabs').style.display = 'none';
   $('m_toneWrap').style.display = 'none';
   if ($('m_to_wrap')) $('m_to_wrap').style.display = 'block';
   if ($('m_subject_wrap')) $('m_subject_wrap').style.display = 'block';
   if ($('m_to_lbl')) $('m_to_lbl').textContent = 'To';
-  if ($('m_body_lbl')) $('m_body_lbl').textContent = 'Day-3 Follow-Up Message (Boosts client replies by 70%)';
   $('m_title').textContent = `Follow-up: ${a.title}`;
-  $('m_info').innerHTML = `${esc(a.url)} · Last contacted: ${new Date(a.updatedAt).toLocaleDateString()}`;
+  $('m_info').innerHTML = `${esc(a.url)} · Last contacted: ${new Date(a.updatedAt).toLocaleDateString()}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <button type="button" id="fuStage1" class="sec" onclick="setFollowUpTemplate(${idx}, 'day1')" style="padding:4px 10px;font-size:11.5px">Day 1: Soft Nudge</button>
+      <button type="button" id="fuStage3" onclick="setFollowUpTemplate(${idx}, 'day3')" style="padding:4px 10px;font-size:11.5px">Day 3: Value &amp; Audit</button>
+      <button type="button" id="fuStage7" class="sec" onclick="setFollowUpTemplate(${idx}, 'day7')" style="padding:4px 10px;font-size:11.5px">Day 7: Final Breakup</button>
+    </div>`;
   $('m_to').value = /@/.test(a.company || '') ? a.company : '';
-  $('m_subject').value = `Re: Quick follow-up — ${a.title.replace(/\s*\([^)]+\)$/, '')}`;
-  const sender = getActiveSender();
-  const phonePart = sender.phone ? ` | ${sender.phone}` : '';
-  const fText = `Hi ${a.title.replace(/\s*\([^)]+\)$/, '')} Team,\n\nJust floating this back to the top of your inbox in case my last note got buried.\n\nHappy to send over that free 2-minute fix/growth checklist whenever you have a moment — just reply "Yes"!\n\nWarm regards,\n${sender.name}\n${sender.email}${phonePart}`;
-  $('m_body').value = fText;
-  currentTrack = { ...a, status: 'Pitched' };
+  setFollowUpTemplate(idx, 'day3');
+  const fText = $('m_body').value;
+  currentTrack = { ...a, status: 'Follow-up' };
 
   const phoneMatch = (a.company + ' ' + (a.notes || '')).match(/\+?\d[\d\s-]{7,15}\d/);
   const waDigits = phoneMatch ? phoneMatch[0].replace(/\D/g, '') : '';
@@ -4027,7 +4105,7 @@ function openFollowUp(idx) {
     ${waUrl ? `<a target="_blank" href="${esc(waUrl)}" onclick="autoTrack()"><button type="button" style="background:#059669;color:#fff;font-weight:700">💬 Follow-up on WhatsApp</button></a>` : ''}
     <button class="sec" type="button" onclick="autoTrack();openMailto()">Mail App</button>
     <button class="sec" type="button" onclick="trackApp(currentTrack)">✔ Mark Followed Up</button>`;
-  $('m_steps').innerHTML = 'Sending a polite follow-up updates the date automatically and moves the deal forward.';
+  $('m_steps').innerHTML = 'Choose Day 1, Day 3, or Day 7 stage above — sending updates the date automatically and moves the deal forward.';
   $('modal').style.display = 'flex';
 }
 function openCallScript() {
@@ -4069,6 +4147,93 @@ async function updateAppDeal(url, deal) {
   try { await fetch('/api/applications', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ url, deal: Number(deal) || 0 }) }); } catch {}
   renderApps();
 }
+
+async function updateAppFollowUpDate(url, nextFollowUpDate) {
+  const i = data.apps.findIndex((a) => a.url === url);
+  if (i >= 0) {
+    data.apps[i].nextFollowUpDate = nextFollowUpDate || '';
+    data.apps[i].updatedAt = new Date().toISOString();
+    lsSet(getUserAppsKey(), data.apps);
+    try { await fetch('/api/applications', { method: 'POST', headers: authHeaders(), body: JSON.stringify(data.apps[i]) }); } catch {}
+  }
+  renderApps();
+  showToast('📅 Follow-up date updated!');
+}
+
+let appsViewMode = lsGet('appsViewMode', 'table');
+function setAppsViewMode(mode) {
+  appsViewMode = mode === 'kanban' ? 'kanban' : 'table';
+  lsSet('appsViewMode', appsViewMode);
+  const isTable = appsViewMode === 'table';
+  const bt = $('btnAppsTable'), bk = $('btnAppsKanban');
+  if (bt && bk) {
+    bt.style.background = isTable ? 'var(--acc)' : '#ffffff';
+    bt.style.color = isTable ? '#fff' : '#334155';
+    bk.style.background = isTable ? '#ffffff' : 'var(--acc)';
+    bk.style.color = isTable ? '#334155' : '#fff';
+  }
+  if ($('atableWrap')) $('atableWrap').style.display = isTable ? 'block' : 'none';
+  if ($('appsKanbanWrap')) $('appsKanbanWrap').style.display = isTable ? 'none' : 'grid';
+  renderApps();
+}
+
+function onKanbanDragStart(e, url) {
+  e.dataTransfer.setData('text/plain', url);
+}
+
+function onKanbanDrop(e, targetStatus) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const url = e.dataTransfer.getData('text/plain');
+  if (url) {
+    updateAppStatus(url, targetStatus);
+    showToast(`📊 Moved lead to "${targetStatus}"`);
+  }
+}
+
+function renderAppsKanban(list) {
+  const wrap = $('appsKanbanWrap');
+  if (!wrap) return;
+  const cols = [
+    { id: 'Applied', label: '🆕 New / Applied', match: ['New', 'Applied'], color: '#475569' },
+    { id: 'Pitched', label: '📨 Pitched', match: ['Pitched'], color: '#4f46e5' },
+    { id: 'Replied', label: '💬 Follow-up / Replied', match: ['Replied', 'Follow-up'], color: '#d97706' },
+    { id: 'Interview', label: '📅 Meeting / Proposal', match: ['Interview', 'Meeting', 'Offer'], color: '#0284c7' },
+    { id: 'Won', label: '🏆 Deals Won', match: ['Won'], color: '#059669' }
+  ];
+
+  wrap.innerHTML = cols.map((col) => {
+    const items = list.filter(([a]) => col.match.includes(a.status));
+    const colSum = items.reduce((s, [a]) => s + (Number(a.deal) || 0), 0);
+    return `
+      <div class="kanban-col" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="onKanbanDrop(event, '${col.id}')">
+        <div class="kanban-col-hdr" style="color:${col.color}">
+          <span>${col.label} (${items.length})</span>
+          <span style="font-size:11px;font-weight:700">$${colSum.toLocaleString()}</span>
+        </div>
+        ${items.length ? items.map(([a, i]) => {
+          const due = isDue(a);
+          return `<div class="kanban-card" draggable="true" ondragstart="onKanbanDragStart(event, ${JSON.stringify(a.url).replace(/"/g, '&quot;')})">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px;margin-bottom:4px">
+              <a target="_blank" href="${esc(a.url)}" style="font-weight:700;font-size:12.5px;line-height:1.3">${esc(a.title)}</a>
+              ${due ? '<span class="pill op" style="font-size:10px;padding:1px 6px">⏰ Due</span>' : ''}
+            </div>
+            <div class="small" style="font-size:11px;margin-bottom:6px">${esc(a.company || a.location || '')}</div>
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+              <span class="small">Deal $</span>
+              <input type="number" min="0" value="${esc(a.deal || '')}" placeholder="0" onchange="updateAppDeal(${JSON.stringify(a.url).replace(/"/g, '&quot;')}, this.value)" style="width:70px;min-width:0;padding:3px 6px;font-size:11.5px" />
+              <input type="date" value="${esc(a.nextFollowUpDate || '')}" onchange="updateAppFollowUpDate(${JSON.stringify(a.url).replace(/"/g, '&quot;')}, this.value)" title="Next Follow-up Date" style="flex:1;min-width:0;padding:3px 5px;font-size:11px" />
+            </div>
+            <div style="display:flex;gap:4px;justify-content:space-between;align-items:center">
+              <button type="button" class="sec" style="padding:3px 8px;font-size:11px;flex:1" onclick="openFollowUp(${i})">↩ Follow-up</button>
+              <button type="button" class="sec" style="padding:3px 7px;font-size:11px" onclick="delApp(${JSON.stringify(a.url).replace(/"/g, '&quot;')})">🗑</button>
+            </div>
+          </div>`;
+        }).join('') : '<div class="small" style="text-align:center;padding:30px 8px;opacity:.7">Drop cards here</div>'}
+      </div>`;
+  }).join('');
+}
+
 function openDueList() {
   document.querySelector('.tab[data-p="apps"]').click();
   $('appFilter').value = 'DUE'; renderApps();
@@ -4076,18 +4241,27 @@ function openDueList() {
 function renderApps() {
   const f = $('appFilter').value;
   const dueCount = data.apps.filter(isDue).length;
+  const bellCount = $('headerBellCount');
+  const bellBtn = $('headerBellBtn');
+  if (bellCount) bellCount.textContent = dueCount;
+  if (bellBtn) {
+    bellBtn.style.background = dueCount > 0 ? '#fef3c7' : '';
+    bellBtn.style.color = dueCount > 0 ? '#92400e' : '';
+    bellBtn.style.borderColor = dueCount > 0 ? '#f59e0b' : '';
+  }
+
   const db = $('dueBanner');
   if (db) {
     if (dueCount > 0) {
       db.style.display = 'flex';
-      db.innerHTML = `<span style="display:flex;align-items:center;gap:8px">⏰ <b>${dueCount} client(s)</b> need a follow-up today (3+ days since last pitch). Following up increases client reply rate by 70%!</span><button class="sec" style="padding:6px 14px;font-size:12px;font-weight:700;color:#92400e;background:#fef3c7;border-color:#f59e0b" onclick="openDueList()">View &amp; Pitch Follow-ups (1-Click)</button>`;
+      db.innerHTML = `<span style="display:flex;align-items:center;gap:8px">⏰ <b>${dueCount} client(s)</b> need a follow-up today. Following up increases client reply rate by 70%!</span><button class="sec" style="padding:6px 14px;font-size:12px;font-weight:700;color:#92400e;background:#fef3c7;border-color:#f59e0b" onclick="openDueList()">View &amp; Pitch Follow-ups (1-Click)</button>`;
     } else db.style.display = 'none';
   }
   const list = data.apps.map((a, i) => [a, i]).filter(([a]) => f === 'DUE' ? isDue(a) : (!f || a.kind === f));
-  const thead = '<tr><th>Type</th><th>Title &amp; Call Notes</th><th>Company / Email</th><th>Deal ($)</th><th>Status</th><th>Date</th><th></th></tr>';
+  const thead = '<tr><th>Type</th><th>Title &amp; Call Notes</th><th>Company / Email</th><th>Deal ($)</th><th>Status</th><th>Next Follow-up</th><th>Updated</th><th></th></tr>';
   
   if (!list.length) {
-    $('atable').innerHTML = thead + `<tr><td colspan="7" style="text-align:center;padding:45px 20px;background:#f8fafc;color:var(--txt)">
+    $('atable').innerHTML = thead + `<tr><td colspan="8" style="text-align:center;padding:45px 20px;background:#f8fafc;color:var(--txt)">
       <div style="font-size:26px;margin-bottom:8px">📭 Abhi koi records nahi dikh rahe hain</div>
       <div style="font-size:13.5px;color:var(--muted);max-width:560px;margin:0 auto 16px;line-height:1.55">
         <b>Subha wale pitches nahi dikh rahe?</b> Render free tier server restart hone par container reset ho jata hai, aur browser storage device-dependent hoti hai.<br><br>
@@ -4106,10 +4280,11 @@ function renderApps() {
       <td class="small">${esc(a.company)}<br>${esc(a.location)}</td>
       <td><input type="number" min="0" value="${esc(a.deal || '')}" placeholder="0" onchange="updateAppDeal(${JSON.stringify(a.url)}, this.value)" style="width:78px;min-width:78px;padding:5px 8px;font-size:12px" /></td>
       <td><select onchange="updateAppStatus(${JSON.stringify(a.url)}, this.value)" style="min-width:115px">
-        ${['Applied','Pitched','Replied','Interview','Offer','Won','Rejected'].map((s) => `<option ${a.status===s?'selected':''}>${s}</option>`).join('')}
+        ${['Applied','Pitched','Follow-up','Replied','Meeting','Interview','Offer','Won','Rejected'].map((s) => `<option ${a.status===s?'selected':''}>${s}</option>`).join('')}
       </select></td>
+      <td><input type="date" value="${esc(a.nextFollowUpDate || '')}" onchange="updateAppFollowUpDate(${JSON.stringify(a.url)}, this.value)" style="min-width:130px;padding:5px 7px;font-size:12px" /></td>
       <td class="small">${a.updatedAt ? new Date(a.updatedAt).toLocaleDateString() : ''}</td>
-      <td>${due || a.status === 'Pitched' ? `<button class="sec" style="padding:5px 9px;font-size:12px" onclick="openFollowUp(${i})">↩ Follow-up</button> ` : ''}<button class="sec" style="padding:5px 9px;font-size:12px" onclick="delApp(${JSON.stringify(a.url)})">🗑</button></td></tr>`;
+      <td>${due || a.status === 'Pitched' || a.status === 'Follow-up' ? `<button class="sec" style="padding:5px 9px;font-size:12px" onclick="openFollowUp(${i})">↩ Follow-up</button> ` : ''}<button class="sec" style="padding:5px 9px;font-size:12px" onclick="delApp(${JSON.stringify(a.url)})">🗑</button></td></tr>`;
     }).join('');
   }
   const pipe = data.apps.filter((a) => !['Rejected','Won'].includes(a.status)).reduce((s, a) => s + (Number(a.deal) || 0), 0);
@@ -4117,8 +4292,97 @@ function renderApps() {
   $('astats').innerHTML = `<div class="stat"><b>${data.apps.length}</b> total tracked</div>
     <div class="stat"><b>${data.apps.filter((a) => a.kind === 'Job').length}</b> jobs</div>
     <div class="stat"><b>${data.apps.filter((a) => a.kind === 'Lead').length}</b> leads pitched</div>
-    <div class="stat" style="border-left:4px solid #f59e0b"><b>${dueCount}</b> follow-ups due (3d+)</div>
+    <div class="stat" style="border-left:4px solid #f59e0b"><b>${dueCount}</b> follow-ups due</div>
     <div class="stat" style="border-left:4px solid #10b981"><b>$${pipe.toLocaleString()}</b> pipeline · <b>$${won.toLocaleString()}</b> won</div>`;
+
+  if ($('atableWrap')) $('atableWrap').style.display = appsViewMode === 'kanban' ? 'none' : 'block';
+  if ($('appsKanbanWrap')) $('appsKanbanWrap').style.display = appsViewMode === 'kanban' ? 'grid' : 'none';
+  renderAppsKanban(list);
+  if (typeof renderAnalytics === 'function') renderAnalytics();
+}
+
+function renderAnalytics() {
+  const kpisEl = $('analyticsKpis');
+  const funnelEl = $('analyticsFunnel');
+  const chEl = $('analyticsChannels');
+  const chartEl = $('analyticsDailyChart');
+  if (!kpisEl || !funnelEl || !chEl || !chartEl) return;
+
+  const apps = data.apps || [];
+  const totalTracked = apps.length;
+  const pitched = apps.filter((a) => a.kind !== 'Job').length;
+  const repliedOrMeet = apps.filter((a) => ['Replied', 'Meeting', 'Interview', 'Offer', 'Won'].includes(a.status)).length;
+  const wonApps = apps.filter((a) => a.status === 'Won');
+  const wonCount = wonApps.length;
+  const revWon = wonApps.reduce((s, a) => s + (Number(a.deal) || 0), 0);
+  const pipeVal = apps.filter((a) => !['Rejected', 'Won'].includes(a.status)).reduce((s, a) => s + (Number(a.deal) || 0), 0);
+  const replyRate = totalTracked ? Math.round((repliedOrMeet / totalTracked) * 100) : 0;
+  const closeRate = totalTracked ? Math.round((wonCount / totalTracked) * 100) : 0;
+
+  kpisEl.innerHTML = `
+    <div class="analytics-card"><div class="small">Leads Discovered (Session)</div><div style="font-size:26px;font-weight:800;margin-top:4px">${data.leads.length}</div></div>
+    <div class="analytics-card"><div class="small">Total Tracked / Pitched</div><div style="font-size:26px;font-weight:800;margin-top:4px">${totalTracked} <span class="small">(${pitched} leads)</span></div></div>
+    <div class="analytics-card"><div class="small">Replies &amp; Meetings</div><div style="font-size:26px;font-weight:800;color:#4f46e5;margin-top:4px">${repliedOrMeet} <span class="small">(${replyRate}%)</span></div></div>
+    <div class="analytics-card"><div class="small">Deals Won</div><div style="font-size:26px;font-weight:800;color:#059669;margin-top:4px">${wonCount} <span class="small">(${closeRate}%)</span></div></div>
+    <div class="analytics-card"><div class="small">Revenue Won / Pipeline</div><div style="font-size:22px;font-weight:800;color:#047857;margin-top:4px">$${revWon.toLocaleString()} <span class="small">/ $${pipeVal.toLocaleString()} pipe</span></div></div>`;
+
+  const maxF = Math.max(1, totalTracked);
+  const funnelSteps = [
+    ['Total Pitched / Applied', totalTracked, '#4f46e5'],
+    ['Follow-up Stage', apps.filter((a) => a.status === 'Follow-up').length, '#f59e0b'],
+    ['Replied / Engaged', apps.filter((a) => ['Replied', 'Meeting', 'Interview', 'Offer', 'Won'].includes(a.status)).length, '#0284c7'],
+    ['Meeting / Proposal', apps.filter((a) => ['Meeting', 'Interview', 'Offer', 'Won'].includes(a.status)).length, '#7c3aed'],
+    ['Won Deals 🏆', wonCount, '#059669']
+  ];
+  funnelEl.innerHTML = `<b style="font-size:14.5px;display:block;margin-bottom:10px">🔻 Outreach Conversion Funnel</b>` +
+    funnelSteps.map(([lbl, cnt, col]) => {
+      const pct = Math.round((cnt / maxF) * 100);
+      return `<div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span>${lbl}</span><b>${cnt} (${pct}%)</b></div>
+        <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:${pct}%;background:${col}"></div></div>
+      </div>`;
+    }).join('');
+
+  const chan = { WhatsApp: 0, Email: 0, Instagram: 0, 'Cold Call': 0, Jobs: 0, Other: 0 };
+  apps.forEach((a) => {
+    const n = String(a.notes || '').toLowerCase();
+    if (a.kind === 'Job') chan.Jobs++;
+    else if (n.includes('whatsapp')) chan.WhatsApp++;
+    else if (n.includes('instagram') || n.includes('insta')) chan.Instagram++;
+    else if (n.includes('call')) chan['Cold Call']++;
+    else if (n.includes('email') || n.includes('gmail') || /@/.test(a.company || '')) chan.Email++;
+    else chan.Other++;
+  });
+  const chCols = { WhatsApp: '#059669', Email: '#4f46e5', Instagram: '#c026d3', 'Cold Call': '#0284c7', Jobs: '#d97706', Other: '#64748b' };
+  chEl.innerHTML = `<b style="font-size:14.5px;display:block;margin-bottom:10px">📡 Channel Breakdown</b>` +
+    Object.entries(chan).map(([lbl, cnt]) => {
+      const pct = totalTracked ? Math.round((cnt / totalTracked) * 100) : 0;
+      return `<div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span>${lbl}</span><b>${cnt} (${pct}%)</b></div>
+        <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:${pct}%;background:${chCols[lbl]}"></div></div>
+      </div>`;
+    }).join('');
+
+  const days = [];
+  for (let d = 6; d >= 0; d--) {
+    const dt = new Date(Date.now() - d * 86400 * 1000);
+    const key = dt.toISOString().slice(0, 10);
+    const label = dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' });
+    const count = apps.filter((a) => String(a.updatedAt || '').slice(0, 10) === key).length;
+    days.push({ label, count });
+  }
+  const maxD = Math.max(1, ...days.map((x) => x.count));
+  chartEl.innerHTML = `<b style="font-size:14.5px;display:block;margin-bottom:12px">📅 Last 7 Days Outreach Activity</b>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:130px;padding-top:16px">
+      ${days.map((d) => {
+        const h = Math.max(8, Math.round((d.count / maxD) * 90));
+        return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <span style="font-size:11px;font-weight:700">${d.count}</span>
+          <div style="width:100%;max-width:38px;height:${h}px;background:linear-gradient(180deg,var(--acc),#818cf8);border-radius:6px 6px 2px 2px"></div>
+          <span class="small" style="font-size:10.5px">${d.label}</span>
+        </div>`;
+      }).join('')}
+    </div>`;
 }
 
 // ---------- Profile ----------
@@ -4780,6 +5044,7 @@ async function deleteSavedList(id) {
 }
 
 initTheme();
+setAppsViewMode(appsViewMode);
 renderLeads();
 loadSavedLists();
 
