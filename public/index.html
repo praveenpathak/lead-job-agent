@@ -8,10 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg:#f5f7fb; --panel:#ffffff; --card:#f8fafc; --card2:#f1f5f9;
+    --bg:#f6f8fc; --panel:#ffffff; --card:#f8fafc; --card2:#f1f5f9;
     --muted:#64748b; --txt:#0f172a; --acc:#4f46e5; --acc2:#6366f1;
-    --bd:#e2e8f0; --bd2:#c7d2fe;
-    --shadow:0 1px 3px rgba(15,23,42,.06), 0 4px 14px rgba(15,23,42,.03);
+    --bd:#e5e7eb; --bd2:#c7d2fe;
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 4px 12px rgba(15,23,42,.03);
   }
   * { box-sizing:border-box; }
   ::-webkit-scrollbar { width:7px; height:7px; }
@@ -19,45 +19,42 @@
   body { margin:0; font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; color:var(--txt); background:var(--bg); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
   .shell { display:flex; min-height:100vh; width:100%; }
   .sidebar {
-    width:240px; flex-shrink:0; background:#ffffff; border-right:1px solid var(--bd);
-    display:flex; flex-direction:column; justify-content:space-between; padding:18px 14px;
-    position:sticky; top:0; height:100vh; z-index:20;
+    width:226px; flex-shrink:0; background:#ffffff; border-right:1px solid var(--bd);
+    display:flex; flex-direction:column; justify-content:space-between; padding:16px 12px;
+    position:sticky; top:0; height:100vh; z-index:20; overflow-y:auto;
   }
-  .brand { display:flex; align-items:center; gap:10px; padding:4px 6px 18px; border-bottom:1px solid #f1f5f9; margin-bottom:14px; }
+  .brand { display:flex; align-items:center; gap:10px; padding:2px 6px 14px; border-bottom:1px solid #f1f5f9; margin-bottom:10px; }
   .logo {
-    width:36px; height:36px; border-radius:10px; display:grid; place-items:center; font-size:18px; color:#fff; flex-shrink:0;
-    background:linear-gradient(135deg, var(--acc), #7c3aed); box-shadow:0 4px 12px rgba(79,70,229,.25);
+    width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:17px; color:#fff; flex-shrink:0;
+    background:linear-gradient(135deg, var(--acc), #7c3aed); box-shadow:0 4px 12px rgba(79,70,229,.22);
   }
-  .brand h1 { font-size:15px; margin:0; font-weight:700; letter-spacing:-.02em; color:var(--txt); }
+  .brand h1 { font-size:14.5px; margin:0; font-weight:700; letter-spacing:-.02em; color:var(--txt); }
   .brand span { color:var(--muted); font-size:11px; font-weight:500; display:block; }
-  .tabs { display:flex; flex-direction:column; gap:4px; }
+  .nav-section-lbl { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:#94a3b8; padding:10px 10px 4px; }
+  .tabs { display:flex; flex-direction:column; gap:3px; }
   .tab {
-    padding:10px 12px; border-radius:9px; color:#475569; cursor:pointer;
-    font-weight:600; font-size:13.5px; transition:all .14s ease; display:flex; align-items:center; gap:9px;
+    padding:9px 11px; border-radius:9px; color:#475569; cursor:pointer;
+    font-weight:600; font-size:13px; transition:all .14s ease; display:flex; align-items:center; gap:9px;
   }
   .tab:hover { color:var(--txt); background:#f8fafc; }
   .tab.active { color:var(--acc); background:#eef2ff; box-shadow:inset 3px 0 0 var(--acc); }
   .user-card {
-    display:flex; align-items:center; gap:10px; padding:10px; border-radius:10px;
-    background:#f8fafc; border:1px solid var(--bd); margin-top:16px;
+    display:flex; align-items:center; gap:9px; padding:9px; border-radius:10px;
+    background:#f8fafc; border:1px solid var(--bd); margin-top:8px;
   }
   .avatar {
-    width:34px; height:34px; border-radius:50%; background:var(--acc); color:#fff;
-    display:grid; place-items:center; font-weight:700; font-size:12px; flex-shrink:0;
+    width:32px; height:32px; border-radius:50%; background:var(--acc); color:#fff;
+    display:grid; place-items:center; font-weight:700; font-size:11.5px; flex-shrink:0;
   }
-  .user-card b { font-size:12.5px; display:block; }
-  .user-card span { font-size:11px; color:var(--muted); }
+  .user-card b { font-size:12px; display:block; }
+  .user-card span { font-size:10.5px; color:var(--muted); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:140px; }
   .content { flex:1; min-width:0; display:flex; flex-direction:column; }
   header {
-    min-height:58px; height:auto; padding:8px 20px; border-bottom:1px solid var(--bd); background:#ffffff;
+    min-height:54px; height:auto; padding:8px 24px; border-bottom:1px solid var(--bd); background:rgba(255,255,255,.94); backdrop-filter:blur(8px);
     position:sticky; top:0; z-index:15; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
   }
-  header h2 { font-size:16px; margin:0; font-weight:700; color:var(--txt); }
-  .badge-live {
-    font-size:11.5px; font-weight:600; color:#047857; background:#ecfdf5;
-    border:1px solid #a7f3d0; padding:5px 11px; border-radius:99px;
-  }
-  main { padding:20px 24px 40px; width:100%; }
+  header h2 { font-size:16px; margin:0; font-weight:700; color:var(--txt); display:flex; align-items:center; gap:8px; }
+  main { padding:18px 24px 44px; width:100%; max-width:1480px; margin:0 auto; }
   .panel { display:none; }
   .panel.active { display:block; animation:fadeIn .15s ease; }
   @keyframes fadeIn { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:none; } }
@@ -73,30 +70,41 @@
   input:focus, select:focus, textarea:focus { outline:none; background:#fff; border-color:var(--acc); box-shadow:0 0 0 3px rgba(79,70,229,.12); }
   textarea { width:100%; min-height:115px; font-family:ui-monospace, Consolas, monospace; font-size:13px; line-height:1.5; }
   button {
-    background:var(--acc); color:white; border:none; border-radius:8px; padding:9px 15px; font-weight:600;
-    cursor:pointer; font-size:13px; font-family:inherit; transition:background .15s, transform .1s;
-    box-shadow:0 1px 2px rgba(79,70,229,.25);
+    background:var(--acc); color:white; border:none; border-radius:8px; padding:8.5px 14px; font-weight:600;
+    cursor:pointer; font-size:12.5px; font-family:inherit; transition:background .15s, transform .1s;
+    box-shadow:0 1px 2px rgba(79,70,229,.22);
   }
   button:hover:not(:disabled) { background:#4338ca; transform:translateY(-1px); }
   button.sec { background:#ffffff; color:#334155; border:1px solid #d5dce8; box-shadow:0 1px 2px rgba(15,23,42,.04); }
   button.sec:hover:not(:disabled) { background:#f8fafc; border-color:#94a3b8; }
   button:disabled { opacity:.55; cursor:wait; }
-  .chk { flex-direction:row; align-items:center; gap:7px; color:var(--txt); font-size:13px; font-weight:500; padding-bottom:6px; }
+  .chk { flex-direction:row; align-items:center; gap:7px; color:var(--txt); font-size:12.5px; font-weight:500; padding-bottom:6px; }
   .chk input { min-width:auto; accent-color:var(--acc); }
-  #log, #jlog, #clog {
-    margin-top:12px; font-size:12px; color:#475569; max-height:95px; overflow:auto;
+  #log { display:none; margin-top:8px; font-size:11.5px; color:#475569; max-height:115px; overflow:auto; font-family:ui-monospace, Consolas, monospace; background:#ffffff; border-radius:10px; line-height:1.55; padding:9px 12px; border:1px solid var(--bd); }
+  #log.open { display:block; animation:fadeIn .15s ease; }
+  #jlog, #clog {
+    margin-top:10px; font-size:12px; color:#475569; max-height:95px; overflow:auto;
     font-family:ui-monospace, Consolas, monospace; background:#ffffff; border-radius:10px; line-height:1.6;
   }
-  #log:not(:empty), #jlog:not(:empty), #clog:not(:empty) { padding:9px 12px; border:1px solid var(--bd); }
-  .bar { height:5px; background:#e2e8f0; border-radius:99px; margin-top:12px; overflow:hidden; }
-  .bar>div { height:100%; width:0; background:linear-gradient(90deg, var(--acc), #10b981); transition:width .3s; }
-  .stats { display:flex; gap:12px; margin:14px 0 10px; flex-wrap:wrap; }
-  .stat {
-    background:#ffffff; border:1px solid var(--bd); padding:11px 16px; border-radius:12px;
-    font-size:12.5px; color:var(--muted); box-shadow:var(--shadow); min-width:130px;
+  #jlog:not(:empty), #clog:not(:empty) { padding:9px 12px; border:1px solid var(--bd); }
+  .status-strip {
+    display:none; align-items:center; justify-content:space-between; gap:10px; padding:6px 12px;
+    border-radius:10px; background:#f8fafc; border:1px solid var(--bd); font-size:12px; color:#475569; margin-top:8px;
   }
-  .stat b { font-size:18px; color:var(--txt); margin-right:5px; }
-  .wrap { max-height:66vh; overflow:auto; border:1px solid var(--bd); border-radius:14px; background:#ffffff; margin-top:10px; box-shadow:var(--shadow); }
+  .status-strip.show { display:flex; }
+  .bar { height:4px; background:#e2e8f0; border-radius:99px; margin-top:8px; overflow:hidden; display:none; }
+  .bar.active { display:block; }
+  .bar>div { height:100%; width:0; background:linear-gradient(90deg, var(--acc), #10b981); transition:width .3s; }
+  .stats { display:flex; gap:10px; margin:12px 0; flex-wrap:wrap; align-items:center; }
+  .stat {
+    background:#ffffff; border:1px solid var(--bd); padding:8px 14px; border-radius:10px;
+    font-size:12.5px; color:var(--muted); box-shadow:var(--shadow); min-width:auto;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .stat b { font-size:15px; color:var(--txt); margin-right:0; }
+  .stat.clickable { cursor:pointer; transition:all .14s ease; }
+  .stat.clickable:hover { border-color:var(--acc); background:#eef2ff; transform:translateY(-1px); }
+  .wrap { max-height:68vh; overflow:auto; border:1px solid var(--bd); border-radius:14px; background:#ffffff; margin-top:10px; box-shadow:var(--shadow); }
   table { width:100%; border-collapse:collapse; font-size:13px; }
   th, td { text-align:left; padding:11px 13px; border-bottom:1px solid #f1f5f9; vertical-align:top; }
   th {
@@ -118,9 +126,9 @@
   .small { color:var(--muted); font-size:12px; line-height:1.45; }
   .ms { position:relative; min-width:0; width:100%; }
   .ms-btn {
-    background:#f8fafc; color:var(--txt); border:1px solid #d5dce8; border-radius:8px;
-    padding:8.5px 11px; font-size:13px; cursor:pointer; display:flex; justify-content:space-between;
-    align-items:center; gap:8px; width:100%; text-align:left; font-weight:500; box-shadow:none;
+    background:#f8fafc; color:var(--txt); border:1px solid #d5dce8; border-radius:9px;
+    padding:9px 11px; font-size:13px; cursor:pointer; display:flex; justify-content:space-between;
+    align-items:center; gap:8px; width:100%; text-align:left; font-weight:500; box-shadow:none; height:40px;
   }
   .ms-lbl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:1; }
   .ms-btn:hover { background:#fff; transform:none; border-color:var(--acc); }
@@ -140,26 +148,24 @@
   .ms-item input { min-width:auto; margin:0; accent-color:var(--acc); flex-shrink:0; }
   #modal { background:rgba(15,23,42,.42) !important; backdrop-filter:blur(5px); }
   #modal > div { background:#ffffff !important; color:var(--txt); border:1px solid var(--bd) !important; border-radius:16px !important; box-shadow:0 24px 60px rgba(15,23,42,.22); padding:22px !important; }
-  /* Quick Picks Ribbon */
-  .quick-ribbon {
-    display:flex; gap:8px; flex-wrap:wrap; max-width:100%; padding:2px 0 10px; margin-bottom:12px;
-  }
+  /* Quick Picks Tray (Collapsible) */
+  .quick-tray { display:none; margin-top:12px; padding-top:12px; border-top:1px dashed #e2e8f0; }
+  .quick-tray.open { display:block; animation:fadeIn .15s ease; }
+  .quick-ribbon { display:flex; gap:7px; flex-wrap:wrap; max-width:100%; margin-bottom:10px; }
   .qp-chip {
-    flex-shrink:0; background:#ffffff; color:#334155; border:1px solid #d5dce8;
-    border-radius:99px; padding:6px 13px; font-size:12px; font-weight:600; cursor:pointer;
-    display:inline-flex; align-items:center; gap:6px; transition:all .15s ease; box-shadow:0 1px 2px rgba(15,23,42,.04);
+    flex-shrink:0; background:#f8fafc; color:#334155; border:1px solid #d5dce8;
+    border-radius:99px; padding:5px 12px; font-size:11.5px; font-weight:600; cursor:pointer;
+    display:inline-flex; align-items:center; gap:5px; transition:all .15s ease;
   }
-  .qp-chip:hover {
-    background:#eef2ff; color:var(--acc); border-color:#c7d2fe; transform:translateY(-1px);
-  }
+  .qp-chip:hover { background:#eef2ff; color:var(--acc); border-color:#c7d2fe; transform:translateY(-1px); }
 
-  /* Two-Tier Search Box */
+  /* Core Search Card */
   .search-card {
-    background:#ffffff; border:1px solid var(--bd); border-radius:16px;
-    padding:16px 18px; box-shadow:var(--shadow); margin-bottom:12px;
+    background:#ffffff; border:1px solid var(--bd); border-radius:14px;
+    padding:15px 18px; box-shadow:var(--shadow); margin-bottom:10px;
   }
   .search-row-main {
-    display:grid; grid-template-columns: minmax(130px, 0.8fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.1fr) auto; gap:12px; align-items:flex-end;
+    display:grid; grid-template-columns: minmax(135px, 0.75fr) minmax(0, 1.1fr) minmax(0, 1.15fr) minmax(0, 1.1fr) auto; gap:12px; align-items:flex-end;
   }
   @media (max-width:1180px) {
     .search-row-main { grid-template-columns: 1fr 1fr; }
@@ -167,87 +173,83 @@
   @media (max-width:640px) {
     .search-row-main { grid-template-columns: 1fr; }
   }
-  .search-box-field {
-    display:flex; flex-direction:column; gap:6px; min-width:0;
-  }
-  .search-box-field span {
-    font-size:12px; font-weight:700; color:#334155; display:flex; align-items:center; gap:5px;
-  }
+  .search-box-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
+  .search-box-field span { font-size:11.5px; font-weight:700; color:#475569; display:flex; align-items:center; gap:5px; }
   .search-btn-primary {
     background:linear-gradient(135deg, var(--acc), #4338ca); color:#fff; font-weight:700;
-    font-size:13.5px; padding:10px 20px; border-radius:10px; height:42px; display:inline-flex;
-    align-items:center; justify-content:center; gap:8px; border:none; cursor:pointer;
-    box-shadow:0 4px 14px rgba(79,70,229,.3); transition:all .15s;
+    font-size:13px; padding:0 20px; border-radius:9px; height:40px; display:inline-flex;
+    align-items:center; justify-content:center; gap:7px; border:none; cursor:pointer;
+    box-shadow:0 4px 12px rgba(79,70,229,.28); transition:all .15s; white-space:nowrap;
   }
   .search-btn-primary:hover {
     background:linear-gradient(135deg, #4338ca, #3730a3); transform:translateY(-1px);
-    box-shadow:0 6px 18px rgba(79,70,229,.35);
+    box-shadow:0 6px 16px rgba(79,70,229,.35);
   }
 
-  /* Active Removable Chips */
+  /* Compact Search Footer (My Niche + Quick Picks Toggle + Active Chips) */
   .chips-container {
-    display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px; padding-top:10px; border-top:1px dashed #e2e8f0;
+    display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-top:11px; padding-top:10px; border-top:1px solid #f1f5f9;
   }
   .active-chip {
     background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; border-radius:99px;
     padding:3px 10px; font-size:11.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px;
   }
-  .active-chip .chip-del {
-    color:#94a3b8; font-weight:700; cursor:pointer; font-size:12px; border-radius:50%; line-height:1;
-  }
+  .active-chip .chip-del { color:#94a3b8; font-weight:700; cursor:pointer; font-size:12px; border-radius:50%; line-height:1; }
   .active-chip .chip-del:hover { color:#ef4444; }
 
-  /* Tier 2: Refinement Toolbar */
+  /* Tier 2: Clean Single-Row Refinement Toolbar */
   .refinement-bar {
-    display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
-    background:#ffffff; border:1px solid var(--bd); border-radius:12px; padding:10px 14px;
-    box-shadow:var(--shadow); margin-bottom:12px;
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;
+    background:#ffffff; border:1px solid var(--bd); border-radius:12px; padding:9px 14px;
+    box-shadow:var(--shadow); margin-bottom:10px;
   }
-  .refinement-left {
-    display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex:1; min-width:280px;
-  }
-  .refinement-right {
-    display:flex; flex-wrap:wrap; gap:8px; align-items:center;
-  }
+  .refinement-left { display:flex; flex-wrap:wrap; gap:7px; align-items:center; flex:1; min-width:260px; }
+  .refinement-right { display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
   .tog-pill {
     background:#f8fafc; color:#475569; border:1px solid #d5dce8; border-radius:99px;
-    padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer; display:inline-flex;
-    align-items:center; gap:5px; transition:all .15s; user-select:none;
+    padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer; display:inline-flex;
+    align-items:center; gap:5px; transition:all .14s; user-select:none; white-space:nowrap;
   }
   .tog-pill:hover { background:#f1f5f9; color:#0f172a; border-color:#94a3b8; }
-  .tog-pill.active {
-    background:#e0e7ff; color:var(--acc); border-color:#a5b4fc; box-shadow:inset 0 1px 2px rgba(79,70,229,.15);
-  }
-  .tog-pill.active-wa {
-    background:#ecfdf5; color:#047857; border-color:#a7f3d0;
-  }
-  .tog-pill.active-noweb {
-    background:#fef2f2; color:#b91c1c; border-color:#fca5a5;
-  }
+  .tog-pill.active { background:#e0e7ff; color:var(--acc); border-color:#a5b4fc; }
+  .tog-pill.active-wa { background:#ecfdf5; color:#047857; border-color:#a7f3d0; }
+  .tog-pill.active-noweb { background:#fef2f2; color:#b91c1c; border-color:#fca5a5; }
 
-  /* Advanced Settings Drawer */
+  /* Filters & Settings Collapsible Drawer */
   .adv-drawer {
-    display:none; background:#f8fafc; border:1px solid var(--bd); border-radius:12px;
-    padding:12px 16px; margin-bottom:12px; animation:fadeIn .15s ease;
+    display:none; background:#ffffff; border:1px solid var(--bd); border-radius:12px;
+    padding:12px 16px; margin-bottom:10px; box-shadow:var(--shadow); animation:fadeIn .15s ease;
   }
-  .adv-drawer.open { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; }
+  .adv-drawer.open { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
 
-  /* Cards Grid */
+  /* Airy Cards Grid */
   .leads-cards-grid {
-    display:none; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px; margin-top:12px;
+    display:none; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:16px; margin-top:12px;
   }
   .lead-card-box {
-    background:#ffffff; border:1px solid var(--bd); border-radius:14px; padding:16px;
+    background:#ffffff; border:1px solid var(--bd); border-radius:14px; padding:17px 18px;
     box-shadow:var(--shadow); display:flex; flex-direction:column; justify-content:space-between;
-    transition:transform .15s, box-shadow .15s;
+    transition:transform .15s, box-shadow .15s, border-color .15s;
   }
   .lead-card-box:hover {
-    transform:translateY(-2px); box-shadow:0 8px 24px rgba(15,23,42,.08); border-color:#cbd5e1;
+    transform:translateY(-2px); box-shadow:0 10px 24px rgba(15,23,42,.07); border-color:#cbd5e1;
   }
+  .dropdown-menu {
+    display:none; position:absolute; right:0; top:112%; background:#ffffff; border:1px solid var(--bd);
+    border-radius:11px; box-shadow:0 12px 32px rgba(15,23,42,.13); z-index:35; padding:6px; min-width:195px;
+  }
+  .dropdown-menu.open { display:block; animation:fadeIn .12s ease; }
+  .dropdown-item {
+    width:100%; text-align:left; padding:8px 10px; font-size:12.5px; border-radius:7px; background:transparent;
+    color:#334155; border:none; box-shadow:none; display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:500;
+  }
+  .dropdown-item:hover { background:#f1f5f9; color:var(--acc); transform:none; }
+
   @media (max-width:860px) {
     .shell { flex-direction:column; }
     .sidebar { width:100%; height:auto; position:static; flex-direction:row; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 14px; }
     .brand { border:none; padding:0; margin:0; }
+    .nav-section-lbl { display:none; }
     .tabs { flex-direction:row; flex-wrap:wrap; }
     .user-card { display:none; }
     main { padding:14px; }
@@ -280,6 +282,17 @@
   .onboarding-hero h3 { margin:0 0 6px; font-size:19px; color:var(--txt); }
   .onboarding-hero p { margin:0 0 18px; font-size:13px; color:var(--muted); max-width:560px; margin-left:auto; margin-right:auto; }
 
+  /* Profile Clean Sub-Tabs */
+  .prof-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; border-bottom:1px solid var(--bd); padding-bottom:10px; }
+  .prof-tab {
+    padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;
+    color:var(--muted); background:transparent; border:1px solid transparent; box-shadow:none;
+  }
+  .prof-tab:hover { background:#f1f5f9; color:var(--txt); transform:none; }
+  .prof-tab.active { background:#eef2ff; color:var(--acc); border-color:#c7d2fe; }
+  .prof-pane { display:none; background:#ffffff; border:1px solid var(--bd); border-radius:14px; padding:20px; box-shadow:var(--shadow); }
+  .prof-pane.active { display:block; animation:fadeIn .15s ease; }
+
   /* Mini CRM Kanban & Analytics */
   .kanban-board { display:grid; grid-template-columns:repeat(5, minmax(220px, 1fr)); gap:12px; overflow-x:auto; padding-bottom:10px; margin-top:12px; }
   .kanban-col { background:#f8fafc; border:1px solid var(--bd); border-radius:12px; padding:10px; min-height:340px; display:flex; flex-direction:column; gap:8px; transition:background .15s, border-color .15s; }
@@ -302,18 +315,24 @@
   }
   body.dark .sidebar, body.dark header, body.dark .search-card, body.dark .refinement-bar,
   body.dark .wrap, body.dark .stat, body.dark .lead-card-box, body.dark .panel > .row:first-child,
-  body.dark .ms-drop, body.dark #moreToolsMenu, body.dark .onboarding-hero,
+  body.dark .ms-drop, body.dark #moreToolsMenu, body.dark .dropdown-menu, body.dark .onboarding-hero,
+  body.dark .prof-pane, body.dark .adv-drawer,
   body.dark #modal > div, body.dark #authModal > div, body.dark #pricingModal > div,
   body.dark #coldCallModal > div, body.dark #ownerModal > div, body.dark #quickAddModal > div,
   body.dark #shortcutsModal > div {
     background:#0f172a !important; color:var(--txt) !important; border-color:#334155 !important;
   }
-  body.dark .adv-drawer, body.dark .user-card, body.dark #dailyGoal, body.dark #userQuotaCard,
+  body.dark .user-card, body.dark #dailyGoal, body.dark #userQuotaCard, body.dark .status-strip,
   body.dark #headerQuotaBadge, body.dark .ms-btn, body.dark .tog-pill, body.dark .qp-chip,
   body.dark input, body.dark select, body.dark textarea, body.dark button.sec,
-  body.dark .ms-slot-bar {
+  body.dark .ms-slot-bar, body.dark .active-chip {
     background:#1e293b !important; color:var(--txt) !important; border-color:#334155 !important;
   }
+  body.dark .dropdown-item { color:#e2e8f0; }
+  body.dark .dropdown-item:hover { background:#1e293b; color:#a5b4fc; }
+  body.dark .prof-tab { color:#94a3b8; }
+  body.dark .prof-tab:hover { background:#1e293b; color:#f1f5f9; }
+  body.dark .prof-tab.active { background:rgba(99,102,241,.2); color:#a5b4fc; border-color:#4f46e5; }
   body.dark th { background:#1e293b !important; color:#cbd5e1 !important; border-bottom-color:#334155 !important; }
   body.dark td { border-bottom-color:#1e293b !important; color:#e2e8f0; }
   body.dark tr:hover td { background:#1e293b !important; }
@@ -335,28 +354,30 @@
     <div>
       <div class="brand">
         <div class="logo">🎯</div>
-        <div><h1>Lead & Job Agent</h1><span>WP · Shopify · IT Outreach</span></div>
+        <div><h1>Lead &amp; Job Agent</h1><span>WP · Shopify · IT Outreach</span></div>
       </div>
+      <div class="nav-section-lbl">Workspace</div>
       <div class="tabs">
         <div class="tab active" data-p="leads">🏪 Business Leads</div>
-        <div class="tab" data-p="check">🔍 Check My URL List</div>
+        <div class="tab" data-p="check">🔍 Check URLs</div>
         <div class="tab" data-p="jobs">💼 Remote Jobs</div>
         <div class="tab" data-p="apps">📋 My Applications</div>
         <div class="tab" data-p="analytics">📈 Analytics</div>
+        <div class="nav-section-lbl">Account</div>
         <div class="tab" data-p="profile">👤 My Profile</div>
         <div class="tab" data-p="admin" id="adminNavTab" style="display:none;color:#7c3aed;background:#faf5ff;border:1px solid #e9d5ff">👑 Super Admin</div>
       </div>
     </div>
     <div>
-      <div id="dailyGoal" style="padding:10px;border-radius:10px;background:#f8fafc;border:1px solid var(--bd);font-size:11.5px;margin-bottom:10px"></div>
+      <div id="dailyGoal" style="padding:9px 10px;border-radius:10px;background:#f8fafc;border:1px solid var(--bd);font-size:11.5px;margin-bottom:8px"></div>
       
       <!-- User Quota / Membership Widget -->
-      <div id="userQuotaCard" style="margin-bottom:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--bd);font-size:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <span style="font-weight:700;color:var(--txt);font-size:11.5px" id="quotaPlanBadge">🌱 Free Plan</span>
-          <button type="button" id="sidebarUpgradeBtn" onclick="openPricingModal()" style="padding:2px 8px;font-size:10.5px;border-radius:99px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;cursor:pointer;font-weight:600">⚡ Upgrade</button>
+      <div id="userQuotaCard" style="margin-bottom:8px;padding:9px 11px;border-radius:10px;background:#f8fafc;border:1px solid var(--bd);font-size:11.5px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+          <span style="font-weight:700;color:var(--txt);font-size:11px" id="quotaPlanBadge">🌱 Free Plan</span>
+          <button type="button" id="sidebarUpgradeBtn" onclick="openPricingModal()" style="padding:2px 8px;font-size:10px;border-radius:99px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;cursor:pointer;font-weight:600">⚡ Upgrade</button>
         </div>
-        <div style="height:6px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin-bottom:4px">
+        <div style="height:5px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin-bottom:4px">
           <div id="quotaProgressBar" style="height:100%;width:0%;background:#4f46e5;transition:width .3s"></div>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)">
@@ -373,50 +394,30 @@
   </aside>
   <div class="content">
     <header>
-      <h2 id="pageTitle">🏪 Business Leads</h2>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <div id="headerQuotaBadge" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:#f8fafc;border:1px solid var(--bd);font-size:11.5px;font-weight:600;color:var(--txt)" onclick="openPricingModal()" title="View Plan &amp; Upgrade">
+      <div style="display:flex;align-items:center;gap:8px">
+        <h2 id="pageTitle">🏪 Business Leads</h2>
+        <span title="Live &amp; Auto-Saved" style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;box-shadow:0 0 0 3px rgba(16,185,129,.18)"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div id="headerQuotaBadge" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;background:#f8fafc;border:1px solid var(--bd);font-size:11.5px;font-weight:600;color:var(--txt)" onclick="openPricingModal()" title="View Plan Details">
           <span>⚡</span>
           <span id="headerQuotaLabel">10 / 10 Leads Left</span>
         </div>
         <button type="button" id="headerBellBtn" class="sec" onclick="openDueList()" style="padding:5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:5px" title="Today's Follow-up Reminders">🔔 <span id="headerBellCount">0</span></button>
-        <a href="https://docs.google.com/spreadsheets/d/1qyaz_ecGGaj80m6r207WKzYuytHO53r91MMnyHWmQBQ/edit?usp=sharing" target="_blank" style="text-decoration:none">
-          <button type="button" class="sec" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12px;color:#047857;background:#ecfdf5;border-color:#a7f3d0">
-            📊 Open Connected Sheet
-          </button>
-        </a>
         <div id="authHeaderWrap" style="display:flex;align-items:center;gap:8px"></div>
         <button type="button" id="themeToggleBtn" class="sec" onclick="toggleDarkMode()" style="padding:5px 10px;font-size:12px" title="Toggle Dark / Light Mode (Shift+D)">🌙 Dark</button>
-        <button type="button" class="sec" onclick="toggleShortcutsModal()" style="padding:5px 9px;font-size:12px" title="Keyboard Shortcuts (?)">⌨️</button>
-        <div class="badge-live">● Live &amp; Auto-Saved</div>
       </div>
     </header>
     <main>
-  <div id="dueBanner" style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px;align-items:center;justify-content:space-between;gap:10px"></div>
+  <div id="dueBanner" style="display:none;margin-bottom:12px;padding:8px 14px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12.5px;align-items:center;justify-content:space-between;gap:10px"></div>
   <!-- LEADS -->
   <section class="panel active" id="leads">
-    <!-- 1-Click Quick Picks Ribbon -->
-    <div class="quick-ribbon" id="quickPicksRibbon">
-      <div style="font-size:12px;font-weight:700;color:var(--muted);align-self:center;flex-shrink:0;margin-right:2px">⚡ Quick Picks:</div>
-      <div id="userPersonalPick" class="qp-chip" style="display:none;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#ffffff;border-color:#4338ca;font-weight:700;box-shadow:0 2px 6px rgba(79,70,229,.25)" onclick="triggerMyNicheSearch()">🎯 My Niche Leads</div>
-      <div class="qp-chip" style="background:#fdf4ff;color:#9333ea;border-color:#f0abfc" onclick="quickSearchPreset('smo_post_design')">📱 SMO &amp; Post Design</div>
-      <div class="qp-chip" style="background:#f0fdf4;color:#16a34a;border-color:#86efac" onclick="quickSearchPreset('flyer_brochure')">📄 Flyer &amp; Print Leads</div>
-      <div class="qp-chip" style="background:#eff6ff;color:#2563eb;border-color:#93c5fd" onclick="quickSearchPreset('seo_local')">🔍 SEO &amp; GMB Ranking</div>
-      <div class="qp-chip" onclick="quickSearchPreset('dubai_food')">🇦🇪 Dubai Restaurants &amp; Cafes</div>
-      <div class="qp-chip" onclick="quickSearchPreset('indore_health_noweb')">🏥 Indore Clinics (No Website) 🚀</div>
-      <div class="qp-chip" onclick="quickSearchPreset('usa_shopify')">🛍️ USA Shopify Stores</div>
-      <div class="qp-chip" onclick="quickSearchPreset('mumbai_realestate')">🏠 Mumbai Real Estate &amp; Builders</div>
-      <div class="qp-chip" onclick="quickSearchPreset('speed_fix')">⚡ WP Speed &amp; Mobile Fix</div>
-      <div class="qp-chip" onclick="quickSearchPreset('delhi_taxi')">🚗 Delhi Car Rental &amp; Taxi</div>
-      <div class="qp-chip" onclick="quickSearchPreset('jaipur_resorts')">🏨 Jaipur Luxury Resorts</div>
-    </div>
-
-    <!-- Tier 1: Core Search Card -->
+    <!-- Zone 1: Clean Search Card -->
     <div class="search-card">
       <div class="search-row-main">
         <div class="search-box-field">
           <span>🌍 Country</span>
-          <select id="countrySelect" onchange="onCountryDropdownChange(this.value)" style="height:42px">
+          <select id="countrySelect" onchange="onCountryDropdownChange(this.value)" style="height:40px">
             <option value="ALL">🌍 All Countries</option>
             <option value="India">🇮🇳 India</option>
             <option value="USA">🇺🇸 United States</option>
@@ -441,41 +442,46 @@
         </div>
         <div style="display:flex;gap:8px;align-items:flex-end">
           <button id="goLeads" class="search-btn-primary"><span>🔍 Find Leads</span></button>
-          <button id="stopLeads" class="sec" style="display:none;color:#b91c1c;border-color:#fecaca;background:#fef2f2;height:42px;padding:0 14px">⏹ Stop</button>
+          <button id="stopLeads" class="sec" style="display:none;color:#b91c1c;border-color:#fecaca;background:#fef2f2;height:40px;padding:0 14px">⏹ Stop</button>
         </div>
       </div>
 
-      <!-- Active Filter Chips Bar -->
+      <!-- Compact Search Footer: My Niche + Quick Picks Toggle + Active Chips -->
       <div class="chips-container" id="activeChipsBar">
-        <div id="userPersonalBadge" class="user-personal-badge"></div>
-        <span style="font-size:11.5px;color:var(--muted);font-weight:600">Active Selections:</span>
+        <div id="userPersonalPick" class="qp-chip" style="display:none;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#ffffff;border-color:#4338ca;font-weight:700;padding:4px 11px" onclick="triggerMyNicheSearch()">🎯 My Niche</div>
+        <button type="button" id="quickTrayBtn" class="sec" onclick="toggleQuickTray()" style="padding:4px 10px;font-size:11.5px;border-radius:99px;font-weight:600;color:var(--acc);border-color:var(--bd2)">⚡ Quick Picks &amp; Presets ▾</button>
+        <div id="userPersonalBadge" class="user-personal-badge" style="display:none"></div>
         <div id="chipsList" style="display:inline-flex;gap:6px;flex-wrap:wrap"></div>
-        <button type="button" class="sec" onclick="clearAllSelections()" style="padding:2px 8px;font-size:11px;border-radius:99px;margin-left:auto;color:#ef4444">Clear All</button>
+        <button type="button" class="sec" onclick="clearAllSelections()" style="padding:2px 9px;font-size:11px;border-radius:99px;margin-left:auto;color:#ef4444">Clear</button>
+      </div>
+
+      <!-- Collapsible Quick Picks & Saved Presets Tray (Hidden by Default) -->
+      <div class="quick-tray" id="quickPicksTray">
+        <div class="quick-ribbon" id="quickPicksRibbon">
+          <div class="qp-chip" style="background:#fdf4ff;color:#9333ea;border-color:#f0abfc" onclick="quickSearchPreset('smo_post_design')">📱 SMO &amp; Post Design</div>
+          <div class="qp-chip" style="background:#f0fdf4;color:#16a34a;border-color:#86efac" onclick="quickSearchPreset('flyer_brochure')">📄 Flyer &amp; Print Leads</div>
+          <div class="qp-chip" style="background:#eff6ff;color:#2563eb;border-color:#93c5fd" onclick="quickSearchPreset('seo_local')">🔍 SEO &amp; GMB Ranking</div>
+          <div class="qp-chip" onclick="quickSearchPreset('dubai_food')">🇦🇪 Dubai Restaurants</div>
+          <div class="qp-chip" onclick="quickSearchPreset('indore_health_noweb')">🏥 Indore Clinics (No Web)</div>
+          <div class="qp-chip" onclick="quickSearchPreset('usa_shopify')">🛍️ USA Shopify Stores</div>
+          <div class="qp-chip" onclick="quickSearchPreset('mumbai_realestate')">🏠 Mumbai Real Estate</div>
+          <div class="qp-chip" onclick="quickSearchPreset('speed_fix')">⚡ WP Speed Fix</div>
+          <div class="qp-chip" onclick="quickSearchPreset('delhi_taxi')">🚗 Delhi Car Rental</div>
+          <div class="qp-chip" onclick="quickSearchPreset('jaipur_resorts')">🏨 Jaipur Resorts</div>
+        </div>
+        <div id="presetBar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
       </div>
     </div>
 
-    <!-- Tier 2: Refinement & Action Toolbar -->
+    <!-- Zone 2: Clean Single-Row Toolbar -->
     <div class="refinement-bar">
-      <!-- Left: Instant Filter Input & Quick Toggle Pills -->
       <div class="refinement-left">
-        <input id="leadFilter" placeholder="🔍 Search in results (name, city, issue)..." style="min-width:220px;max-width:280px;padding:6.5px 11px;font-size:12.5px" />
-        
-        <div class="tog-pill" id="pillEmail" onclick="toggleQuickFilter('email')">✉ With Email</div>
-        <div class="tog-pill" id="pillWhatsApp" onclick="toggleQuickFilter('whatsapp')">💬 Direct Phone / WA</div>
-        <div class="tog-pill" id="pillNoWeb" onclick="toggleQuickFilter('noweb')">🌐 No Website Only</div>
-        <div class="tog-pill" id="pillHidePitched" onclick="toggleQuickFilter('hidepitched')">👁 Hide Pitched</div>
-        <div class="tog-pill" id="pillHighRep" onclick="toggleQuickFilter('highrep')">⭐ High-Value Only</div>
-
-        <select id="leadSort" onchange="renderLeads()" style="min-width:155px;padding:5.5px 10px;font-size:12px" title="Sort Leads">
-          <option value="hot">🔥 Sort: Hot Score</option>
-          <option value="noweb">🌐 No Website First</option>
-          <option value="email">✉ Has Email First</option>
-          <option value="phone">📞 Has Phone First</option>
-          <option value="name">🔤 Name A–Z</option>
-        </select>
-
-        <button type="button" class="sec" id="advToggleBtn" onclick="toggleAdvDrawer()" style="padding:5.5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px">
-          <span>⚙️ Settings</span> <span id="advChevron">▾</span>
+        <input id="leadFilter" placeholder="🔍 Filter results (name, city, issue)..." style="min-width:210px;max-width:260px;padding:6.5px 11px;font-size:12.5px" />
+        <div class="tog-pill" id="pillWhatsApp" onclick="toggleQuickFilter('whatsapp')">💬 WhatsApp</div>
+        <div class="tog-pill" id="pillNoWeb" onclick="toggleQuickFilter('noweb')">🌐 No Website</div>
+        <div class="tog-pill" id="pillEmail" onclick="toggleQuickFilter('email')">✉ Email</div>
+        <button type="button" class="sec" id="advToggleBtn" onclick="toggleAdvDrawer()" style="padding:5.5px 11px;font-size:12px;display:inline-flex;align-items:center;gap:4px">
+          <span>🎛 Filters &amp; Sort</span> <span id="advChevron">▾</span>
         </button>
 
         <!-- Hidden proxy checkboxes so existing JS handlers work smoothly -->
@@ -484,64 +490,72 @@
         <input type="checkbox" id="highReputation" style="display:none" />
       </div>
 
-      <!-- Right: Action Buttons & View Mode Toggle -->
       <div class="refinement-right">
-        <!-- View Toggle (Table vs Cards) -->
         <div style="display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#f8fafc">
           <button type="button" id="btnViewTable" onclick="setLeadViewMode('table')" style="padding:6px 10px;font-size:12px;background:var(--acc);color:#fff;border:none;border-radius:0;box-shadow:none" title="Table View">📋 Table</button>
           <button type="button" id="btnViewCards" onclick="setLeadViewMode('cards')" class="sec" style="padding:6px 10px;font-size:12px;border:none;border-radius:0;box-shadow:none" title="Card Grid View">🗂️ Cards</button>
         </div>
 
         <button class="sec" onclick="startPitchQueue()" style="color:#4f46e5;font-weight:700;padding:6px 11px;font-size:12px" title="Pitch unpitched leads one-by-one">⚡ Pitch Queue</button>
-        <button type="button" class="sec" onclick="saveCurrentLeadList()" style="padding:6px 11px;font-size:12px;font-weight:700;color:#4f46e5" title="Save current leads as a reusable folder">💾 Save List</button>
-        <button type="button" class="sec" onclick="exportLeadsCSV()" style="padding:6px 12px;font-size:12px;font-weight:700;color:#047857;background:#ecfdf5;border-color:#a7f3d0;display:inline-flex;align-items:center;gap:4px" title="Export current leads to Excel / CSV">📊 Export Excel / CSV</button>
+        <button type="button" class="sec" onclick="exportLeadsCSV()" style="padding:6px 12px;font-size:12px;font-weight:700;color:#047857;background:#ecfdf5;border-color:#a7f3d0;display:inline-flex;align-items:center;gap:4px" title="Export current leads to Excel / CSV">📊 Export CSV</button>
 
-        <!-- Dropdown for extra tools -->
         <div style="position:relative;display:inline-block">
           <button type="button" class="sec" onclick="toggleMoreTools()" style="padding:6px 10px;font-size:12px">More ▾</button>
-          <div id="moreToolsMenu" style="display:none;position:absolute;right:0;top:110%;background:#fff;border:1px solid var(--bd2);border-radius:10px;box-shadow:0 12px 30px rgba(15,23,42,.12);z-index:30;padding:6px;min-width:180px">
-            <button type="button" class="sec" onclick="searchGoogleMapsLeads();toggleMoreTools()" style="width:100%;text-align:left;padding:7px 10px;font-size:12px;margin-bottom:3px">📍 Google Maps Search</button>
-            <button type="button" class="sec" onclick="searchLinkedInLeads();toggleMoreTools()" style="width:100%;text-align:left;padding:7px 10px;font-size:12px">💼 LinkedIn Leads Search</button>
+          <div id="moreToolsMenu" class="dropdown-menu">
+            <button type="button" class="dropdown-item" onclick="saveCurrentLeadList();toggleMoreTools()">💾 Save Current Lead List</button>
+            <button type="button" class="dropdown-item" onclick="searchGoogleMapsLeads();toggleMoreTools()">📍 Search Google Maps</button>
+            <button type="button" class="dropdown-item" onclick="searchLinkedInLeads();toggleMoreTools()">💼 Search LinkedIn Leads</button>
+            <a href="https://docs.google.com/spreadsheets/d/1qyaz_ecGGaj80m6r207WKzYuytHO53r91MMnyHWmQBQ/edit?usp=sharing" target="_blank" class="dropdown-item" style="text-decoration:none" onclick="toggleMoreTools()">📊 Open Connected Sheet</a>
+            <button type="button" class="dropdown-item" onclick="toggleShortcutsModal();toggleMoreTools()">⌨️ Keyboard Shortcuts (?)</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Advanced Settings Drawer (Collapsible) -->
+    <!-- Collapsible Filters, Sort & Scan Settings Drawer -->
     <div class="adv-drawer" id="advDrawer">
-      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;width:100%">
-        <label style="font-size:12px;font-weight:600;color:var(--muted)">Max sites to scan:
-          <input id="maxScan" type="number" value="300" min="10" max="500" style="min-width:90px;margin-top:4px" />
-        </label>
-        <label style="font-size:12px;font-weight:600;color:var(--muted)">Directory Source:
-          <select id="sourceFilter" style="min-width:180px;margin-top:4px">
-            <option value="all">🌐 All Sources</option>
-            <option value="Google Places / Maps">📍 Google Places / Maps</option>
-            <option value="JustDial">📖 JustDial (India)</option>
-            <option value="IndiaMART">🏭 IndiaMART (B2B)</option>
-            <option value="YellowPages">📒 YellowPages</option>
-            <option value="Yelp">⭐ Yelp</option>
-            <option value="OpenStreetMap">🗺️ OpenStreetMap</option>
-            <option value="Shopify Store">🛍️ Shopify Store</option>
-            <option value="Web Discovery">🔍 Web Discovery</option>
-          </select>
-        </label>
-        <span class="small" style="color:var(--muted);margin-left:auto">Tip: Google Places &amp; JustDial give direct phone &amp; WhatsApp numbers.</span>
-      </div>
+      <div class="tog-pill" id="pillHidePitched" onclick="toggleQuickFilter('hidepitched')">👁 Hide Pitched</div>
+      <div class="tog-pill" id="pillHighRep" onclick="toggleQuickFilter('highrep')">⭐ High-Value Only</div>
+      <label style="flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--muted)">Sort:
+        <select id="leadSort" onchange="renderLeads()" style="min-width:150px;padding:5px 9px;font-size:12px">
+          <option value="hot">🔥 Hot Score</option>
+          <option value="noweb">🌐 No Website First</option>
+          <option value="email">✉ Has Email First</option>
+          <option value="phone">📞 Has Phone First</option>
+          <option value="name">🔤 Name A–Z</option>
+        </select>
+      </label>
+      <label style="flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--muted)">Source:
+        <select id="sourceFilter" style="min-width:165px;padding:5px 9px;font-size:12px">
+          <option value="all">🌐 All Sources</option>
+          <option value="Google Places / Maps">📍 Google Places / Maps</option>
+          <option value="JustDial">📖 JustDial (India)</option>
+          <option value="IndiaMART">🏭 IndiaMART (B2B)</option>
+          <option value="YellowPages">📒 YellowPages</option>
+          <option value="Yelp">⭐ Yelp</option>
+          <option value="OpenStreetMap">🗺️ OpenStreetMap</option>
+          <option value="Shopify Store">🛍️ Shopify Store</option>
+          <option value="Web Discovery">🔍 Web Discovery</option>
+        </select>
+      </label>
+      <label style="flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--muted)">Max scan:
+        <input id="maxScan" type="number" value="300" min="10" max="500" style="min-width:76px;max-width:84px;padding:5px 8px;font-size:12px" />
+      </label>
     </div>
 
-    <!-- Presets bar (Saved Presets) -->
-    <div id="presetBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center"></div>
+    <!-- Saved Lead Lists / Folders (Shown only when lists exist) -->
+    <div id="savedListsBar" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center"></div>
 
-    <!-- Saved Lead Lists / Folders -->
-    <div id="savedListsBar" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center"></div>
-
-    <!-- Progress Bar & Status -->
-    <div class="bar"><div id="bar"></div></div>
+    <!-- Compact Progress Bar & 1-Line Status Strip (Raw log hidden unless toggled) -->
+    <div class="bar" id="barWrap"><div id="bar"></div></div>
+    <div class="status-strip" id="liveStatusStrip">
+      <span id="liveStatusText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Ready</span>
+      <button type="button" id="toggleLogBtn" class="sec" onclick="toggleScanLog()" style="padding:3px 9px;font-size:11px;flex-shrink:0">📜 Show Log</button>
+    </div>
     <div id="log"></div>
 
-    <!-- Clean Stats Counter Cards -->
-    <div class="stats" id="lstats" style="margin-top:12px"></div>
+    <!-- Clean 4-KPI Bar -->
+    <div class="stats" id="lstats"></div>
 
     <!-- Guided First-Time Onboarding Empty Hero -->
     <div id="leadsEmptyHero" class="onboarding-hero" style="display:none"></div>
@@ -565,53 +579,68 @@
 
   <!-- JOBS -->
   <section class="panel" id="jobs">
-    <div class="row">
-      <label>Skill Preset
-        <select id="skillPreset" style="min-width:220px">
-          <option value="wordpress, shopify, woocommerce, elementor">WordPress & Shopify</option>
-          <option value="php, laravel, codeigniter, mysql, wordpress">PHP & Laravel</option>
-          <option value="graphic design, photoshop, illustrator, figma, ui, ux, branding">Graphic Design / UI / Figma</option>
-          <option value="seo, digital marketing, semrush, google ads, content">SEO & Digital Marketing</option>
-          <option value="cad, autocad, solidworks, revit, 3d, drafting">CAD / AutoCAD / 3D</option>
-          <option value="cad, autocad, graphic design, photoshop, illustrator, coreldraw, 3d">CAD + Graphic Design</option>
-          <option value="html, css, bootstrap, javascript, jquery, react, angular, frontend">Frontend (HTML/CSS/React/Angular)</option>
-          <option value="wordpress, shopify, php, laravel, html, css, javascript, figma, graphic, seo">All IT & Design Skills</option>
-        </select></label>
-      <label>Skills / keywords (comma separated)<input id="kws" value="wordpress, shopify, woocommerce, elementor" style="min-width:300px" /></label>
-      <label>Region
-        <select id="region">
-          <option value="any">Anywhere (all)</option>
-          <option value="india">India</option>
-          <option value="india_asia">India / Asia / APAC</option>
-          <option value="usa">USA</option>
-          <option value="canada">Canada</option>
-          <option value="uae_dubai">Dubai / UAE / Middle East</option>
-          <option value="uk">UK</option>
-          <option value="europe">Europe</option>
-          <option value="australia">Australia / NZ</option>
-          <option value="latam">Latin America</option>
-        </select></label>
-      <label>Job Type
-        <select id="jobType" style="min-width:160px">
-          <option value="all">All (Full-Time + Contract)</option>
-          <option value="full_time">Full-Time (Company)</option>
-          <option value="contract">Contract / Freelance</option>
-          <option value="part_time">Part-Time</option>
-        </select></label>
-      <label>Work Mode
-        <select id="workMode" style="min-width:170px">
-          <option value="remote">Remote Only</option>
-          <option value="all">Remote + On-site/Hybrid</option>
-        </select></label>
-      <label class="chk"><input type="checkbox" id="ww" checked /> Include "Worldwide" jobs</label>
-      <label class="chk"><input type="checkbox" id="strict" checked /> Strict match</label>
-      <button id="goJobs">Find Remote Jobs</button>
-      <button class="sec" onclick="searchLinkedInJobs()">in LinkedIn</button>
-      <button class="sec" onclick="searchLinkedInPosts()">in Hiring Posts</button>
-      <button class="sec" onclick="searchPortal('naukri')">Naukri</button>
-      <button class="sec" onclick="searchPortal('indeed')">Indeed</button>
-      <button class="sec" onclick="searchPortal('glassdoor')">Glassdoor</button>
-      <button class="sec" onclick="exportCSV('jobs')">⬇ CSV</button>
+    <div class="search-card">
+      <div class="row" style="align-items:flex-end">
+        <label style="flex:1;min-width:200px">Skill Preset
+          <select id="skillPreset" style="width:100%">
+            <option value="wordpress, shopify, woocommerce, elementor">WordPress & Shopify</option>
+            <option value="php, laravel, codeigniter, mysql, wordpress">PHP & Laravel</option>
+            <option value="graphic design, photoshop, illustrator, figma, ui, ux, branding">Graphic Design / UI / Figma</option>
+            <option value="seo, digital marketing, semrush, google ads, content">SEO & Digital Marketing</option>
+            <option value="cad, autocad, solidworks, revit, 3d, drafting">CAD / AutoCAD / 3D</option>
+            <option value="cad, autocad, graphic design, photoshop, illustrator, coreldraw, 3d">CAD + Graphic Design</option>
+            <option value="html, css, bootstrap, javascript, jquery, react, angular, frontend">Frontend (HTML/CSS/React/Angular)</option>
+            <option value="wordpress, shopify, php, laravel, html, css, javascript, figma, graphic, seo">All IT & Design Skills</option>
+          </select>
+        </label>
+        <label style="flex:1.6;min-width:240px">Skills / Keywords
+          <input id="kws" value="wordpress, shopify, woocommerce, elementor" style="width:100%" />
+        </label>
+        <label style="min-width:170px">Region
+          <select id="region" style="width:100%">
+            <option value="any">Anywhere (all)</option>
+            <option value="india">India</option>
+            <option value="india_asia">India / Asia / APAC</option>
+            <option value="usa">USA</option>
+            <option value="canada">Canada</option>
+            <option value="uae_dubai">Dubai / UAE / Middle East</option>
+            <option value="uk">UK</option>
+            <option value="europe">Europe</option>
+            <option value="australia">Australia / NZ</option>
+            <option value="latam">Latin America</option>
+          </select>
+        </label>
+        <button id="goJobs" class="search-btn-primary">🔍 Find Remote Jobs</button>
+      </div>
+      <div class="chips-container" style="justify-content:space-between">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <select id="jobType" style="min-width:155px;padding:6px 10px;font-size:12px">
+            <option value="all">All Types</option>
+            <option value="full_time">Full-Time</option>
+            <option value="contract">Contract / Freelance</option>
+            <option value="part_time">Part-Time</option>
+          </select>
+          <select id="workMode" style="min-width:150px;padding:6px 10px;font-size:12px">
+            <option value="remote">Remote Only</option>
+            <option value="all">Remote + Hybrid/On-site</option>
+          </select>
+          <label class="chk" style="padding:0"><input type="checkbox" id="ww" checked /> Worldwide</label>
+          <label class="chk" style="padding:0"><input type="checkbox" id="strict" checked /> Strict match</label>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="sec" onclick="exportCSV('jobs')" style="padding:6px 11px;font-size:12px">⬇ Export CSV</button>
+          <div style="position:relative;display:inline-block">
+            <button type="button" class="sec" onclick="toggleDropMenu('jobsPortalsMenu')" style="padding:6px 11px;font-size:12px">🌐 Job Portals ▾</button>
+            <div id="jobsPortalsMenu" class="dropdown-menu">
+              <button type="button" class="dropdown-item" onclick="searchLinkedInJobs();toggleDropMenu('jobsPortalsMenu')">💼 Search LinkedIn Jobs</button>
+              <button type="button" class="dropdown-item" onclick="searchLinkedInPosts();toggleDropMenu('jobsPortalsMenu')">📝 LinkedIn Hiring Posts</button>
+              <button type="button" class="dropdown-item" onclick="searchPortal('naukri');toggleDropMenu('jobsPortalsMenu')">🇮🇳 Search Naukri</button>
+              <button type="button" class="dropdown-item" onclick="searchPortal('indeed');toggleDropMenu('jobsPortalsMenu')">🔍 Search Indeed</button>
+              <button type="button" class="dropdown-item" onclick="searchPortal('glassdoor');toggleDropMenu('jobsPortalsMenu')">🏢 Search Glassdoor</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div id="jlog"></div>
     <div class="stats" id="jstats"></div>
@@ -620,19 +649,33 @@
 
   <!-- APPLICATIONS -->
   <section class="panel" id="apps">
-    <div class="row">
-      <button class="sec" onclick="loadApps()">↻ Refresh</button>
-      <button onclick="openQuickAddApp('single')">➕ Add / Recover Pitch</button>
-      <button class="sec" onclick="openQuickAddApp('bulk')">📥 Bulk Paste from Gmail</button>
-      <button class="sec" onclick="exportCSV('apps')">⬇ Excel / CSV</button>
-      <button class="sec" onclick="copySyncCode(this)">📋 Copy Sync Code</button>
-      <button class="sec" onclick="restoreSyncCode()">📥 Restore Sync Code</button>
-      <button class="sec" onclick="openCallScript()">📞 Call Script</button>
-      <div style="display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#f8fafc">
-        <button type="button" id="btnAppsTable" onclick="setAppsViewMode('table')" style="padding:6px 10px;font-size:12px;background:var(--acc);color:#fff;border:none;border-radius:0;box-shadow:none">📋 Table</button>
-        <button type="button" id="btnAppsKanban" onclick="setAppsViewMode('kanban')" class="sec" style="padding:6px 10px;font-size:12px;border:none;border-radius:0;box-shadow:none">📊 CRM Kanban</button>
+    <div class="refinement-bar">
+      <div class="refinement-left">
+        <button onclick="openQuickAddApp('single')">➕ Add / Recover Pitch</button>
+        <div style="display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#f8fafc">
+          <button type="button" id="btnAppsTable" onclick="setAppsViewMode('table')" style="padding:6px 10px;font-size:12px;background:var(--acc);color:#fff;border:none;border-radius:0;box-shadow:none">📋 Table</button>
+          <button type="button" id="btnAppsKanban" onclick="setAppsViewMode('kanban')" class="sec" style="padding:6px 10px;font-size:12px;border:none;border-radius:0;box-shadow:none">📊 CRM Kanban</button>
+        </div>
+        <select id="appFilter" onchange="renderApps()" style="min-width:160px;padding:6px 10px;font-size:12px">
+          <option value="">All Records</option>
+          <option>Job</option>
+          <option>Lead</option>
+          <option value="DUE">⏰ Follow-up Due (3d+)</option>
+        </select>
       </div>
-      <label class="chk"><select id="appFilter" onchange="renderApps()" style="min-width:160px"><option value="">All</option><option>Job</option><option>Lead</option><option value="DUE">⏰ Follow-up Due (3d+)</option></select></label>
+      <div class="refinement-right">
+        <button class="sec" onclick="exportCSV('apps')" style="padding:6px 11px;font-size:12px">⬇ Excel / CSV</button>
+        <button class="sec" onclick="loadApps()" style="padding:6px 10px;font-size:12px" title="Refresh">↻</button>
+        <div style="position:relative;display:inline-block">
+          <button type="button" class="sec" onclick="toggleDropMenu('appsMoreMenu')" style="padding:6px 11px;font-size:12px">Tools ▾</button>
+          <div id="appsMoreMenu" class="dropdown-menu">
+            <button type="button" class="dropdown-item" onclick="openQuickAddApp('bulk');toggleDropMenu('appsMoreMenu')">📥 Bulk Paste from Gmail</button>
+            <button type="button" class="dropdown-item" onclick="openCallScript();toggleDropMenu('appsMoreMenu')">📞 Cold Call Script</button>
+            <button type="button" class="dropdown-item" onclick="copySyncCode(this);toggleDropMenu('appsMoreMenu')">📋 Copy Sync Code</button>
+            <button type="button" class="dropdown-item" onclick="restoreSyncCode();toggleDropMenu('appsMoreMenu')">📥 Restore Sync Code</button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="stats" id="astats"></div>
     <div class="wrap" id="atableWrap"><table id="atable"></table></div>
@@ -658,32 +701,35 @@
 
   <!-- PROFILE -->
   <section class="panel" id="profile">
-    <p class="small">Ye details cover letters aur client pitch emails me use hoti hain (resume se bhari gayi hain). Portfolio / LinkedIn zaroor daalo – remote jobs me bahut farak padta hai.</p>
-    <div class="row">
-      <label>Name<input id="p_name" /></label>
-      <label>Headline<input id="p_title" style="min-width:300px" /></label>
-      <label>Email<input id="p_email" /></label>
-      <label>Phone<input id="p_phone" /></label>
-      <label>Location / timezone<input id="p_location" style="min-width:260px" /></label>
-      <label>Years exp.<input id="p_years" style="min-width:80px" /></label>
-      <label>Portfolio URL<input id="p_portfolio" style="min-width:260px" /></label>
-      <label>LinkedIn URL<input id="p_linkedin" style="min-width:260px" /></label>
-      <label>Resume file (path)<input id="p_resumeFile" style="min-width:320px" /></label>
+    <div class="prof-tabs" id="profTabsBar">
+      <button type="button" class="prof-tab active" data-pt="basic" onclick="switchProfileTab('basic')">👤 Basic Info &amp; Resume</button>
+      <button type="button" class="prof-tab" data-pt="niche" onclick="switchProfileTab('niche')">🎯 Niche, Pitch &amp; Sheets</button>
+      <button type="button" class="prof-tab" data-pt="brand" onclick="switchProfileTab('brand')">🏷️ Agency White-Label</button>
+      <button type="button" class="prof-tab" data-pt="keys" onclick="switchProfileTab('keys')">🔑 AI &amp; Data API Keys</button>
     </div>
-    <label style="margin-top:10px">Skills (comma separated)<textarea id="p_skills" style="min-height:60px"></textarea></label>
-    <label style="margin-top:10px">Availability line<input id="p_rateNote" style="width:100%" /></label>
-    <label style="margin-top:10px">Google Sheets Auto-Sync Webhook URL (Optional — auto-saves every Pitch & Job Apply to your Google Sheet)
-      <div class="row"><input id="p_gsheetUrl" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1" /><button type="button" class="sec" onclick="showGSheetGuide()">❓ 30-sec Setup</button></div>
-    </label>
-    <label style="margin-top:10px">Custom Pitch Template (Optional — placeholders: <code>{name}</code>, <code>{website}</code>, <code>{platform}</code>, <code>{issue}</code>)
-      <textarea id="p_customTpl" placeholder="Hi {name} Team,&#10;&#10;Checked {website} and noticed {issue}..." style="min-height:90px"></textarea></label>
-    <label style="margin-top:10px">Projects (one per line: Name | URL | tags)<textarea id="p_projects"></textarea></label>
-    
-    <div style="margin-top:14px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0">
-      <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:8px">🎯 Default Lead &amp; Pitch Preferences</div>
+
+    <div class="prof-pane active" id="profPane_basic">
+      <p class="small" style="margin-top:0">Ye details aapke client pitch emails aur remote job cover letters me automatically use hoti hain.</p>
+      <div class="row">
+        <label>Full Name<input id="p_name" /></label>
+        <label style="flex:1;min-width:240px">Headline / Role<input id="p_title" style="width:100%" /></label>
+        <label>Email<input id="p_email" /></label>
+        <label>Phone / WhatsApp<input id="p_phone" /></label>
+        <label style="min-width:220px">Location / Timezone<input id="p_location" style="width:100%" /></label>
+        <label>Years Exp.<input id="p_years" style="min-width:85px" /></label>
+        <label style="min-width:240px">Portfolio URL<input id="p_portfolio" style="width:100%" /></label>
+        <label style="min-width:240px">LinkedIn URL<input id="p_linkedin" style="width:100%" /></label>
+        <label style="min-width:260px">Resume File (Path / URL)<input id="p_resumeFile" style="width:100%" /></label>
+      </div>
+      <label style="margin-top:12px">Skills (comma separated)<textarea id="p_skills" style="min-height:60px"></textarea></label>
+      <label style="margin-top:12px">Availability / Rate Line<input id="p_rateNote" style="width:100%" /></label>
+    </div>
+
+    <div class="prof-pane" id="profPane_niche">
+      <div style="font-size:14px;font-weight:700;color:var(--txt);margin-bottom:10px">🎯 Default Lead &amp; Pitch Preferences</div>
       <div class="row">
         <label>Primary Service Focus
-          <select id="p_primaryService" style="padding:6px 10px;font-size:12.5px;border-radius:8px;border:1px solid var(--bd);background:#fff">
+          <select id="p_primaryService" style="padding:8px 10px;font-size:13px;min-width:250px">
             <option value="web">🌐 Website Design &amp; Redesign (WordPress / Shopify)</option>
             <option value="seo">🔍 SEO &amp; Google Local Ranking (GMB)</option>
             <option value="smo">📱 Social Media Marketing (SMO)</option>
@@ -692,48 +738,56 @@
             <option value="all">🚀 All-in-One Full Digital Suite</option>
           </select>
         </label>
-        <label>Target Primary City / Region
-          <input id="p_targetCity" placeholder="e.g. Mumbai, India or Dubai, UAE" style="min-width:240px" />
+        <label style="flex:1;min-width:220px">Target Primary City / Region
+          <input id="p_targetCity" placeholder="e.g. Mumbai, India or Dubai, UAE" style="width:100%" />
         </label>
       </div>
-      <label style="margin-top:8px">Target Niches (comma-separated codes)
+      <label style="margin-top:10px">Target Niches (comma-separated codes)
         <input id="p_targetNiches" placeholder="restaurant, hospital_clinic, real_estate" style="width:100%" />
         <span style="font-size:11px;color:var(--muted)">Examples: restaurant, hospital_clinic, real_estate, salon_beauty, jewelry, gym_fitness, school_coaching, interior_design</span>
       </label>
+      <label style="margin-top:14px">Google Sheets Auto-Sync Webhook URL (Optional)
+        <div class="row"><input id="p_gsheetUrl" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1" /><button type="button" class="sec" onclick="showGSheetGuide()">❓ 30-sec Setup</button></div>
+      </label>
+      <label style="margin-top:12px">Custom Pitch Template (Optional — placeholders: <code>{name}</code>, <code>{website}</code>, <code>{platform}</code>, <code>{issue}</code>)
+        <textarea id="p_customTpl" placeholder="Hi {name} Team,&#10;&#10;Checked {website} and noticed {issue}..." style="min-height:90px"></textarea></label>
+      <label style="margin-top:12px">Portfolio Projects (one per line: Name | URL | tags)<textarea id="p_projects"></textarea></label>
     </div>
 
-    <div style="margin-top:14px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0">
-      <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:8px">🏷️ White-Label Agency Branding (Used on Live Audits <code>/audit/:id</code> &amp; PDFs)</div>
+    <div class="prof-pane" id="profPane_brand">
+      <div style="font-size:14px;font-weight:700;color:var(--txt);margin-bottom:6px">🏷️ White-Label Agency Branding</div>
+      <p class="small" style="margin-top:0">Used on Shareable Live Audits (<code>/audit/:id</code>) and Branded PDF Reports.</p>
       <div class="row">
-        <label>Agency / Brand Name<input id="p_agencyName" placeholder="e.g. PixelCraft Digital" style="min-width:220px" /></label>
-        <label>Agency Logo URL (HTTPS)<input id="p_agencyLogo" placeholder="https://yourdomain.com/logo.png" style="min-width:260px" /></label>
+        <label style="flex:1;min-width:220px">Agency / Brand Name<input id="p_agencyName" placeholder="e.g. PixelCraft Digital" style="width:100%" /></label>
+        <label style="flex:1.2;min-width:250px">Agency Logo URL (HTTPS)<input id="p_agencyLogo" placeholder="https://yourdomain.com/logo.png" style="width:100%" /></label>
         <label>Brand Color<input id="p_brandColor" type="color" value="#4f46e5" style="min-width:75px;height:38px;padding:3px" /></label>
       </div>
-      <label style="margin-top:8px">Custom Audit Footer / Tagline<input id="p_agencyFooter" placeholder="Powered by Your Agency • Guaranteed 48-Hr Speed Delivery" style="width:100%" /></label>
+      <label style="margin-top:12px">Custom Audit Footer / Tagline<input id="p_agencyFooter" placeholder="Powered by Your Agency • Guaranteed 48-Hr Speed Delivery" style="width:100%" /></label>
     </div>
 
-    <div style="margin-top:14px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0">
-      <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:8px">🤖 AI Pitch &amp; Official Data API Keys (Optional BYOK)</div>
+    <div class="prof-pane" id="profPane_keys">
+      <div style="font-size:14px;font-weight:700;color:var(--txt);margin-bottom:6px">🤖 AI Pitch &amp; Official Data API Keys (Optional BYOK)</div>
+      <p class="small" style="margin-top:0">Leave empty to use built-in free scrapers. Add your own keys for higher volume &amp; AI personalized pitches.</p>
       <div class="row">
         <label>AI Pitch Provider
-          <select id="p_aiProvider" style="min-width:170px">
+          <select id="p_aiProvider" style="min-width:190px">
             <option value="gemini">Google Gemini (gemini-2.0-flash)</option>
             <option value="openai">OpenAI (gpt-4o-mini)</option>
           </select>
         </label>
-        <label>AI API Key (Gemini / OpenAI)<input id="p_aiApiKey" type="password" placeholder="AIza... or sk-..." style="min-width:240px" /></label>
-        <label>Google PageSpeed API Key (Optional)<input id="p_pagespeedApiKey" type="password" placeholder="AIza..." style="min-width:220px" /></label>
+        <label style="flex:1;min-width:220px">AI API Key (Gemini / OpenAI)<input id="p_aiApiKey" type="password" placeholder="AIza... or sk-..." style="width:100%" /></label>
+        <label style="flex:1;min-width:200px">Google PageSpeed API Key<input id="p_pagespeedApiKey" type="password" placeholder="AIza..." style="width:100%" /></label>
       </div>
-      <div class="row" style="margin-top:8px">
-        <label>Google Places API Key<input id="p_googlePlacesKey" type="password" placeholder="Optional Places New API key" style="min-width:200px" /></label>
-        <label>Serper.dev Key (Google Maps)<input id="p_serperKey" type="password" placeholder="Optional Serper key" style="min-width:190px" /></label>
-        <label>Foursquare API Key<input id="p_foursquareKey" type="password" placeholder="Optional fsq3..." style="min-width:190px" /></label>
-        <label>Yelp Fusion Key<input id="p_yelpKey" type="password" placeholder="Optional Yelp Bearer key" style="min-width:190px" /></label>
-        <label>Hunter.io Email Key<input id="p_hunterKey" type="password" placeholder="Optional Hunter API key" style="min-width:190px" /></label>
+      <div class="row" style="margin-top:12px">
+        <label style="flex:1;min-width:190px">Google Places API Key<input id="p_googlePlacesKey" type="password" placeholder="Optional Places New API key" style="width:100%" /></label>
+        <label style="flex:1;min-width:190px">Serper.dev Key (Maps)<input id="p_serperKey" type="password" placeholder="Optional Serper key" style="width:100%" /></label>
+        <label style="flex:1;min-width:190px">Foursquare API Key<input id="p_foursquareKey" type="password" placeholder="Optional fsq3..." style="width:100%" /></label>
+        <label style="flex:1;min-width:190px">Yelp Fusion Key<input id="p_yelpKey" type="password" placeholder="Optional Yelp Bearer key" style="width:100%" /></label>
+        <label style="flex:1;min-width:190px">Hunter.io Email Key<input id="p_hunterKey" type="password" placeholder="Optional Hunter API key" style="width:100%" /></label>
       </div>
     </div>
 
-    <div class="row" style="margin-top:10px"><button onclick="saveProfile()">💾 Save Profile</button><span id="psaved" class="small"></span></div>
+    <div class="row" style="margin-top:14px;align-items:center"><button onclick="saveProfile()" class="search-btn-primary">💾 Save Profile</button><span id="psaved" class="small"></span></div>
   </section>
 
   <!-- SUPER ADMIN DASHBOARD -->
@@ -1458,13 +1512,13 @@ hello@roofersllc.com"></textarea>
 <script>
 const $ = (id) => document.getElementById(id);
 const decodeHtml = (s) => String(s ?? '')
-  .replace(/&#0*38;|&amp;/g, '&')
-  .replace(/&#8211;|&#8212;|&ndash;|&mdash;/g, '–')
-  .replace(/&#8216;|&#8217;|&lsquo;|&rsquo;/g, "'")
-  .replace(/&#8220;|&#8221;|&ldquo;|&rdquo;/g, '"')
-  .replace(/&quot;/g, '"')
-  .replace(/&#39;|&apos;/g, "'")
-  .replace(/&nbsp;/g, ' ');
+  .replace(/&#x26;|&#0*38;|&amp;/gi, '&')
+  .replace(/&#8211;|&#8212;|&ndash;|&mdash;/gi, '–')
+  .replace(/&#8216;|&#8217;|&lsquo;|&rsquo;/gi, "'")
+  .replace(/&#8220;|&#8221;|&ldquo;|&rdquo;/gi, '"')
+  .replace(/&#x22;|&#0*34;|&quot;/gi, '"')
+  .replace(/&#x27;|&#0*39;|&apos;/gi, "'")
+  .replace(/&nbsp;/gi, ' ');
 const esc = (s) => String(decodeHtml(s)).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const data = { leads: [], check: [], jobs: [], apps: [] };
 let currentUser = null;
@@ -2803,7 +2857,16 @@ async function streamPost(url, payload, onMsg, signal) {
     let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line.trim()) onMsg(JSON.parse(line)); }
   }
 }
-const log = (el, msg) => { $(el).innerHTML += esc(msg) + '<br>'; $(el).scrollTop = 1e9; };
+const log = (el, msg) => {
+  const box = $(el);
+  if (box) { box.innerHTML += esc(msg) + '<br>'; box.scrollTop = 1e9; }
+  if (el === 'log') {
+    const strip = $('liveStatusStrip');
+    const txt = $('liveStatusText');
+    if (strip) strip.classList.add('show');
+    if (txt) txt.textContent = decodeHtml(msg);
+  }
+};
 
 function leadScoreNum(l) {
   if (!l) return 0;
@@ -2993,6 +3056,41 @@ function toggleQuickFilter(type) {
   renderLeads();
 }
 
+function toggleQuickTray() {
+  const tray = $('quickPicksTray');
+  const btn = $('quickTrayBtn');
+  if (!tray) return;
+  tray.classList.toggle('open');
+  if (btn) btn.innerHTML = tray.classList.contains('open') ? '⚡ Quick Picks &amp; Presets ▴' : '⚡ Quick Picks &amp; Presets ▾';
+}
+
+function toggleScanLog() {
+  const el = $('log');
+  const btn = $('toggleLogBtn');
+  if (!el) return;
+  el.classList.toggle('open');
+  if (btn) btn.textContent = el.classList.contains('open') ? '📜 Hide Log' : '📜 Show Log';
+}
+
+function toggleDropMenu(id) {
+  document.querySelectorAll('.dropdown-menu.open').forEach((d) => { if (d.id !== id) d.classList.remove('open'); });
+  const m = $(id);
+  if (m) m.classList.toggle('open');
+}
+
+function switchProfileTab(tab) {
+  document.querySelectorAll('#profTabsBar .prof-tab').forEach((b) => b.classList.toggle('active', b.dataset.pt === tab));
+  document.querySelectorAll('.prof-pane').forEach((p) => p.classList.remove('active'));
+  const target = $('profPane_' + tab);
+  if (target) target.classList.add('active');
+}
+
+function dismissDueBanner() {
+  try { sessionStorage.setItem('lga_due_dismissed', '1'); } catch {}
+  const db = $('dueBanner');
+  if (db) db.style.display = 'none';
+}
+
 function toggleAdvDrawer() {
   const drawer = $('advDrawer');
   const chev = $('advChevron');
@@ -3004,14 +3102,11 @@ function toggleAdvDrawer() {
 }
 
 function toggleMoreTools() {
-  const m = $('moreToolsMenu');
-  if (!m) return;
-  m.style.display = m.style.display === 'block' ? 'none' : 'block';
+  toggleDropMenu('moreToolsMenu');
 }
 document.addEventListener('click', (e) => {
-  const m = $('moreToolsMenu');
-  if (m && m.style.display === 'block' && !e.target.closest('#moreToolsMenu') && !e.target.closest('button[onclick*="toggleMoreTools"]')) {
-    m.style.display = 'none';
+  if (!e.target.closest('.dropdown-menu') && !e.target.closest('button[onclick*="toggleMoreTools"]') && !e.target.closest('button[onclick*="toggleDropMenu"]')) {
+    document.querySelectorAll('.dropdown-menu.open').forEach((d) => d.classList.remove('open'));
   }
 });
 
@@ -3075,12 +3170,16 @@ function leadCard(l, idx) {
   const phones = l.phones || [];
   const emails = l.emails || [];
 
+  const opps = l.opportunities || [];
+  const visibleOpps = opps.slice(0, 2).map((o) => `<span class="pill op" style="font-size:11px">${esc(o)}</span>`).join('');
+  const extraOpps = opps.length > 2 ? `<span class="pill other" style="font-size:10.5px" title="${esc(opps.slice(2).join(', '))}">+${opps.length - 2} more</span>` : '';
+
   return `<div class="lead-card-box">
     <div>
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px">
-        <div>
-          <div style="font-size:15px;font-weight:700;color:var(--txt);line-height:1.3">${esc(l.name)}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px">🏷️ ${esc(l.category || 'Business')}</div>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px">
+        <div style="min-width:0">
+          <div style="font-size:15px;font-weight:700;color:var(--txt);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(l.name)}">${esc(l.name)}</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.category || 'Business')}</div>
         </div>
         <div style="display:flex;gap:4px;flex-shrink:0;align-items:center">
           ${leadScore(l)}
@@ -3088,34 +3187,34 @@ function leadCard(l, idx) {
         </div>
       </div>
 
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0">
-        <span class="pill" style="${srcStyle}font-size:11px;font-weight:600">● ${esc(src)}</span>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0">
+        <span class="pill" style="${srcStyle}font-size:10.5px;font-weight:600">● ${esc(src)}</span>
         ${plat}
       </div>
 
-      <div style="font-size:12px;color:#334155;margin:8px 0;display:flex;flex-direction:column;gap:4px">
-        <div style="display:flex;align-items:center;gap:6px">
+      <div style="font-size:12px;color:#334155;margin:8px 0;display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;align-items:center;gap:6px;min-width:0">
           <span>🌐</span>
-          ${l.website ? `<a target="_blank" href="${esc(l.website)}" style="color:var(--acc);font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').slice(0, 36))}</a>` : '<span style="color:#dc2626;font-weight:700">❌ No Website (High-ticket Pitch!)</span>'}
+          ${l.website ? `<a target="_blank" href="${esc(l.website)}" style="color:var(--acc);font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').slice(0, 38))}</a>` : '<span style="color:#dc2626;font-weight:700">No Website (High-ticket Pitch)</span>'}
         </div>
-        ${l.address ? `<div style="display:flex;align-items:flex-start;gap:6px;color:var(--muted);font-size:11.5px"><span>📍</span><span>${esc(l.address)}</span></div>` : ''}
-        ${phones.length ? `<div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#047857"><span>📞</span><span>${phones.map(esc).join(', ')}</span></div>` : ''}
-        ${emails.length ? `<div style="display:flex;align-items:center;gap:6px;font-size:11.5px"><span>✉️</span><a target="_blank" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emails[0])}" style="color:var(--acc)">${esc(emails[0])}</a></div>` : ''}
+        ${l.address ? `<div style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11.5px;min-width:0" title="${esc(l.address)}"><span>📍</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.address)}</span></div>` : ''}
+        ${phones.length ? `<div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#047857"><span>📞</span><span>${phones.slice(0, 2).map(esc).join(', ')}</span></div>` : ''}
+        ${emails.length ? `<div style="display:flex;align-items:center;gap:6px;font-size:11.5px;min-width:0"><span>✉️</span><a target="_blank" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emails[0])}" style="color:var(--acc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(emails[0])}</a></div>` : ''}
       </div>
 
-      <div style="margin:10px 0 12px;display:flex;flex-wrap:wrap;gap:4px">
-        ${(l.opportunities || []).length ? l.opportunities.map((o) => `<span class="pill op" style="font-size:11px">${esc(o)}</span>`).join('') : '<span class="pill Shopify" style="font-size:11px">Clean site → Maintenance pitch</span>'}
+      <div style="margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:4px">
+        ${opps.length ? (visibleOpps + extraOpps) : '<span class="pill Shopify" style="font-size:11px">Clean site → Speed &amp; Growth pitch</span>'}
       </div>
     </div>
 
-    <div style="border-top:1px solid #f1f5f9;padding-top:10px;margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <button onclick="openPitch('leads',${idx})" style="flex:1;min-width:100px;padding:7px 10px;font-size:12px">
+    <div style="border-top:1px solid #f1f5f9;padding-top:10px;margin-top:4px;display:flex;gap:6px;align-items:center">
+      <button onclick="openPitch('leads',${idx})" style="flex:1;min-width:90px;padding:7px 10px;font-size:12px">
         ${isNoWeb ? '✉ Pitch Web' : '✉ Pitch Lead'}
       </button>
-      ${phones.length ? `<button type="button" class="sec" style="color:#0369a1;background:#f0f9ff;border-color:#bae6fd;font-weight:700;padding:7px 10px;font-size:12px" onclick="openColdCallModal('leads',${idx})" title="Cold Call Script & Live Objection Handler">📞 Call &amp; Objections</button>` : ''}
-      ${waDigits ? `<button type="button" class="sec" style="color:#047857;background:#ecfdf5;border-color:#a7f3d0;font-weight:700;padding:7px 10px;font-size:12px" onclick="openDirectWhatsApp('leads',${idx})" title="Direct WhatsApp Pitch">💬 WhatsApp</button>` : ''}
-      ${l.socials?.instagram ? `<button type="button" class="sec" style="color:#b91c1c;background:#fef2f2;border-color:#fecaca;font-weight:600;padding:7px 10px;font-size:12px" onclick="openDirectInstaDM('leads',${idx})" title="Direct Instagram DM">📸 Insta</button>` : ''}
-      <button type="button" class="sec" style="padding:7px 9px;font-size:12px;font-weight:600" onclick="openOwnerModal('leads',${idx})" title="Decision Maker Search">👤 Owner</button>
+      ${waDigits ? `<button type="button" class="sec" style="color:#047857;background:#ecfdf5;border-color:#a7f3d0;font-weight:700;padding:7px 10px;font-size:12px" onclick="openDirectWhatsApp('leads',${idx})" title="Direct WhatsApp Pitch">💬 WA</button>` : ''}
+      ${phones.length ? `<button type="button" class="sec" style="color:#0369a1;background:#f0f9ff;border-color:#bae6fd;padding:7px 9px;font-size:12px" onclick="openColdCallModal('leads',${idx})" title="Cold Call Script & Live Objections">📞</button>` : ''}
+      ${l.socials?.instagram ? `<button type="button" class="sec" style="color:#b91c1c;background:#fef2f2;border-color:#fecaca;padding:7px 9px;font-size:12px" onclick="openDirectInstaDM('leads',${idx})" title="Direct Instagram DM">📸</button>` : ''}
+      <button type="button" class="sec" style="padding:7px 9px;font-size:12px" onclick="openOwnerModal('leads',${idx})" title="Find Decision Maker / Owner">👤</button>
     </div>
   </div>`;
 }
@@ -3215,25 +3314,25 @@ function renderLeads() {
     }
   }
 
-  // Update Stats Counters
+  // Update Clean 4-KPI Bar + Non-zero Sources
   const c = (p) => data.leads.filter((l) => l.platform === p).length;
   const sc = (s) => data.leads.filter((l) => (l.source || '').toLowerCase().includes(s.toLowerCase())).length;
-  $('lstats').innerHTML = `<div class="stat"><b>${data.leads.length}</b> leads</div>
-    <div class="stat"><b>${c('WordPress')}</b> WordPress</div>
-    <div class="stat"><b>${c('Shopify')}</b> Shopify</div>
-    <div class="stat" style="background:#fef2f2;border-color:#fca5a5"><b style="color:#b91c1c">${c('No Website')}</b> without website</div>
-    <div class="stat"><b>${data.leads.filter((l) => (l.emails||[]).length).length}</b> with email</div>
-    <div class="stat"><b>${data.leads.filter((l) => (l.phones||[]).length).length}</b> with phone</div>
-    <div class="stat" style="background:#f8fafc;font-size:11.5px;padding:6px 12px">
-      <span style="color:#0369a1;font-weight:600">📍 Places: ${sc('Places')}</span> ·
-      <span style="color:#c2410c;font-weight:600">📖 JustDial: ${sc('JustDial')}</span> ·
-      <span style="color:#0f766e;font-weight:600">🏭 IndiaMART: ${sc('IndiaMART')}</span> ·
-      <span style="color:#92400e;font-weight:600">📒 YP: ${sc('YellowPages')}</span> ·
-      <span style="color:#b91c1c;font-weight:600">⭐ Yelp: ${sc('Yelp')}</span> ·
-      <span style="color:#15803d;font-weight:600">🗺️ OSM: ${sc('OpenStreetMap') + sc('Nominatim')}</span> ·
-      <span style="color:#047857;font-weight:600">🛍️ Shopify: ${sc('Shopify')}</span> ·
-      <span style="color:#7e22ce;font-weight:600">🔍 Web: ${sc('Web Discovery')}</span>
-    </div>`;
+  const sourceSummary = [
+    ['📍 Places', sc('Places')],
+    ['📖 JustDial', sc('JustDial')],
+    ['🏭 IndiaMART', sc('IndiaMART')],
+    ['📒 YP', sc('YellowPages')],
+    ['⭐ Yelp', sc('Yelp')],
+    ['🗺️ OSM', sc('OpenStreetMap') + sc('Nominatim')],
+    ['🛍️ Shopify', sc('Shopify')],
+    ['🔍 Web', sc('Web Discovery')]
+  ].filter(([, n]) => n > 0).map(([lbl, n]) => `${lbl}: <b>${n}</b>`).join(' · ');
+
+  $('lstats').innerHTML = `<div class="stat"><b>${data.leads.length}</b> Total Leads</div>
+    <div class="stat clickable" onclick="toggleQuickFilter('noweb')" title="Click to filter No Website leads" style="${filterNoWebOnly ? 'border-color:#dc2626;background:#fef2f2' : ''}">🌐 <b style="color:#b91c1c">${c('No Website')}</b> No Website</div>
+    <div class="stat clickable" onclick="toggleQuickFilter('whatsapp')" title="Click to filter Phone / WhatsApp leads" style="${filterDirectWA ? 'border-color:#059669;background:#ecfdf5' : ''}">💬 <b style="color:#047857">${data.leads.filter((l) => (l.phones||[]).length).length}</b> Phone / WA</div>
+    <div class="stat clickable" onclick="toggleQuickFilter('email')" title="Click to filter Email leads" style="${filterOnlyEmail ? 'border-color:var(--acc);background:#eef2ff' : ''}">✉ <b>${data.leads.filter((l) => (l.emails||[]).length).length}</b> With Email</div>
+    ${sourceSummary ? `<div class="stat" style="font-size:11.5px;margin-left:auto">${sourceSummary}</div>` : ''}`;
 }
 
 $('onlyEmail').onchange = renderLeads;
@@ -3249,7 +3348,10 @@ $('goLeads').onclick = async () => {
   const btn = $('goLeads'), stop = $('stopLeads');
   btn.disabled = true; stop.style.display = 'inline-block';
   leadAbort = new AbortController();
-  data.leads = []; $('log').innerHTML = ''; $('bar').style.width = '0'; renderLeads();
+  data.leads = []; $('log').innerHTML = ''; $('bar').style.width = '0';
+  if ($('barWrap')) $('barWrap').classList.add('active');
+  log('log', '🔎 Scanning directories & business websites...');
+  renderLeads();
   try {
     const chosenPlatforms = platMS.get().length ? platMS.get() : ['all'];
     await streamPost('/api/leads', { areas: areaMS.get(), categories: catMS.get(), platform: chosenPlatforms, platforms: chosenPlatforms, maxScan: $('maxScan').value }, (m) => {
@@ -3261,7 +3363,7 @@ $('goLeads').onclick = async () => {
         openPricingModal();
       }
       else if (m.stage === 'progress') $('bar').style.width = (m.done / m.total * 100) + '%';
-      else if (m.stage === 'result') { data.leads = m.leads; lsSet('leads', data.leads); renderLeads(); $('bar').style.width = '100%'; }
+      else if (m.stage === 'result') { data.leads = m.leads; lsSet('leads', data.leads); renderLeads(); $('bar').style.width = '100%'; log('log', `✔ Found ${m.leads.length} live leads.`); }
       else if (m.msg) log('log', (m.stage === 'error' ? '❌ ' : '• ') + m.msg);
     }, leadAbort.signal);
   } catch (e) {
@@ -3269,6 +3371,7 @@ $('goLeads').onclick = async () => {
   }
   lsSet('leads', data.leads);
   btn.disabled = false; stop.style.display = 'none'; leadAbort = null;
+  if ($('barWrap')) setTimeout(() => $('barWrap')?.classList.remove('active'), 1200);
   checkAuth();
 };
 
@@ -4407,9 +4510,11 @@ function renderApps() {
 
   const db = $('dueBanner');
   if (db) {
-    if (dueCount > 0) {
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem('lga_due_dismissed') === '1'; } catch {}
+    if (dueCount > 0 && !dismissed) {
       db.style.display = 'flex';
-      db.innerHTML = `<span style="display:flex;align-items:center;gap:8px">⏰ <b>${dueCount} client(s)</b> need a follow-up today. Following up increases client reply rate by 70%!</span><button class="sec" style="padding:6px 14px;font-size:12px;font-weight:700;color:#92400e;background:#fef3c7;border-color:#f59e0b" onclick="openDueList()">View &amp; Pitch Follow-ups (1-Click)</button>`;
+      db.innerHTML = `<span style="display:flex;align-items:center;gap:8px">⏰ <b>${dueCount} client(s)</b> due for follow-up today</span><div style="display:flex;align-items:center;gap:6px"><button class="sec" style="padding:4px 11px;font-size:11.5px;font-weight:700;color:#92400e;background:#fef3c7;border-color:#f59e0b" onclick="openDueList()">View Follow-ups</button><button type="button" class="sec" onclick="dismissDueBanner()" style="padding:3px 7px;font-size:11px;border-color:transparent;background:transparent;color:#92400e;box-shadow:none" title="Dismiss">✕</button></div>`;
     } else db.style.display = 'none';
   }
   const list = data.apps.map((a, i) => [a, i]).filter(([a]) => f === 'DUE' ? isDue(a) : (!f || a.kind === f));
