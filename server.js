@@ -30,8 +30,14 @@ import {
   updateUserPlan,
   updateAdminUserAccess
 } from './lib/auth.js';
-import { dbSaveLead } from './lib/db.js';
-import { createAuditRecord, getAuditRecord, renderAuditHTML } from './lib/audit.js';
+import {
+  dbSaveLead,
+  dbGetSavedLists,
+  dbGetSavedListById,
+  dbCreateSavedList,
+  dbDeleteSavedList
+} from './lib/db.js';
+import { createAuditRecord, getAuditRecord, updateAuditRecord, renderAuditHTML, runLiveTechAudit } from './lib/audit.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3777;
@@ -361,10 +367,35 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'Lead data required' }));
       }
-      const audit = createAuditRecord(lead, prof);
+      let techAudit = null;
+      if (lead.website) {
+        try {
+          techAudit = await runLiveTechAudit(lead.website, { includePageSpeed: false });
+        } catch {}
+      }
+      const audit = createAuditRecord(lead, prof, techAudit);
+      if (lead.website) {
+        runLiveTechAudit(lead.website, { includePageSpeed: true, apiKey: prof?.pagespeedApiKey || '' })
+          .then((fullTech) => { if (fullTech) updateAuditRecord(audit.id, { techAudit: fullTech }); })
+          .catch(() => {});
+      }
       const host = req.headers.host || `localhost:${PORT}`;
       const protocol = req.headers['x-forwarded-proto'] || 'http';
-      return json({ ...audit, fullUrl: `${protocol}://${host}${audit.url}` });
+      return json({ ...audit, fullUrl: `${protocol}://${host}${audit.url}`, techAudit });
+    }
+    if (req.method === 'POST' && req.url === '/api/audit/live-scan') {
+      const uid = await getAuthUserId(req);
+      const prof = uid ? await getUserProfile(uid) : await getProfile();
+      const { url, auditId } = await body(req);
+      if (!url) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Website URL is required' }));
+      }
+      const techAudit = await runLiveTechAudit(url, { includePageSpeed: true, apiKey: prof?.pagespeedApiKey || '' });
+      if (auditId && techAudit) {
+        updateAuditRecord(auditId, { techAudit });
+      }
+      return json({ ok: Boolean(techAudit), techAudit });
     }
     if (req.method === 'GET' && req.url.startsWith('/audit')) {
       const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -384,9 +415,40 @@ const server = http.createServer(async (req, res) => {
         return res.end(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Audit Not Found</title></head><body style="font-family:sans-serif;text-align:center;padding:50px"><h2>Audit Report Not Found or Expired</h2><p>Please regenerate the audit report from the <a href="/">Lead & Job Agent Dashboard</a>.</p></body></html>`);
       }
 
-      const html = renderAuditHTML(record.lead, record.profile, req.headers.host);
+      const html = renderAuditHTML(record.lead, record.profile, req.headers.host, record.techAudit || null);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(html);
+    }
+
+    // ----- Saved Lead Lists / Search History -----
+    if (req.url === '/api/lists' || req.url.startsWith('/api/lists/')) {
+      const uid = await getAuthUserId(req);
+      const ownerId = uid || 'guest';
+      const listId = req.url.startsWith('/api/lists/') ? decodeURIComponent(req.url.slice('/api/lists/'.length).split('?')[0]) : '';
+
+      if (!listId && req.method === 'GET') {
+        return json(await dbGetSavedLists(ownerId));
+      }
+      if (!listId && req.method === 'POST') {
+        const b = await body(req);
+        if (!b.name || !Array.isArray(b.leads) || !b.leads.length) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'List name and non-empty leads array required' }));
+        }
+        return json(await dbCreateSavedList(ownerId, b));
+      }
+      if (listId && req.method === 'GET') {
+        const item = await dbGetSavedListById(ownerId, listId);
+        if (!item) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'Saved list not found' }));
+        }
+        return json(item);
+      }
+      if (listId && req.method === 'DELETE') {
+        await dbDeleteSavedList(ownerId, listId);
+        return json({ ok: true });
+      }
     }
     res.writeHead(404); res.end('Not found');
   } catch (e) {

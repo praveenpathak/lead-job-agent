@@ -475,6 +475,7 @@
         </div>
 
         <button class="sec" onclick="startPitchQueue()" style="color:#4f46e5;font-weight:700;padding:6px 11px;font-size:12px" title="Pitch unpitched leads one-by-one">⚡ Pitch Queue</button>
+        <button type="button" class="sec" onclick="saveCurrentLeadList()" style="padding:6px 11px;font-size:12px;font-weight:700;color:#4f46e5" title="Save current leads as a reusable folder">💾 Save List</button>
         <button type="button" class="sec" onclick="exportLeadsCSV()" style="padding:6px 12px;font-size:12px;font-weight:700;color:#047857;background:#ecfdf5;border-color:#a7f3d0;display:inline-flex;align-items:center;gap:4px" title="Export current leads to Excel / CSV">📊 Export Excel / CSV</button>
 
         <!-- Dropdown for extra tools -->
@@ -513,6 +514,9 @@
 
     <!-- Presets bar (Saved Presets) -->
     <div id="presetBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center"></div>
+
+    <!-- Saved Lead Lists / Folders -->
+    <div id="savedListsBar" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center"></div>
 
     <!-- Progress Bar & Status -->
     <div class="bar"><div id="bar"></div></div>
@@ -795,6 +799,9 @@
         <div id="m_preview_opps" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap"></div>
       </div>
     </div>
+
+    <!-- Live SSL / DNS / Google PageSpeed Telemetry Box -->
+    <div id="m_tech_audit_box" style="display:none;margin-top:8px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--bd);font-size:12px"></div>
 
     <!-- Pitch Channel Tabs -->
     <div id="m_tabs" style="display:none;gap:6px;margin:10px 0;border-bottom:1px solid var(--bd);padding-bottom:8px;flex-wrap:wrap">
@@ -1809,6 +1816,7 @@ async function checkAuth() {
     try { currentUser = JSON.parse(localStorage.getItem('lga_user')); } catch {}
   }
   updateUserUI();
+  if (typeof loadSavedLists === 'function') loadSavedLists();
 }
 
 function logoutUser() {
@@ -1822,6 +1830,7 @@ function logoutUser() {
   showToast('Logged out.');
   loadApps();
   loadProfile();
+  if (typeof loadSavedLists === 'function') loadSavedLists();
 }
 
 function updateUserUI() {
@@ -3277,15 +3286,20 @@ async function openPitch(kind, idx, tone = $('m_tone')?.value || 'friendly') {
   const r = await fetch('/api/pitch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lead: l, tone }) }).then((x) => x.json());
   
   let auditUrl = '';
+  let auditId = '';
+  let initialTechAudit = null;
   try {
     const auditRes = await fetch('/api/audit/create', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(),
       body: JSON.stringify({ lead: l })
     }).then(x => x.json());
     if (auditRes && auditRes.fullUrl) auditUrl = auditRes.fullUrl;
+    if (auditRes && auditRes.id) auditId = auditRes.id;
+    if (auditRes && auditRes.techAudit) initialTechAudit = auditRes.techAudit;
   } catch {}
   currentAudit = { lead: l, auditItems: r.auditItems || [], projects: r.projects || [] };
+  renderTechAuditBox(initialTechAudit, l);
   
   const isNoWeb = l.platform === 'No Website' || !l.website;
   const waDigits = getWhatsAppDigits(l);
@@ -3352,6 +3366,7 @@ async function openPitch(kind, idx, tone = $('m_tone')?.value || 'friendly') {
     tone,
     service: currentPitchService,
     auditUrl,
+    auditId,
     _rawR: r,
     ...servicePitches
   };
@@ -3580,6 +3595,7 @@ function setPitchChannel(ch) {
       <button type="button" onclick="sendWhatsAppModal()" style="background:#059669;color:#fff;font-weight:700">💬 Open in WhatsApp Web / App</button>
       <button class="sec" type="button" onclick="copyText($('m_body').value, this)">📋 Copy Message</button>
       ${currentPitchData.auditUrl ? `<a target="_blank" href="${esc(currentPitchData.auditUrl)}"><button class="sec" type="button" style="color:#0284c7;background:#f0f9ff;border-color:#bae6fd;font-weight:700">🌐 Live Web Audit</button></a><button class="sec" type="button" onclick="copyText('${esc(currentPitchData.auditUrl)}', this)">🔗 Copy Audit Link</button>` : ''}
+      ${l.website ? `<button class="sec" type="button" id="btnLiveTechWa" onclick="runLiveTechScanInModal(this)" style="color:#d97706;background:#fffbeb;border-color:#fde68a;font-weight:700">⚡ Live Speed &amp; SSL</button>` : ''}
       <button class="sec" type="button" style="color:#86198f;background:#fdf4ff;border-color:#f5d0fe;font-weight:700" onclick="showVoiceNoteModal()">🎙️ Voice Note Script</button>
       <button class="sec" type="button" onclick="printAuditReport()">📄 Audit PDF</button>
       <button class="sec" type="button" onclick="printQuote()">💵 Quote PDF</button>
@@ -3655,6 +3671,7 @@ function setPitchChannel(ch) {
       ${l.socials?.instagram ? `<button type="button" class="sec" style="color:#c026d3;background:#fdf4ff;border-color:#f5d0fe;font-weight:600" onclick="setPitchChannel('instagram')">📸 Insta DM</button>` : ''}
       ${l.socials?.facebook ? `<a target="_blank" href="${esc(l.socials.facebook)}" onclick="autoTrack()"><button class="sec" type="button">📘 Facebook</button></a>` : ''}
       ${currentPitchData.auditUrl ? `<a target="_blank" href="${esc(currentPitchData.auditUrl)}"><button class="sec" type="button" style="color:#0284c7;background:#f0f9ff;border-color:#bae6fd;font-weight:700">🌐 Live Web Audit</button></a><button class="sec" type="button" onclick="copyText('${esc(currentPitchData.auditUrl)}', this)">🔗 Copy Audit Link</button>` : ''}
+      ${l.website ? `<button class="sec" type="button" id="btnLiveTechEmail" onclick="runLiveTechScanInModal(this)" style="color:#d97706;background:#fffbeb;border-color:#fde68a;font-weight:700">⚡ Live Speed &amp; SSL</button>` : ''}
       <button class="sec" type="button" style="color:#86198f;background:#fdf4ff;border-color:#f5d0fe;font-weight:700" onclick="showVoiceNoteModal()">🎙️ Voice Note Script</button>
       <button class="sec" type="button" onclick="printAuditReport()">📄 Audit PDF</button>
       <button class="sec" type="button" onclick="printQuote()">💵 Quote PDF</button>
@@ -4629,8 +4646,142 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// ---------- Live Tech Audit & Saved Lead Lists ----------
+function renderTechAuditBox(tech, lead) {
+  const box = $('m_tech_audit_box');
+  if (!box) return;
+  if (!lead?.website || !tech) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+  const ssl = tech.ssl;
+  const dnsInfo = tech.dns;
+  const ttfb = tech.ttfb;
+  const ps = tech.pagespeed;
+  let html = `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <span>🔒 <b>SSL:</b> ${ssl?.ok ? `<span style="color:${ssl.daysLeft > 15 ? '#059669' : '#dc2626'}">${ssl.daysLeft}d left (${esc(ssl.issuer || '')})</span>` : `<span style="color:#dc2626">${esc(ssl?.error || 'None')}</span>`}</span>
+      <span>📧 <b>Mail:</b> ${esc(dnsInfo?.emailHost || 'Unknown')}</span>
+      <span>🌐 <b>DNS:</b> ${esc(dnsInfo?.dnsHost || 'Standard')}</span>
+      <span>⏱️ <b>TTFB:</b> ${ttfb ? `${ttfb.ms}ms` : '—'}</span>
+    </div>`;
+  if (ps && ps.ok) {
+    html += `<div style="display:flex;gap:6px;flex-wrap:wrap;font-weight:700">
+      <span class="pill" style="background:${ps.performance >= 70 ? '#ecfdf5' : '#fef2f2'};color:${ps.performance >= 70 ? '#059669' : '#dc2626'}">⚡ Speed: ${ps.performance}/100</span>
+      <span class="pill" style="background:#eef2ff;color:#4f46e5">🔍 SEO: ${ps.seo}/100</span>
+      ${ps.lcp ? `<span class="small">LCP: ${esc(ps.lcp)}</span>` : ''}
+    </div>`;
+  } else if (ps && ps.error) {
+    html += `<span class="small" style="color:#d97706">PageSpeed: ${esc(ps.error)}</span>`;
+  }
+  html += '</div>';
+  box.innerHTML = html;
+  box.style.display = 'block';
+}
+
+async function runLiveTechScanInModal(btn) {
+  if (!currentPitchData?.lead?.website) return showToast('⚠️ Is business ki website URL nahi hai.');
+  const orig = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Scanning Speed & SSL...'; }
+  try {
+    const res = await fetch('/api/audit/live-scan', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ url: currentPitchData.lead.website, auditId: currentPitchData.auditId || '' })
+    });
+    const d = await res.json();
+    if (d.techAudit) {
+      renderTechAuditBox(d.techAudit, currentPitchData.lead);
+      showToast('⚡ Live Google PageSpeed, SSL & DNS scan complete!');
+    } else {
+      showToast('⚠️ Could not complete live scan.');
+    }
+  } catch (err) {
+    showToast('Scan error: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = orig; }
+  }
+}
+
+async function loadSavedLists() {
+  const bar = $('savedListsBar');
+  if (!bar) return;
+  try {
+    const res = await fetch('/api/lists', { headers: authHeaders() });
+    if (!res.ok) return;
+    const lists = await res.json();
+    if (!Array.isArray(lists) || !lists.length) {
+      bar.style.display = 'none';
+      bar.innerHTML = '';
+      return;
+    }
+    bar.style.display = 'flex';
+    bar.innerHTML = `<span style="font-size:11.5px;color:var(--muted);font-weight:700">📁 Saved Lists:</span>` +
+      lists.map((it) => `
+        <span class="active-chip" style="background:#eef2ff;color:#3730a3;border-color:#c7d2fe;cursor:pointer" title="Load ${esc(it.name)}">
+          <span onclick="openSavedList('${esc(it.id)}')">📁 ${esc(it.name)} (${it.leadCount})</span>
+          <span class="chip-del" onclick="deleteSavedList('${esc(it.id)}')" title="Delete List">✕</span>
+        </span>
+      `).join('');
+  } catch {}
+}
+
+async function saveCurrentLeadList() {
+  if (!data.leads.length) {
+    showToast('⚠️ Pehle leads search karein, fir Save List dabayein!');
+    return;
+  }
+  const areas = areaMS ? areaMS.get() : [];
+  const cats = catMS ? catMS.get() : [];
+  const defName = `${cats.length ? catMS.lookupLabel(cats[0]).replace(/^[^\w]+/, '').trim() : 'Leads'} - ${areas[0] || 'Global'} (${new Date().toISOString().slice(0, 10)})`;
+  const name = prompt('Folder / List ka naam likhein:', defName);
+  if (!name || !name.trim()) return;
+  try {
+    const res = await fetch('/api/lists', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({
+        name: name.trim(),
+        meta: { areas, categories: cats, platforms: platMS ? platMS.get() : [] },
+        leads: data.leads
+      })
+    });
+    const d = await res.json();
+    if (!res.ok || d.error) throw new Error(d.error || 'Could not save list');
+    showToast(`💾 Saved "${name.trim()}" (${data.leads.length} leads)!`);
+    await loadSavedLists();
+  } catch (err) {
+    showToast('Save error: ' + err.message);
+  }
+}
+
+async function openSavedList(id) {
+  try {
+    const res = await fetch(`/api/lists/${encodeURIComponent(id)}`, { headers: authHeaders() });
+    const d = await res.json();
+    if (!res.ok || !Array.isArray(d.leads)) throw new Error(d.error || 'List not found');
+    data.leads = d.leads;
+    lsSet('leads', data.leads);
+    renderLeads();
+    showToast(`📁 Loaded "${d.name}" (${d.leads.length} leads)!`);
+  } catch (err) {
+    showToast('Load error: ' + err.message);
+  }
+}
+
+async function deleteSavedList(id) {
+  if (!confirm('Is saved list folder ko delete karein?')) return;
+  try {
+    await fetch(`/api/lists/${encodeURIComponent(id)}`, { method: 'DELETE', headers: authHeaders() });
+    showToast('🗑️ Saved list deleted.');
+    await loadSavedLists();
+  } catch {}
+}
+
 initTheme();
 renderLeads();
+loadSavedLists();
 
 </script>
 </body>
