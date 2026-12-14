@@ -11,6 +11,7 @@ import { getProfile, saveProfile, getApplications, upsertApplication, upsertAppl
 import {
   registerUser,
   loginUser,
+  resetUserPassword,
   verifyToken,
   getUserById,
   getUserProfile,
@@ -181,6 +182,16 @@ const server = http.createServer(async (req, res) => {
       const b = await body(req);
       try {
         const r = await loginUser(b, getIp(req));
+        return json(r);
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: err.message }));
+      }
+    }
+    if (req.method === 'POST' && req.url === '/api/auth/reset-password') {
+      const b = await body(req);
+      try {
+        const r = await resetUserPassword(b, getIp(req));
         return json(r);
       } catch (err) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
