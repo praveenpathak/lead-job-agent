@@ -1,5 +1,6 @@
 // Lead & Job Agent – zero-dependency local web app.  Run:  node server.js
 import http from 'node:http';
+import crypto from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -101,6 +102,15 @@ const server = http.createServer(async (req, res) => {
       const rawPlats = b.platform || b.platforms || ['all'];
       const cleanPlats = Array.isArray(rawPlats) ? rawPlats.slice(0, slotLimit) : [rawPlats];
 
+      const userProf = uid ? await getUserProfile(uid) : await getProfile();
+      const apiKeys = {
+        googlePlacesKey: userProf?.googlePlacesKey || process.env.GOOGLE_PLACES_API_KEY || '',
+        serperKey: userProf?.serperKey || process.env.SERPER_API_KEY || '',
+        foursquareKey: userProf?.foursquareKey || process.env.FOURSQUARE_API_KEY || '',
+        yelpKey: userProf?.yelpKey || process.env.YELP_API_KEY || '',
+        hunterKey: userProf?.hunterKey || process.env.HUNTER_API_KEY || ''
+      };
+
       try {
         const r = await findLeads({
           ...b,
@@ -108,6 +118,7 @@ const server = http.createServer(async (req, res) => {
           categories: cleanCats,
           platform: cleanPlats,
           platforms: cleanPlats,
+          apiKeys,
           maxScan: Math.min(Number(b.maxScan) || 200, 500),
           signal: ctrl.signal,
           onProgress: (m) => {
@@ -228,6 +239,142 @@ const server = http.createServer(async (req, res) => {
       const user = await getUserById(uid);
       const quota = await getUserQuota(uid);
       return json({ success: true, user, quota });
+    }
+
+    // ----- AI Pitch Personalizer (BYOK Gemini / OpenAI) -----
+    if (req.method === 'POST' && req.url === '/api/ai/personalize-pitch') {
+      const uid = await getAuthUserId(req);
+      const prof = uid ? await getUserProfile(uid) : await getProfile();
+      const { lead, channel = 'email', service = 'web', tone = 'friendly' } = await body(req);
+      if (!lead) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Lead data is required.' }));
+      }
+      const provider = String(prof?.aiProvider || 'gemini').toLowerCase();
+      const apiKey = String(prof?.aiApiKey || (provider === 'openai' ? process.env.OPENAI_API_KEY : process.env.GEMINI_API_KEY) || '').trim();
+      if (!apiKey) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Add your Gemini or OpenAI API key in My Profile → AI & Data API Keys first.' }));
+      }
+
+      const senderName = prof?.name || 'Digital Growth Consultant';
+      const senderTitle = prof?.title || 'Senior Web & Growth Specialist';
+      const senderContact = [prof?.phone, prof?.email].filter(Boolean).join(' | ');
+      const prompt = `Write a concise, high-converting ${channel} outreach pitch (${tone} tone) for service "${service}".
+Prospect: Name="${lead.name}", Niche="${lead.category || 'business'}", Address="${lead.address || ''}", Website="${lead.website || 'None'}", Platform="${lead.platform || ''}", Issues="${(lead.opportunities || []).join('; ')}".
+Sender: "${senderName}" (${senderTitle}), Contact: "${senderContact}".
+Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 140 words, natural and human-like.`;
+
+      try {
+        let rawText = '';
+        if (provider === 'openai') {
+          const r = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+            body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }], temperature: 0.7 }),
+            signal: AbortSignal.timeout(20000)
+          });
+          const j = await r.json();
+          if (!r.ok) throw new Error(j.error?.message || `OpenAI HTTP ${r.status}`);
+          rawText = j.choices?.[0]?.message?.content || '';
+        } else {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+            signal: AbortSignal.timeout(20000)
+          });
+          const j = await r.json();
+          if (!r.ok) throw new Error(j.error?.message || `Gemini HTTP ${r.status}`);
+          rawText = j.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        }
+
+        let subject = `Quick idea for ${lead.name}`;
+        let pitchBody = rawText.trim();
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          try {
+            const parsed = JSON.parse(jsonMatch[0]);
+            if (parsed.subject) subject = parsed.subject;
+            if (parsed.body) pitchBody = parsed.body;
+          } catch {}
+        }
+        return json({ ok: true, provider, subject, body: pitchBody });
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: `AI error: ${err.message}` }));
+      }
+    }
+
+    // ----- Razorpay Payment Checkout & Verification -----
+    if (req.method === 'POST' && req.url === '/api/payments/create-order') {
+      const b = await body(req);
+      const plan = b.plan === 'agency' ? 'agency' : 'pro';
+      const amount = plan === 'agency' ? 149900 : 49900;
+      const keyId = String(process.env.RAZORPAY_KEY_ID || '').trim();
+      const keySecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
+
+      if (keyId && keySecret) {
+        try {
+          const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+          const r = await fetch('https://api.razorpay.com/v1/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Basic ${auth}` },
+            body: JSON.stringify({ amount, currency: 'INR', receipt: `lga_${plan}_${Date.now()}` }),
+            signal: AbortSignal.timeout(12000)
+          });
+          const order = await r.json();
+          if (!r.ok) throw new Error(order.error?.description || `Razorpay HTTP ${r.status}`);
+          return json({ ok: true, mode: 'razorpay', keyId, orderId: order.id, amount: order.amount, currency: order.currency || 'INR', plan });
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: err.message }));
+        }
+      }
+
+      return json({
+        ok: true,
+        mode: 'whatsapp_fallback',
+        amount,
+        currency: 'INR',
+        plan,
+        message: 'Configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in environment variables for instant Razorpay UPI/Card Checkout.'
+      });
+    }
+
+    if (req.method === 'POST' && req.url === '/api/payments/verify') {
+      const uid = await getAuthUserId(req);
+      if (!uid) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Please sign in before completing payment verification.' }));
+      }
+      const { orderId = '', paymentId = '', signature = '', plan = 'pro' } = await body(req);
+      const keySecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
+      if (!keySecret) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Razorpay secret not configured on server.' }));
+      }
+      const expected = crypto.createHmac('sha256', keySecret).update(`${orderId}|${paymentId}`).digest('hex');
+      if (expected !== signature) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Invalid payment signature.' }));
+      }
+      const targetPlan = plan === 'agency' ? 'agency' : 'pro';
+      await updateUserPlan(uid, targetPlan);
+      const user = await getUserById(uid);
+      const quota = await getUserQuota(uid);
+      return json({
+        ok: true,
+        user,
+        quota,
+        invoice: {
+          invoiceNo: `INV-${Date.now().toString().slice(-6)}`,
+          date: new Date().toISOString().slice(0, 10),
+          plan: targetPlan,
+          amountInr: targetPlan === 'agency' ? 1499 : 499,
+          paymentId
+        }
+      });
     }
 
     // ----- Super Admin Endpoints -----

@@ -702,6 +702,37 @@
       </label>
     </div>
 
+    <div style="margin-top:14px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0">
+      <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:8px">🏷️ White-Label Agency Branding (Used on Live Audits <code>/audit/:id</code> &amp; PDFs)</div>
+      <div class="row">
+        <label>Agency / Brand Name<input id="p_agencyName" placeholder="e.g. PixelCraft Digital" style="min-width:220px" /></label>
+        <label>Agency Logo URL (HTTPS)<input id="p_agencyLogo" placeholder="https://yourdomain.com/logo.png" style="min-width:260px" /></label>
+        <label>Brand Color<input id="p_brandColor" type="color" value="#4f46e5" style="min-width:75px;height:38px;padding:3px" /></label>
+      </div>
+      <label style="margin-top:8px">Custom Audit Footer / Tagline<input id="p_agencyFooter" placeholder="Powered by Your Agency • Guaranteed 48-Hr Speed Delivery" style="width:100%" /></label>
+    </div>
+
+    <div style="margin-top:14px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0">
+      <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:8px">🤖 AI Pitch &amp; Official Data API Keys (Optional BYOK)</div>
+      <div class="row">
+        <label>AI Pitch Provider
+          <select id="p_aiProvider" style="min-width:170px">
+            <option value="gemini">Google Gemini (gemini-2.0-flash)</option>
+            <option value="openai">OpenAI (gpt-4o-mini)</option>
+          </select>
+        </label>
+        <label>AI API Key (Gemini / OpenAI)<input id="p_aiApiKey" type="password" placeholder="AIza... or sk-..." style="min-width:240px" /></label>
+        <label>Google PageSpeed API Key (Optional)<input id="p_pagespeedApiKey" type="password" placeholder="AIza..." style="min-width:220px" /></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label>Google Places API Key<input id="p_googlePlacesKey" type="password" placeholder="Optional Places New API key" style="min-width:200px" /></label>
+        <label>Serper.dev Key (Google Maps)<input id="p_serperKey" type="password" placeholder="Optional Serper key" style="min-width:190px" /></label>
+        <label>Foursquare API Key<input id="p_foursquareKey" type="password" placeholder="Optional fsq3..." style="min-width:190px" /></label>
+        <label>Yelp Fusion Key<input id="p_yelpKey" type="password" placeholder="Optional Yelp Bearer key" style="min-width:190px" /></label>
+        <label>Hunter.io Email Key<input id="p_hunterKey" type="password" placeholder="Optional Hunter API key" style="min-width:190px" /></label>
+      </div>
+    </div>
+
     <div class="row" style="margin-top:10px"><button onclick="saveProfile()">💾 Save Profile</button><span id="psaved" class="small"></span></div>
   </section>
 
@@ -1400,6 +1431,7 @@ hello@roofersllc.com"></textarea>
         <button type="button" onclick="demoSwitchPlan('free')" class="sec" style="padding:4px 9px;font-size:11.5px">🌱 Free (10/d)</button>
         <button type="button" onclick="demoSwitchPlan('pro')" style="padding:4px 9px;font-size:11.5px;background:#4f46e5;color:#fff;border:none;border-radius:6px;cursor:pointer">🚀 Pro (150/d)</button>
         <button type="button" onclick="demoSwitchPlan('agency')" style="padding:4px 9px;font-size:11.5px;background:#059669;color:#fff;border:none;border-radius:6px;cursor:pointer">👑 Agency (Unlimited)</button>
+        <button type="button" onclick="printPlanInvoice(getCurrentUserPlan())" class="sec" style="padding:4px 9px;font-size:11.5px">🧾 Print Plan Invoice</button>
       </div>
     </div>
   </div>
@@ -1541,10 +1573,80 @@ function closePricingModal() {
   if (modal) modal.style.display = 'none';
 }
 
-function checkoutPlan(plan) {
+async function checkoutPlan(plan) {
   openPricingModal(plan);
   const price = plan === 'pro' ? '₹499/mo' : '₹1,499/mo';
-  showToast(`⚡ Activating ${plan.toUpperCase()} (${price}) — WhatsApp message opened.`);
+  try {
+    const res = await fetch('/api/payments/create-order', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ plan })
+    });
+    const d = await res.json();
+    if (d.mode === 'razorpay' && d.orderId && d.keyId) {
+      if (!window.Razorpay) {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+      const rzp = new window.Razorpay({
+        key: d.keyId,
+        amount: d.amount,
+        currency: d.currency || 'INR',
+        name: 'Lead & Job Agent',
+        description: `${plan.toUpperCase()} Subscription Plan (${price})`,
+        order_id: d.orderId,
+        prefill: { name: currentUser?.name || '', email: currentUser?.email || '', contact: currentUser?.phone || '' },
+        handler: async (resp) => {
+          const vr = await fetch('/api/payments/verify', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({ orderId: d.orderId, paymentId: resp.razorpay_payment_id, signature: resp.razorpay_signature, plan })
+          }).then((x) => x.json());
+          if (vr.ok) {
+            if (currentUser) currentUser.plan = plan;
+            currentUserQuota = vr.quota;
+            updateQuotaUI(vr.quota);
+            refreshPlanLimitsUI();
+            showToast(`🎉 Payment verified! Upgraded to ${plan.toUpperCase()}!`);
+            closePricingModal();
+            printPlanInvoice(plan, resp.razorpay_payment_id);
+          } else {
+            showToast('Verification failed: ' + (vr.error || 'Error'));
+          }
+        }
+      });
+      rzp.open();
+      return;
+    }
+  } catch {}
+  showToast(`⚡ Activating ${plan.toUpperCase()} (${price}) — Click "Message on WhatsApp" to complete UPI payment.`);
+}
+
+function printPlanInvoice(plan = 'pro', paymentId = 'UPI-MANUAL') {
+  const pName = plan === 'agency' ? 'Agency Unlimited' : (plan === 'pro' ? 'Freelancer Pro' : 'Free Starter');
+  const amt = plan === 'agency' ? 1499 : (plan === 'pro' ? 499 : 0);
+  const baseAmt = Math.round(amt / 1.18);
+  const gstAmt = amt - baseAmt;
+  const sender = getActiveSender();
+  const invNo = `INV-${Date.now().toString().slice(-6)}`;
+  const w = window.open('', '_blank');
+  if (!w) return;
+  w.document.write(`<!doctype html><html><head><title>Tax Invoice ${invNo}</title><style>body{font-family:Segoe UI,sans-serif;max-width:720px;margin:36px auto;color:#0f172a;line-height:1.5}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left}th{background:#f1f5f9}@media print{button{display:none}}</style></head><body>
+    <button onclick="window.print()" style="float:right;padding:8px 14px;background:#4f46e5;color:#fff;border:none;border-radius:6px;cursor:pointer">🖨 Print / Save PDF</button>
+    <h1 style="margin:0;color:#4f46e5">Tax Invoice / Subscription Receipt</h1>
+    <p><b>Invoice No:</b> ${invNo} &bull; <b>Date:</b> ${new Date().toLocaleDateString('en-IN')}<br>
+    <b>Billed To:</b> ${esc(sender.name)} (${esc(sender.email || 'Member')})<br>
+    <b>Payment Ref:</b> ${esc(paymentId)}</p>
+    <table><tr><th>Plan Description</th><th>SAC</th><th>Taxable (INR)</th><th>GST 18% (INR)</th><th>Total (INR)</th></tr>
+    <tr><td>Lead &amp; Job Agent — <b>${pName}</b> (Monthly SaaS)</td><td>998314</td><td>₹${baseAmt}</td><td>₹${gstAmt}</td><td><b>₹${amt}</b></td></tr></table>
+    <p style="font-size:12px;color:#64748b">Computer-generated SaaS subscription receipt. Thank you for choosing Lead &amp; Job Agent!</p>
+  </body></html>`);
+  w.document.close();
 }
 
 async function demoSwitchPlan(plan) {
@@ -3272,18 +3374,24 @@ function printAuditReport() {
   if (!currentAudit) return;
   const { lead, auditItems, projects } = currentAudit;
   const sender = getActiveSender();
+  const prof = currentUser?.profile || lsGet(getUserProfileKey(), {}) || {};
+  const brandName = prof.agencyName || sender.name;
+  const brandLogo = /^https?:\/\//i.test(prof.agencyLogo || '') ? prof.agencyLogo : '';
+  const brandColor = /^#[0-9a-f]{3,8}$/i.test(prof.brandColor || '') ? prof.brandColor : '#4f46e5';
+  const brandFooter = prof.agencyFooter || '';
   const rows = (auditItems && auditItems.length)
     ? auditItems.map((x) => `<tr><td><b>${esc(x.raw)}</b></td><td>${esc(x.impact)}</td></tr>`).join('')
     : '<tr><td><b>Website Health Check</b></td><td>Your site is clean &amp; fast! Recommended: Monthly security backups, theme/plugin updates, speed monitoring &amp; seasonal offer-banner updates.</td></tr>';
   const w = window.open('', '_blank');
-  w.document.write(`<!doctype html><html><head><title>Website Audit – ${esc(lead.name)}</title><style>body{font-family:Segoe UI,sans-serif;max-width:780px;margin:36px auto;color:#0f172a;line-height:1.5}h1{margin:0;color:#4f46e5}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left}th{background:#f1f5f9}.box{background:#f8fafc;border-left:4px solid #4f46e5;padding:12px 16px;margin:16px 0}@media print{button{display:none}}</style></head><body>
-    <button onclick="window.print()" style="float:right;padding:8px 14px;background:#4f46e5;color:#fff;border:none;border-radius:6px;cursor:pointer">🖨 Save as PDF / Print</button>
+  w.document.write(`<!doctype html><html><head><title>Website Audit – ${esc(lead.name)}</title><style>body{font-family:Segoe UI,sans-serif;max-width:780px;margin:36px auto;color:#0f172a;line-height:1.5}h1{margin:0;color:${brandColor}}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left}th{background:#f1f5f9}.box{background:#f8fafc;border-left:4px solid ${brandColor};padding:12px 16px;margin:16px 0}@media print{button{display:none}}</style></head><body>
+    <button onclick="window.print()" style="float:right;padding:8px 14px;background:${brandColor};color:#fff;border:none;border-radius:6px;cursor:pointer">🖨 Save as PDF / Print</button>
+    ${brandLogo ? `<img src="${esc(brandLogo)}" style="height:40px;margin-bottom:8px;display:block" />` : ''}
     <h1>Website Health &amp; Growth Audit</h1>
     <p>Prepared for <b>${esc(lead.name)}</b> (${esc(lead.website || 'No Website')}) · Platform: <b>${esc(lead.platform)}</b></p>
     <table><tr><th>Finding</th><th>Business Impact &amp; Recommended Fix</th></tr>${rows}</table>
-    <div class="box"><b>About ${esc(sender.name)} (${esc(sender.title)} · ${esc(sender.years)})</b><br>Specializing in WordPress, WooCommerce, Shopify, UI/UX &amp; Conversion Optimization.<br>
+    <div class="box"><b>About ${esc(brandName)} (${esc(sender.title)} · ${esc(sender.years)})</b><br>Specializing in WordPress, WooCommerce, Shopify, UI/UX &amp; Conversion Optimization.<br>
     Sample Work: ${(projects || []).map((p) => `<a href="${esc(p.url)}">${esc(p.name)}</a>`).join(' · ')}<br>
-    Contact: ${esc(sender.email)}${sender.phone ? ' | ' + esc(sender.phone) : ''}</div></body></html>`);
+    Contact: ${esc(sender.email)}${sender.phone ? ' | ' + esc(sender.phone) : ''}${brandFooter ? `<br><small>${esc(brandFooter)}</small>` : ''}</div></body></html>`);
   w.document.close();
 }
 
@@ -3304,15 +3412,20 @@ function printQuote() {
   if (!currentAudit) return;
   const { lead } = currentAudit;
   const sender = getActiveSender();
+  const prof = currentUser?.profile || lsGet(getUserProfileKey(), {}) || {};
+  const brandName = prof.agencyName || sender.name;
+  const brandLogo = /^https?:\/\//i.test(prof.agencyLogo || '') ? prof.agencyLogo : '';
+  const brandColor = /^#[0-9a-f]{3,8}$/i.test(prof.brandColor || '') ? prof.brandColor : '#4f46e5';
   const plat = ['WordPress', 'Shopify'].includes(lead.platform) ? lead.platform : 'WordPress / Shopify';
   const w = window.open('', '_blank');
-  w.document.write(`<!doctype html><html><head><title>Proposal &amp; Quote – ${esc(lead.name)}</title><style>body{font-family:Segoe UI,sans-serif;max-width:780px;margin:36px auto;color:#0f172a;line-height:1.5}h1{margin:0;color:#4f46e5}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.pkg{border:1px solid #cbd5e1;border-radius:12px;padding:16px;background:#f8fafc}.pkg h3{margin:0 0 6px;color:#4f46e5}.price{font-size:20px;font-weight:700;margin:8px 0}@media print{button{display:none}}</style></head><body>
-    <button onclick="window.print()" style="float:right;padding:8px 14px;background:#4f46e5;color:#fff;border:none;border-radius:6px;cursor:pointer">🖨 Save PDF / Print</button>
+  w.document.write(`<!doctype html><html><head><title>Proposal &amp; Quote – ${esc(lead.name)}</title><style>body{font-family:Segoe UI,sans-serif;max-width:780px;margin:36px auto;color:#0f172a;line-height:1.5}h1{margin:0;color:${brandColor}}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.pkg{border:1px solid #cbd5e1;border-radius:12px;padding:16px;background:#f8fafc}.pkg h3{margin:0 0 6px;color:${brandColor}}.price{font-size:20px;font-weight:700;margin:8px 0}@media print{button{display:none}}</style></head><body>
+    <button onclick="window.print()" style="float:right;padding:8px 14px;background:${brandColor};color:#fff;border:none;border-radius:6px;cursor:pointer">🖨 Save PDF / Print</button>
+    ${brandLogo ? `<img src="${esc(brandLogo)}" style="height:40px;margin-bottom:8px;display:block" />` : ''}
     <h1>Project Proposal &amp; Price Quote</h1>
-    <p>Prepared for <b>${esc(lead.name)}</b> (${esc(lead.website || '')}) · By <b>${esc(sender.name)}</b> (${esc(sender.title)} · ${esc(sender.years)})</p>
+    <p>Prepared for <b>${esc(lead.name)}</b> (${esc(lead.website || '')}) · By <b>${esc(brandName)}</b> (${esc(sender.title)} · ${esc(sender.years)})</p>
     <div class="grid">
       <div class="pkg"><h3>1. Quick Fix &amp; Speed</h3><div class="price">\$99 / ₹4,999</div><p>Fix SSL, SEO meta/H1, OpenGraph tags, image compression &amp; mobile responsiveness on ${esc(plat)}.<br><b>Delivery:</b> 2–3 Days</p></div>
-      <div class="pkg" style="border-color:#4f46e5;background:#eef2ff"><h3>2. Full Redesign</h3><div class="price">\$499 / ₹24,999</div><p>Modern conversion-focused ${esc(plat)} redesign, speed optimization, WhatsApp/lead forms &amp; SEO setup.<br><b>Delivery:</b> 7–10 Days</p></div>
+      <div class="pkg" style="border-color:${brandColor};background:#eef2ff"><h3>2. Full Redesign</h3><div class="price">\$499 / ₹24,999</div><p>Modern conversion-focused ${esc(plat)} redesign, speed optimization, WhatsApp/lead forms &amp; SEO setup.<br><b>Delivery:</b> 7–10 Days</p></div>
       <div class="pkg"><h3>3. Monthly Care</h3><div class="price">\$149/mo / ₹6,999/mo</div><p>Weekly updates, daily backups, uptime &amp; speed monitoring + up to 4 banner/page updates/mo.<br><b>Ongoing</b></p></div>
     </div>
     <p><b>Next Step:</b> Reply with your preferred option (1, 2, or 3) to start right away.<br>Contact: ${esc(sender.email)}${sender.phone ? ' | ' + esc(sender.phone) : ''}</p></body></html>`);
@@ -3637,6 +3750,7 @@ function setPitchChannel(ch) {
       <button class="sec" type="button" onclick="copyText($('m_body').value, this)">📋 Copy Message</button>
       ${currentPitchData.auditUrl ? `<a target="_blank" href="${esc(currentPitchData.auditUrl)}"><button class="sec" type="button" style="color:#0284c7;background:#f0f9ff;border-color:#bae6fd;font-weight:700">🌐 Live Web Audit</button></a><button class="sec" type="button" onclick="copyText('${esc(currentPitchData.auditUrl)}', this)">🔗 Copy Audit Link</button>` : ''}
       ${l.website ? `<button class="sec" type="button" id="btnLiveTechWa" onclick="runLiveTechScanInModal(this)" style="color:#d97706;background:#fffbeb;border-color:#fde68a;font-weight:700">⚡ Live Speed &amp; SSL</button>` : ''}
+      <button class="sec" type="button" onclick="aiPersonalizePitchInModal(this)" style="color:#7c3aed;background:#faf5ff;border-color:#d8b4fe;font-weight:700">✨ AI Personalize</button>
       <button class="sec" type="button" style="color:#86198f;background:#fdf4ff;border-color:#f5d0fe;font-weight:700" onclick="showVoiceNoteModal()">🎙️ Voice Note Script</button>
       <button class="sec" type="button" onclick="printAuditReport()">📄 Audit PDF</button>
       <button class="sec" type="button" onclick="printQuote()">💵 Quote PDF</button>
@@ -3713,6 +3827,7 @@ function setPitchChannel(ch) {
       ${l.socials?.facebook ? `<a target="_blank" href="${esc(l.socials.facebook)}" onclick="autoTrack()"><button class="sec" type="button">📘 Facebook</button></a>` : ''}
       ${currentPitchData.auditUrl ? `<a target="_blank" href="${esc(currentPitchData.auditUrl)}"><button class="sec" type="button" style="color:#0284c7;background:#f0f9ff;border-color:#bae6fd;font-weight:700">🌐 Live Web Audit</button></a><button class="sec" type="button" onclick="copyText('${esc(currentPitchData.auditUrl)}', this)">🔗 Copy Audit Link</button>` : ''}
       ${l.website ? `<button class="sec" type="button" id="btnLiveTechEmail" onclick="runLiveTechScanInModal(this)" style="color:#d97706;background:#fffbeb;border-color:#fde68a;font-weight:700">⚡ Live Speed &amp; SSL</button>` : ''}
+      <button class="sec" type="button" onclick="aiPersonalizePitchInModal(this)" style="color:#7c3aed;background:#faf5ff;border-color:#d8b4fe;font-weight:700">✨ AI Personalize</button>
       <button class="sec" type="button" style="color:#86198f;background:#fdf4ff;border-color:#f5d0fe;font-weight:700" onclick="showVoiceNoteModal()">🎙️ Voice Note Script</button>
       <button class="sec" type="button" onclick="printAuditReport()">📄 Audit PDF</button>
       <button class="sec" type="button" onclick="printQuote()">💵 Quote PDF</button>
@@ -4390,13 +4505,14 @@ function showGSheetGuide() {
   $('gsheetCode').value = GSHEET_APPS_SCRIPT;
   $('gsheetModal').style.display = 'flex';
 }
+const PROFILE_TEXT_KEYS = ['name','title','email','phone','location','years','portfolio','linkedin','resumeFile','rateNote','gsheetUrl','customTpl','primaryService','targetCity','agencyName','agencyLogo','brandColor','agencyFooter','aiProvider','aiApiKey','googlePlacesKey','serperKey','foursquareKey','yelpKey','pagespeedApiKey','hunterKey'];
 async function loadProfile() {
   let p = {};
   try { p = await fetch('/api/profile', { headers: authHeaders() }).then((r) => r.json()); } catch {}
   const localP = lsGet(getUserProfileKey(), {});
   const merged = { ...p, ...localP };
-  for (const k of ['name','title','email','phone','location','years','portfolio','linkedin','resumeFile','rateNote','gsheetUrl','customTpl','primaryService','targetCity']) {
-    if ($('p_' + k)) $('p_' + k).value = merged[k] || '';
+  for (const k of PROFILE_TEXT_KEYS) {
+    if ($('p_' + k)) $('p_' + k).value = merged[k] || (k === 'brandColor' ? '#4f46e5' : (k === 'aiProvider' ? 'gemini' : ''));
   }
   if ($('p_targetNiches')) {
     const n = Array.isArray(merged.targetNiches) ? merged.targetNiches.join(', ') : (merged.targetNiches || '');
@@ -4407,7 +4523,7 @@ async function loadProfile() {
 }
 async function saveProfile() {
   const p = {};
-  for (const k of ['name','title','email','phone','location','years','portfolio','linkedin','resumeFile','rateNote','gsheetUrl','customTpl','primaryService','targetCity']) {
+  for (const k of PROFILE_TEXT_KEYS) {
     if ($('p_' + k)) p[k] = $('p_' + k).value.trim();
   }
   if ($('p_targetNiches')) {
@@ -5041,6 +5157,36 @@ async function deleteSavedList(id) {
     showToast('🗑️ Saved list deleted.');
     await loadSavedLists();
   } catch {}
+}
+
+async function aiPersonalizePitchInModal(btn) {
+  if (!currentPitchData?.lead) return;
+  const orig = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '✨ Writing AI Pitch...'; }
+  try {
+    const res = await fetch('/api/ai/personalize-pitch', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({
+        lead: currentPitchData.lead,
+        channel: currentPitchChannel || 'email',
+        service: currentPitchData.service || 'web',
+        tone: currentPitchData.tone || 'friendly'
+      })
+    });
+    const d = await res.json();
+    if (!res.ok || d.error) {
+      showToast('⚠️ ' + (d.error || 'Add Gemini or OpenAI API key in My Profile!'));
+      return;
+    }
+    if (d.subject && $('m_subject')) $('m_subject').value = d.subject;
+    if (d.body && $('m_body')) $('m_body').value = d.body;
+    showToast(`✨ AI pitch generated (${String(d.provider || 'AI').toUpperCase()})!`);
+  } catch (err) {
+    showToast('AI error: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = orig; }
+  }
 }
 
 initTheme();
