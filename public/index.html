@@ -16,7 +16,7 @@
   * { box-sizing:border-box; }
   ::-webkit-scrollbar { width:7px; height:7px; }
   ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:99px; }
-  body { margin:0; font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; color:var(--txt); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  body { margin:0; font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; color:var(--txt); background:var(--bg); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
   .shell { display:flex; min-height:100vh; width:100%; }
   .sidebar {
     width:240px; flex-shrink:0; background:#ffffff; border-right:1px solid var(--bd);
@@ -49,8 +49,8 @@
   .user-card span { font-size:11px; color:var(--muted); }
   .content { flex:1; min-width:0; display:flex; flex-direction:column; }
   header {
-    height:58px; padding:0 24px; border-bottom:1px solid var(--bd); background:#ffffff;
-    position:sticky; top:0; z-index:15; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    min-height:58px; height:auto; padding:8px 20px; border-bottom:1px solid var(--bd); background:#ffffff;
+    position:sticky; top:0; z-index:15; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
   }
   header h2 { font-size:16px; margin:0; font-weight:700; color:var(--txt); }
   .badge-live {
@@ -116,12 +116,13 @@
   .Check { background:#fffbeb; color:#b45309; border-color:#fde68a; }
   .Restricted { background:#fef2f2; color:#b91c1c; border-color:#fecaca; }
   .small { color:var(--muted); font-size:12px; line-height:1.45; }
-  .ms { position:relative; min-width:235px; }
+  .ms { position:relative; min-width:0; width:100%; }
   .ms-btn {
     background:#f8fafc; color:var(--txt); border:1px solid #d5dce8; border-radius:8px;
     padding:8.5px 11px; font-size:13px; cursor:pointer; display:flex; justify-content:space-between;
     align-items:center; gap:8px; width:100%; text-align:left; font-weight:500; box-shadow:none;
   }
+  .ms-lbl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:1; }
   .ms-btn:hover { background:#fff; transform:none; border-color:var(--acc); }
   .ms-drop {
     display:none; position:absolute; top:108%; left:0; width:310px; max-width:92vw;
@@ -141,10 +142,8 @@
   #modal > div { background:#ffffff !important; color:var(--txt); border:1px solid var(--bd) !important; border-radius:16px !important; box-shadow:0 24px 60px rgba(15,23,42,.22); padding:22px !important; }
   /* Quick Picks Ribbon */
   .quick-ribbon {
-    display:flex; gap:8px; overflow-x:auto; padding:2px 0 10px; margin-bottom:12px;
-    scrollbar-width:none; -ms-overflow-style:none;
+    display:flex; gap:8px; flex-wrap:wrap; max-width:100%; padding:2px 0 10px; margin-bottom:12px;
   }
-  .quick-ribbon::-webkit-scrollbar { display:none; }
   .qp-chip {
     flex-shrink:0; background:#ffffff; color:#334155; border:1px solid #d5dce8;
     border-radius:99px; padding:6px 13px; font-size:12px; font-weight:600; cursor:pointer;
@@ -160,16 +159,16 @@
     padding:16px 18px; box-shadow:var(--shadow); margin-bottom:12px;
   }
   .search-row-main {
-    display:grid; grid-template-columns: 0.85fr 1.1fr 1.1fr 1.1fr auto; gap:12px; align-items:flex-end;
+    display:grid; grid-template-columns: minmax(130px, 0.8fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.1fr) auto; gap:12px; align-items:flex-end;
   }
-  @media (max-width:980px) {
+  @media (max-width:1180px) {
     .search-row-main { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width:640px) {
     .search-row-main { grid-template-columns: 1fr; }
   }
   .search-box-field {
-    display:flex; flex-direction:column; gap:6px;
+    display:flex; flex-direction:column; gap:6px; min-width:0;
   }
   .search-box-field span {
     font-size:12px; font-weight:700; color:#334155; display:flex; align-items:center; gap:5px;
@@ -271,6 +270,47 @@
     display:none; align-items:center; gap:6px; font-size:11.5px; background:#eef2ff;
     color:#4338ca; border:1px solid #c7d2fe; border-radius:99px; padding:3px 10px; font-weight:500;
   }
+
+  /* Guided Onboarding Empty State */
+  .onboarding-hero {
+    background:linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
+    border:1px solid var(--bd2); border-radius:16px; padding:28px 24px;
+    text-align:center; margin-top:14px; box-shadow:var(--shadow);
+  }
+  .onboarding-hero h3 { margin:0 0 6px; font-size:19px; color:var(--txt); }
+  .onboarding-hero p { margin:0 0 18px; font-size:13px; color:var(--muted); max-width:560px; margin-left:auto; margin-right:auto; }
+
+  /* Dark Mode Theme */
+  body.dark {
+    --bg:#0b1120; --panel:#0f172a; --card:#1e293b; --card2:#1e293b;
+    --muted:#94a3b8; --txt:#f1f5f9; --acc:#6366f1; --acc2:#818cf8;
+    --bd:#1e293b; --bd2:#334155;
+    --shadow:0 4px 16px rgba(0,0,0,.35);
+  }
+  body.dark .sidebar, body.dark header, body.dark .search-card, body.dark .refinement-bar,
+  body.dark .wrap, body.dark .stat, body.dark .lead-card-box, body.dark .panel > .row:first-child,
+  body.dark .ms-drop, body.dark #moreToolsMenu, body.dark .onboarding-hero,
+  body.dark #modal > div, body.dark #authModal > div, body.dark #pricingModal > div,
+  body.dark #coldCallModal > div, body.dark #ownerModal > div, body.dark #quickAddModal > div,
+  body.dark #shortcutsModal > div {
+    background:#0f172a !important; color:var(--txt) !important; border-color:#334155 !important;
+  }
+  body.dark .adv-drawer, body.dark .user-card, body.dark #dailyGoal, body.dark #userQuotaCard,
+  body.dark #headerQuotaBadge, body.dark .ms-btn, body.dark .tog-pill, body.dark .qp-chip,
+  body.dark input, body.dark select, body.dark textarea, body.dark button.sec,
+  body.dark .ms-slot-bar {
+    background:#1e293b !important; color:var(--txt) !important; border-color:#334155 !important;
+  }
+  body.dark th { background:#1e293b !important; color:#cbd5e1 !important; border-bottom-color:#334155 !important; }
+  body.dark td { border-bottom-color:#1e293b !important; color:#e2e8f0; }
+  body.dark tr:hover td { background:#1e293b !important; }
+  body.dark .tab { color:#94a3b8; }
+  body.dark .tab:hover { color:#f1f5f9; background:#1e293b; }
+  body.dark .tab.active { color:#a5b4fc; background:rgba(99,102,241,0.18); }
+  body.dark .ms-item { color:#e2e8f0; }
+  body.dark .ms-item:hover { background:#334155; }
+  body.dark #log, body.dark #jlog, body.dark #clog { background:#0f172a; color:#cbd5e1; border-color:#334155; }
+  body.dark .onboarding-hero { background:linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%) !important; }
 </style>
 </head>
 <body>
@@ -328,6 +368,8 @@
           </button>
         </a>
         <div id="authHeaderWrap" style="display:flex;align-items:center;gap:8px"></div>
+        <button type="button" id="themeToggleBtn" class="sec" onclick="toggleDarkMode()" style="padding:5px 10px;font-size:12px" title="Toggle Dark / Light Mode (Shift+D)">🌙 Dark</button>
+        <button type="button" class="sec" onclick="toggleShortcutsModal()" style="padding:5px 9px;font-size:12px" title="Keyboard Shortcuts (?)">⌨️</button>
         <div class="badge-live">● Live &amp; Auto-Saved</div>
       </div>
     </header>
@@ -406,6 +448,14 @@
         <div class="tog-pill" id="pillHidePitched" onclick="toggleQuickFilter('hidepitched')">👁 Hide Pitched</div>
         <div class="tog-pill" id="pillHighRep" onclick="toggleQuickFilter('highrep')">⭐ High-Value Only</div>
 
+        <select id="leadSort" onchange="renderLeads()" style="min-width:155px;padding:5.5px 10px;font-size:12px" title="Sort Leads">
+          <option value="hot">🔥 Sort: Hot Score</option>
+          <option value="noweb">🌐 No Website First</option>
+          <option value="email">✉ Has Email First</option>
+          <option value="phone">📞 Has Phone First</option>
+          <option value="name">🔤 Name A–Z</option>
+        </select>
+
         <button type="button" class="sec" id="advToggleBtn" onclick="toggleAdvDrawer()" style="padding:5.5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px">
           <span>⚙️ Settings</span> <span id="advChevron">▾</span>
         </button>
@@ -470,6 +520,9 @@
 
     <!-- Clean Stats Counter Cards -->
     <div class="stats" id="lstats" style="margin-top:12px"></div>
+
+    <!-- Guided First-Time Onboarding Empty Hero -->
+    <div id="leadsEmptyHero" class="onboarding-hero" style="display:none"></div>
 
     <!-- Table View -->
     <div class="wrap" id="ltableWrap"><table id="ltable"></table></div>
@@ -1305,7 +1358,23 @@ hello@roofersllc.com"></textarea>
   </div>
 </div>
 
-
+<!-- KEYBOARD SHORTCUTS MODAL -->
+<div id="shortcutsModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:1050;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:16px">
+  <div style="background:#ffffff;color:var(--txt);border:1px solid var(--bd);border-radius:16px;padding:22px;width:min(440px,94vw);box-shadow:0 24px 60px rgba(15,23,42,0.25)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h3 style="margin:0;font-size:16px;font-weight:700">⌨️ Keyboard Shortcuts</h3>
+      <button type="button" class="sec" onclick="$('shortcutsModal').style.display='none'" style="padding:4px 10px">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)"><span>Toggle Dark / Light Mode</span><code>Shift + D</code></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)"><span>Start Pitch Queue / Next Lead</span><code>N</code></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)"><span>Switch to WhatsApp Tab (in Pitch Modal)</span><code>W</code></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)"><span>Focus Results Filter</span><code>/</code></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)"><span>Close Open Modal</span><code>Esc</code></div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0"><span>Open / Close Shortcuts Help</span><code>?</code></div>
+    </div>
+  </div>
+</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -2548,20 +2617,27 @@ const log = (el, msg) => { $(el).innerHTML += esc(msg) + '<br>'; $(el).scrollTop
 function leadScoreNum(l) {
   if (!l) return 0;
   let s = 0;
-  if ((l.emails || []).length) s += 30;
-  if ((l.phones || []).length || l.socials?.whatsapp) s += 20;
-  if (l.platform === 'No Website') s += 35;
-  else if (['WordPress', 'Shopify', 'Wix', 'Squarespace', 'GoDaddy Builder'].includes(l.platform)) s += 20;
-  s += Math.min(30, (l.opportunities || []).length * 15);
-  return s;
+  if ((l.emails || []).length) s += 25;
+  if ((l.phones || []).length || l.socials?.whatsapp) s += 25;
+  if (l.platform === 'No Website' || !l.website) s += 30;
+  else if (['WordPress', 'Shopify', 'Wix', 'Squarespace', 'GoDaddy Builder'].includes(l.platform)) s += 15;
+  s += Math.min(20, (l.opportunities || []).length * 7);
+  if (Number(l.rating) >= 4) s += 5;
+  return Math.min(100, s);
 }
 
 function leadScore(l) {
   if (!l) return '';
   const s = leadScoreNum(l);
-  if (s >= 70) return '<span class="pill Restricted">🔥 Hot</span>';
-  if (s >= 45) return '<span class="pill op">⚡ Warm</span>';
-  return '';
+  const reasons = [];
+  if (l.platform === 'No Website' || !l.website) reasons.push('No Website');
+  if ((l.phones || []).length || l.socials?.whatsapp) reasons.push('Direct Phone');
+  if ((l.emails || []).length) reasons.push('Email Found');
+  if ((l.opportunities || []).length) reasons.push(`${l.opportunities.length} issue(s)`);
+  const tip = reasons.length ? reasons.join(', ') : 'Standard lead';
+  if (s >= 70) return `<span class="pill Restricted" title="${esc(tip)}">🔥 Hot ${s}/100</span>`;
+  if (s >= 45) return `<span class="pill op" title="${esc(tip)}">⚡ Warm ${s}/100</span>`;
+  return `<span class="pill other" title="${esc(tip)}">❄️ ${s}/100</span>`;
 }
 
 function getWhatsAppDigits(l) {
@@ -2856,7 +2932,44 @@ function leadCard(l, idx) {
 function renderLeads() {
   const q = ($('leadFilter')?.value || '').trim().toLowerCase();
   const sf = $('sourceFilter')?.value || 'all';
+  const sortMode = $('leadSort')?.value || 'hot';
   const tm = trackedMap();
+
+  const heroEl = $('leadsEmptyHero');
+  const tableWrap = $('ltableWrap');
+  const cardsWrap = $('lcardsWrap');
+
+  if (!data.leads.length) {
+    if (heroEl) {
+      const uName = currentUser?.name ? `, ${esc(currentUser.name)}` : '';
+      const areas = areaMS ? areaMS.get() : [];
+      const cats = catMS ? catMS.get() : [];
+      const activeLoc = areas.length ? areas[0] : 'Indore, India';
+      const activeCat = cats.length ? catMS.lookupLabel(cats[0]) : 'Business Leads';
+      heroEl.style.display = 'block';
+      heroEl.innerHTML = `
+        <div style="font-size:34px;margin-bottom:8px">🚀</div>
+        <h3>Ready to Find High-Ticket Clients${uName}?</h3>
+        <p>Current target: <b>${esc(activeCat)}</b> in <b>${esc(activeLoc)}</b>. Click below to discover live businesses with direct WhatsApp, Email, and Technical Audits.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px">
+          <button type="button" class="search-btn-primary" onclick="currentUser ? triggerMyNicheSearch() : $('goLeads').click()">⚡ 1-Click Run My First Search</button>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:12px">
+          <button type="button" class="sec" onclick="quickSearchPreset('indore_health_noweb')">🏥 Indore Clinics (No Web)</button>
+          <button type="button" class="sec" onclick="quickSearchPreset('dubai_food')">🇦🇪 Dubai Restaurants</button>
+          <button type="button" class="sec" onclick="quickSearchPreset('usa_shopify')">🛍️ USA Shopify Stores</button>
+        </div>`;
+    }
+    if (tableWrap) tableWrap.style.display = 'none';
+    if (cardsWrap) cardsWrap.style.display = 'none';
+    $('lstats').innerHTML = '';
+    return;
+  }
+
+  if (heroEl) heroEl.style.display = 'none';
+  if (tableWrap) tableWrap.style.display = leadViewMode === 'table' ? 'block' : 'none';
+  if (cardsWrap) cardsWrap.style.display = leadViewMode === 'table' ? 'none' : 'grid';
+
   const list = data.leads.map((l, i) => [l, i]).filter(([l]) => {
     const s = l.source || 'Web Discovery';
     if (sf !== 'all' && s !== sf && !s.includes(sf)) return false;
@@ -2873,11 +2986,32 @@ function renderLeads() {
     return true;
   });
 
+  list.sort(([a], [b]) => {
+    if (sortMode === 'noweb') {
+      const aw = (a.platform === 'No Website' || !a.website) ? 1 : 0;
+      const bw = (b.platform === 'No Website' || !b.website) ? 1 : 0;
+      return bw - aw || leadScoreNum(b) - leadScoreNum(a);
+    }
+    if (sortMode === 'email') {
+      const ae = (a.emails || []).length > 0 ? 1 : 0;
+      const be = (b.emails || []).length > 0 ? 1 : 0;
+      return be - ae || leadScoreNum(b) - leadScoreNum(a);
+    }
+    if (sortMode === 'phone') {
+      const ap = getWhatsAppDigits(a) ? 1 : 0;
+      const bp = getWhatsAppDigits(b) ? 1 : 0;
+      return bp - ap || leadScoreNum(b) - leadScoreNum(a);
+    }
+    if (sortMode === 'name') {
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    }
+    return leadScoreNum(b) - leadScoreNum(a);
+  });
+
   // Render Table View
   $('ltable').innerHTML = LHEAD + list.map(([l, i]) => leadRow(l, 'leads', i)).join('');
 
   // Render Cards Grid View
-  const cardsWrap = $('lcardsWrap');
   if (cardsWrap) {
     if (!list.length) {
       cardsWrap.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--muted);background:#fff;border-radius:14px;border:1px dashed var(--bd)">
@@ -4433,6 +4567,70 @@ function showVoiceNoteModal() {
   const voiceScriptEl = $('ccVoiceScript');
   if (voiceScriptEl) voiceScriptEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
+
+// ---------- Dark Mode & Keyboard Shortcuts ----------
+function initTheme() {
+  const isDark = localStorage.getItem('lga_theme') === 'dark';
+  document.body.classList.toggle('dark', isDark);
+  const btn = $('themeToggleBtn');
+  if (btn) btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+}
+
+function toggleDarkMode() {
+  const isDark = !document.body.classList.contains('dark');
+  document.body.classList.toggle('dark', isDark);
+  localStorage.setItem('lga_theme', isDark ? 'dark' : 'light');
+  const btn = $('themeToggleBtn');
+  if (btn) btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+}
+
+function toggleShortcutsModal() {
+  const m = $('shortcutsModal');
+  if (!m) return;
+  m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
+}
+
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target?.tagName || '').toLowerCase();
+  const isTyping = ['input', 'textarea', 'select'].includes(tag) || e.target?.isContentEditable;
+
+  if (e.key === 'Escape') {
+    ['shortcutsModal', 'authModal', 'pricingModal', 'coldCallModal', 'ownerModal', 'quickAddModal', 'gsheetModal', 'modal'].forEach((id) => {
+      const el = $(id);
+      if (el && el.style.display === 'flex') el.style.display = 'none';
+    });
+    return;
+  }
+
+  if (isTyping) return;
+
+  if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+    e.preventDefault();
+    toggleShortcutsModal();
+  } else if (e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+    e.preventDefault();
+    toggleDarkMode();
+  } else if (e.key === '/') {
+    e.preventDefault();
+    if ($('leadFilter')) $('leadFilter').focus();
+  } else if (e.key === 'w' || e.key === 'W') {
+    if ($('modal')?.style.display === 'flex' && typeof setPitchChannel === 'function') {
+      e.preventDefault();
+      setPitchChannel('whatsapp');
+    }
+  } else if (e.key === 'n' || e.key === 'N') {
+    if ($('modal')?.style.display === 'flex' && pitchQueue.length) {
+      e.preventDefault();
+      nextInQueue();
+    } else if ($('leads')?.classList.contains('active') && data.leads.length) {
+      e.preventDefault();
+      startPitchQueue();
+    }
+  }
+});
+
+initTheme();
+renderLeads();
 
 </script>
 </body>
