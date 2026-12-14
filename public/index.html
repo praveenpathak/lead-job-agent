@@ -354,7 +354,7 @@
       <div id="userQuotaCard" style="margin-bottom:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--bd);font-size:12px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <span style="font-weight:700;color:var(--txt);font-size:11.5px" id="quotaPlanBadge">🌱 Free Plan</span>
-          <button type="button" onclick="openPricingModal()" style="padding:2px 8px;font-size:10.5px;border-radius:99px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;cursor:pointer;font-weight:600">⚡ Upgrade</button>
+          <button type="button" id="sidebarUpgradeBtn" onclick="openPricingModal()" style="padding:2px 8px;font-size:10.5px;border-radius:99px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;cursor:pointer;font-weight:600">⚡ Upgrade</button>
         </div>
         <div style="height:6px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin-bottom:4px">
           <div id="quotaProgressBar" style="height:100%;width:0%;background:#4f46e5;transition:width .3s"></div>
@@ -1353,7 +1353,7 @@ hello@roofersllc.com"></textarea>
             <li>Top 10 CSV Export</li>
           </ul>
         </div>
-        <button type="button" class="sec" disabled style="margin-top:20px;width:100%;padding:10px;font-size:12.5px;font-weight:600">Current Plan</button>
+        <button type="button" id="pricingBtnFree" class="sec" disabled style="margin-top:20px;width:100%;padding:10px;font-size:12.5px;font-weight:600">Current Plan</button>
       </div>
 
       <!-- 2. Freelancer Pro (Most Popular) -->
@@ -1378,7 +1378,7 @@ hello@roofersllc.com"></textarea>
             <li>Interactive Web Audit Links (<code>/audit/:id</code>)</li>
           </ul>
         </div>
-        <button type="button" onclick="checkoutPlan('pro')" style="margin-top:20px;width:100%;padding:11px;font-size:13px;font-weight:700;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;border-radius:10px;box-shadow:0 6px 16px rgba(79,70,229,.35);cursor:pointer">
+        <button type="button" id="pricingBtnPro" onclick="checkoutPlan('pro')" style="margin-top:20px;width:100%;padding:11px;font-size:13px;font-weight:700;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;border-radius:10px;box-shadow:0 6px 16px rgba(79,70,229,.35);cursor:pointer">
           ⚡ Get Freelancer Pro (₹499)
         </button>
       </div>
@@ -1402,7 +1402,7 @@ hello@roofersllc.com"></textarea>
             <li>Priority High-Speed Scraping</li>
           </ul>
         </div>
-        <button type="button" onclick="checkoutPlan('agency')" class="sec" style="margin-top:20px;width:100%;padding:11px;font-size:13px;font-weight:700;color:#059669;border-color:#10b981;cursor:pointer">
+        <button type="button" id="pricingBtnAgency" onclick="checkoutPlan('agency')" class="sec" style="margin-top:20px;width:100%;padding:11px;font-size:13px;font-weight:700;color:#059669;border-color:#10b981;cursor:pointer">
           🏢 Get Agency Plan (₹1,499)
         </button>
       </div>
@@ -1557,9 +1557,42 @@ function toggleRegNiche(el) {
 }
 
 // ---------- Subscription, Pricing & Export Functions ----------
+function syncPricingModalButtons() {
+  const isSuper = Boolean(currentUser?.isSuperAdmin || currentUser?.role === 'superadmin' || ['parvpathak12@gmail.com', 'rohitnarwariya555@gmail.com'].includes(String(currentUser?.email || '').toLowerCase()));
+  const plan = getCurrentUserPlan();
+  const btnFree = $('pricingBtnFree');
+  const btnPro = $('pricingBtnPro');
+  const btnAgency = $('pricingBtnAgency');
+  if (!btnFree || !btnPro || !btnAgency) return;
+
+  if (isSuper || plan === 'agency') {
+    btnFree.textContent = 'Included';
+    btnFree.disabled = true;
+    btnPro.textContent = 'Included';
+    btnPro.disabled = true;
+    btnAgency.textContent = isSuper ? '👑 Active (Super Admin · Unlimited)' : '✔ Current Plan (Unlimited)';
+    btnAgency.disabled = true;
+  } else if (plan === 'pro') {
+    btnFree.textContent = 'Included';
+    btnFree.disabled = true;
+    btnPro.textContent = '✔ Current Plan';
+    btnPro.disabled = true;
+    btnAgency.textContent = '🏢 Get Agency Plan (₹1,499)';
+    btnAgency.disabled = false;
+  } else {
+    btnFree.textContent = 'Current Plan';
+    btnFree.disabled = true;
+    btnPro.textContent = '⚡ Get Freelancer Pro (₹499)';
+    btnPro.disabled = false;
+    btnAgency.textContent = '🏢 Get Agency Plan (₹1,499)';
+    btnAgency.disabled = false;
+  }
+}
+
 function openPricingModal(requestedPlan = 'pro') {
   const modal = $('pricingModal');
   if (!modal) return;
+  syncPricingModalButtons();
   modal.style.display = 'flex';
   const email = currentUser?.email || '';
   const name = currentUser?.name || 'User';
@@ -1689,10 +1722,12 @@ function updateQuotaUI(quota) {
   // Sidebar Widget
   const badgeEl = $('quotaPlanBadge');
   if (badgeEl) {
-    if (plan === 'agency') badgeEl.innerHTML = '👑 Agency Unlimited';
+    if (isUnlimited) badgeEl.innerHTML = isSuper ? '👑 Super Admin · Unlimited' : '👑 Agency Unlimited';
     else if (plan === 'pro') badgeEl.innerHTML = '🚀 Freelancer Pro';
     else badgeEl.innerHTML = '🌱 Free Starter';
   }
+  const upgradeBtn = $('sidebarUpgradeBtn');
+  if (upgradeBtn) upgradeBtn.style.display = isUnlimited ? 'none' : 'inline-block';
 
   const barEl = $('quotaProgressBar');
   if (barEl) {
@@ -1725,6 +1760,9 @@ function updateQuotaUI(quota) {
 
   if (typeof refreshPlanLimitsUI === 'function') {
     refreshPlanLimitsUI();
+  }
+  if (typeof syncPricingModalButtons === 'function') {
+    syncPricingModalButtons();
   }
 }
 
@@ -1967,6 +2005,7 @@ function logoutUser() {
   currentUser = null;
   currentUserQuota = null;
   updateUserUI();
+  updateQuotaUI(null);
   const badge = $('userPersonalBadge'); if (badge) badge.style.display = 'none';
   const pick = $('userPersonalPick'); if (pick) pick.style.display = 'none';
   showToast('Logged out.');
@@ -2756,7 +2795,7 @@ function searchPortal(portal) {
 }
 
 async function streamPost(url, payload, onMsg, signal) {
-  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal });
+  const res = await fetch(url, { method: 'POST', headers: authHeaders(), body: JSON.stringify(payload), signal });
   const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
   while (true) {
     const { done, value } = await reader.read(); if (done) break;
@@ -3216,6 +3255,7 @@ $('goLeads').onclick = async () => {
     await streamPost('/api/leads', { areas: areaMS.get(), categories: catMS.get(), platform: chosenPlatforms, platforms: chosenPlatforms, maxScan: $('maxScan').value }, (m) => {
       if (m.stage === 'lead') { data.leads.push(m.lead); lsSet('leads', data.leads); renderLeads(); }
       else if (m.stage === 'limit_reached') {
+        if (getCurrentUserPlan() === 'agency') { log('log', 'ℹ️ Refreshing session quota...'); return; }
         log('log', `🛑 ${m.msg}`);
         showToast('🛑 Daily lead limit reached. Upgrade to Pro for more leads!');
         openPricingModal();
@@ -3349,7 +3389,7 @@ async function openApply(idx) {
   if ($('m_to_lbl')) $('m_to_lbl').textContent = 'To';
   if ($('m_body_lbl')) $('m_body_lbl').textContent = 'Message (edit kar sakte ho)';
   const j = data.jobs[idx];
-  const r = await fetch('/api/cover-letter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ job: j }) }).then((x) => x.json());
+  const r = await fetch('/api/cover-letter', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ job: j }) }).then((x) => x.json());
   $('m_title').textContent = `Apply: ${j.title} @ ${j.company}`;
   $('m_info').innerHTML = `Location: <b>${esc(j.location)}</b> · Eligibility: <span class="pill ${j.eligibility}">${esc(j.eligibility)}</span> · Match: <b>${j.score ?? 0}%</b>`;
   $('m_to').value = j.applyEmail || '';
@@ -3437,7 +3477,7 @@ let currentPitchData = null;
 async function openPitch(kind, idx, tone = $('m_tone')?.value || 'friendly') {
   const l = data[kind]?.[idx];
   if (!l) return;
-  const r = await fetch('/api/pitch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lead: l, tone }) }).then((x) => x.json());
+  const r = await fetch('/api/pitch', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ lead: l, tone }) }).then((x) => x.json());
   
   let auditUrl = '';
   let auditId = '';
