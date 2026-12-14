@@ -277,6 +277,9 @@
     color:#334155; border:none; box-shadow:none; display:flex; align-items:center; justify-content:flex-start; gap:8px; cursor:pointer; font-weight:500;
   }
   .dropdown-item:hover { background:#f1f5f9; color:var(--acc-dark); transform:none; }
+  .dropdown-menu.drop-up { top:auto; bottom:114%; right:0; min-width:225px; z-index:45; }
+  .modal-footer-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--bd); }
+  .modal-footer-group { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
 
   @media (max-width:860px) {
     .shell { flex-direction:column; }
@@ -1019,38 +1022,38 @@
 
     <!-- Pitch Channel Tabs -->
     <div id="m_tabs" style="display:none;gap:6px;margin:10px 0;border-bottom:1px solid var(--bd);padding-bottom:8px;flex-wrap:wrap">
-      <button type="button" id="tabEmail" onclick="setPitchChannel('email')" style="font-size:12px;padding:6px 12px">✉ Email Pitch</button>
-      <button type="button" class="sec" id="tabWhatsApp" onclick="setPitchChannel('whatsapp')" style="font-size:12px;padding:6px 12px;color:#047857;font-weight:600">💬 WhatsApp Pitch</button>
-      <button type="button" class="sec" id="tabInsta" onclick="setPitchChannel('instagram')" style="font-size:12px;padding:6px 12px;color:#c026d3;font-weight:600">📸 Instagram DM</button>
-      <button type="button" class="sec" id="tabFollowUp" onclick="setPitchChannel('followup')" style="font-size:12px;padding:6px 12px;color:#d97706;font-weight:600">🔄 Day-3 Follow-Up</button>
+      <button type="button" id="tabEmail" onclick="setPitchChannel('email')" style="font-size:12px;padding:6px 12px">Email Pitch</button>
+      <button type="button" class="sec" id="tabWhatsApp" onclick="setPitchChannel('whatsapp')" style="font-size:12px;padding:6px 12px;color:#047857;font-weight:600">WhatsApp Pitch</button>
+      <button type="button" class="sec" id="tabInsta" onclick="setPitchChannel('instagram')" style="font-size:12px;padding:6px 12px;color:#c026d3;font-weight:600">Instagram DM</button>
+      <button type="button" class="sec" id="tabFollowUp" onclick="setPitchChannel('followup')" style="font-size:12px;padding:6px 12px;color:#d97706;font-weight:600">Day-3 Follow-Up</button>
     </div>
 
     <div id="m_toneWrap" style="display:none;margin-bottom:8px">
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <label>Pitch Service:
           <select id="m_service" style="min-width:240px" onchange="onPitchServiceChange()">
-            <option value="web" selected>🌐 Website &amp; Web Development</option>
-            <option value="seo">🔍 SEO &amp; Google Maps Ranking</option>
-            <option value="smo">📱 SMO &amp; Social Media Marketing</option>
-            <option value="post">📸 Social Media Post Design (Daily/Festival)</option>
-            <option value="graphic">🎨 Graphic Design, Logo &amp; Flyer / Print</option>
+            <option value="web" selected>Website &amp; Web Development</option>
+            <option value="seo">SEO &amp; Google Maps Ranking</option>
+            <option value="smo">SMO &amp; Social Media Marketing</option>
+            <option value="post">Social Media Post Design</option>
+            <option value="graphic">Graphic Design, Logo &amp; Print</option>
           </select>
         </label>
         <label>Pitch Tone:
           <select id="m_tone" style="min-width:200px" onchange="onPitchToneChange()">
-            <option value="friendly">😊 Friendly &amp; Positive (Default)</option>
-            <option value="corporate">💼 Corporate (ROI / Direct)</option>
-            <option value="hinglish">🇮🇳 Indian Business (Hinglish Warm)</option>
-            <option value="custom">✏️ My Custom Template</option>
+            <option value="friendly">Friendly &amp; Positive (Default)</option>
+            <option value="corporate">Corporate (ROI / Direct)</option>
+            <option value="hinglish">Indian Business (Hinglish Warm)</option>
+            <option value="custom">My Custom Template</option>
           </select>
         </label>
       </div>
     </div>
     <div id="m_to_wrap"><label><span id="m_to_lbl">To</span><input id="m_to" style="width:100%" /></label></div>
     <div id="m_subject_wrap"><label style="margin-top:8px">Subject<input id="m_subject" style="width:100%" /></label></div>
-    <label style="margin-top:8px"><span id="m_body_lbl">Message (edit kar sakte ho)</span><textarea id="m_body" style="min-height:280px"></textarea></label>
-    <div class="row" style="margin-top:10px" id="m_actions"></div>
-    <div id="m_steps" class="small" style="margin-top:10px"></div>
+    <label style="margin-top:8px"><span id="m_body_lbl">Message (edit kar sakte ho)</span><textarea id="m_body" style="min-height:210px"></textarea></label>
+    <div class="modal-footer-bar" id="m_actions"></div>
+    <div id="m_steps" class="small" style="margin-top:8px;font-size:11.5px;color:var(--muted)"></div>
   </div>
 </div>
 
@@ -4019,11 +4022,34 @@ function onPitchToneChange() {
 
 let currentPitchChannel = 'email';
 
+function buildPitchToolsDropdown(l, kind, idx, shortDM) {
+  const hasEmail = (l.emails || []).length > 0;
+  const auditUrl = currentPitchData?.auditUrl || '';
+  return `<div style="position:relative;display:inline-block">
+    <button type="button" class="sec" onclick="toggleDropMenu('pitchToolsMenu')" style="padding:8px 12px">Tools ▾</button>
+    <div id="pitchToolsMenu" class="dropdown-menu drop-up">
+      ${auditUrl ? `<a target="_blank" href="${esc(auditUrl)}" class="dropdown-item" style="text-decoration:none" onclick="toggleDropMenu('pitchToolsMenu')">Live Web Audit Report ↗</a>` : ''}
+      ${auditUrl ? `<button type="button" class="dropdown-item" onclick="copyText('${esc(auditUrl)}', this);toggleDropMenu('pitchToolsMenu')">Copy Audit Link</button>` : ''}
+      ${l.website ? `<button type="button" class="dropdown-item" id="btnLiveTechScan" onclick="runLiveTechScanInModal(this);toggleDropMenu('pitchToolsMenu')">Live Speed &amp; SSL Scan</button>` : ''}
+      <button type="button" class="dropdown-item" onclick="printAuditReport();toggleDropMenu('pitchToolsMenu')">Export Audit PDF</button>
+      <button type="button" class="dropdown-item" onclick="printQuote();toggleDropMenu('pitchToolsMenu')">Export Quote PDF</button>
+      <button type="button" class="dropdown-item" onclick="showVoiceNoteModal();toggleDropMenu('pitchToolsMenu')">Voice Note Script</button>
+      ${shortDM ? `<button type="button" class="dropdown-item" onclick="copyText(${JSON.stringify(shortDM)}, this);toggleDropMenu('pitchToolsMenu')">Copy Short DM</button>` : ''}
+      ${hasEmail ? `<button type="button" class="dropdown-item" onclick="autoTrack();openMailto();toggleDropMenu('pitchToolsMenu')">Open Default Mail App</button>` : ''}
+      ${l.socials?.facebook ? `<a target="_blank" href="${esc(l.socials.facebook)}" class="dropdown-item" style="text-decoration:none" onclick="autoTrack();toggleDropMenu('pitchToolsMenu')">Open Facebook Page ↗</a>` : ''}
+      <button type="button" class="dropdown-item" onclick="autoTrack();openOwnerModal('${kind}',${idx});toggleDropMenu('pitchToolsMenu')">Find Owner / Decision Maker</button>
+    </div>
+  </div>`;
+}
+
 function setPitchChannel(ch) {
   if (!currentPitchData) return;
   currentPitchChannel = ch;
   const { lead: l, kind, idx } = currentPitchData;
   const waDigits = currentPitchData.whatsapp.phone;
+  const shortDM = currentPitchData.instagram.body;
+  const toolsMenu = buildPitchToolsDropdown(l, kind, idx, shortDM);
+  const queueBtn = pitchQueue.length ? `<button type="button" onclick="nextInQueue()">Next Lead (${pitchQueue.length})</button>` : '';
 
   ['tabEmail', 'tabWhatsApp', 'tabInsta', 'tabFollowUp'].forEach((id) => {
     const btn = $(id);
@@ -4041,22 +4067,22 @@ function setPitchChannel(ch) {
       $('m_to').value = waDigits || (l.phones||[])[0] || '';
       $('m_to').placeholder = 'e.g. 919826012345 or 971501234567';
     }
-    if ($('m_body_lbl')) $('m_body_lbl').textContent = 'WhatsApp Pitch (Formatted with emojis & bullet points)';
+    if ($('m_body_lbl')) $('m_body_lbl').textContent = 'WhatsApp Pitch';
     if ($('m_body')) $('m_body').value = currentPitchData.whatsapp.body;
     
     $('m_actions').innerHTML = `
-      <button type="button" onclick="sendWhatsAppModal()" style="background:#059669;color:#fff;font-weight:700">💬 Open in WhatsApp Web / App</button>
-      <button class="sec" type="button" onclick="copyText($('m_body').value, this)">📋 Copy Message</button>
-      ${currentPitchData.auditUrl ? `<a target="_blank" href="${esc(currentPitchData.auditUrl)}"><button class="sec" type="button" style="color:#0284c7;background:#f0f9ff;border-color:#bae6fd;font-weight:700">🌐 Live Web Audit</button></a><button class="sec" type="button" onclick="copyText('${esc(currentPitchData.auditUrl)}', this)">🔗 Copy Audit Link</button>` : ''}
-      ${l.website ? `<button class="sec" type="button" id="btnLiveTechWa" onclick="runLiveTechScanInModal(this)" style="color:#d97706;background:#fffbeb;border-color:#fde68a;font-weight:700">⚡ Live Speed &amp; SSL</button>` : ''}
-      <button class="sec" type="button" onclick="aiPersonalizePitchInModal(this)" style="color:#7c3aed;background:#faf5ff;border-color:#d8b4fe;font-weight:700">✨ AI Personalize</button>
-      <button class="sec" type="button" style="color:#86198f;background:#fdf4ff;border-color:#f5d0fe;font-weight:700" onclick="showVoiceNoteModal()">🎙️ Voice Note Script</button>
-      <button class="sec" type="button" onclick="printAuditReport()">📄 Audit PDF</button>
-      <button class="sec" type="button" onclick="printQuote()">💵 Quote PDF</button>
-      <button class="sec" type="button" id="saveLeadBtn">✔ Mark Pitched</button>
-      ${pitchQueue.length ? `<button type="button" onclick="nextInQueue()">⏭ Next Lead (${pitchQueue.length})</button>` : ''}`;
+      <div class="modal-footer-group">
+        <button type="button" onclick="sendWhatsAppModal()" style="background:#059669;color:#fff">Send on WhatsApp</button>
+        <button class="sec" type="button" onclick="copyText($('m_body').value, this)">Copy Message</button>
+        <button class="sec" type="button" onclick="aiPersonalizePitchInModal(this)" style="color:#6d28d9;border-color:#ddd6fe">AI Personalize</button>
+      </div>
+      <div class="modal-footer-group">
+        ${toolsMenu}
+        <button class="sec" type="button" id="saveLeadBtn">✔ Mark Pitched</button>
+        ${queueBtn}
+      </div>`;
     $('saveLeadBtn').onclick = () => trackApp(currentTrack);
-    $('m_steps').innerHTML = '<b>1-Click WhatsApp:</b> "Open in WhatsApp" dabayein — desktop WhatsApp Web ya mobile app me pre-filled message khulega!';
+    $('m_steps').innerHTML = 'Tip: Click "Send on WhatsApp" to open pre-filled message, or use Tools ▾ for Live Audit, PDF & Owner lookup.';
   } else if (ch === 'instagram') {
     if ($('tabInsta')) $('tabInsta').className = '';
     if ($('m_subject_wrap')) $('m_subject_wrap').style.display = 'none';
@@ -4067,17 +4093,22 @@ function setPitchChannel(ch) {
       $('m_to').value = igUrl || ('Search: ' + l.name);
       $('m_to').placeholder = 'Instagram handle or URL';
     }
-    if ($('m_body_lbl')) $('m_body_lbl').textContent = 'Instagram DM (Concise 2-Sentence High-Reply Pitch)';
+    if ($('m_body_lbl')) $('m_body_lbl').textContent = 'Instagram DM';
     if ($('m_body')) $('m_body').value = currentPitchData.instagram.body;
 
     $('m_actions').innerHTML = `
-      <button type="button" onclick="sendInstaModal()" style="background:#c026d3;color:#fff;font-weight:700">📸 Copy &amp; Open Instagram</button>
-      <button class="sec" type="button" onclick="copyText($('m_body').value, this)">📋 Copy DM</button>
-      <button class="sec" type="button" onclick="printAuditReport()">📄 Audit PDF</button>
-      <button class="sec" type="button" id="saveLeadBtn">✔ Mark Pitched</button>
-      ${pitchQueue.length ? `<button type="button" onclick="nextInQueue()">⏭ Next Lead (${pitchQueue.length})</button>` : ''}`;
+      <div class="modal-footer-group">
+        <button type="button" onclick="sendInstaModal()" style="background:#9333ea;color:#fff">Copy &amp; Open Instagram</button>
+        <button class="sec" type="button" onclick="copyText($('m_body').value, this)">Copy DM</button>
+        <button class="sec" type="button" onclick="aiPersonalizePitchInModal(this)" style="color:#6d28d9;border-color:#ddd6fe">AI Personalize</button>
+      </div>
+      <div class="modal-footer-group">
+        ${toolsMenu}
+        <button class="sec" type="button" id="saveLeadBtn">✔ Mark Pitched</button>
+        ${queueBtn}
+      </div>`;
     $('saveLeadBtn').onclick = () => trackApp(currentTrack);
-    $('m_steps').innerHTML = '<b>1-Click Insta DM:</b> Button dabate hi DM clipboard me copy ho jayega aur Instagram profile khulegi — bas DM paste kar dein!';
+    $('m_steps').innerHTML = 'Tip: DM is copied automatically when opening Instagram profile.';
   } else if (ch === 'followup') {
     if ($('tabFollowUp')) $('tabFollowUp').className = '';
     if ($('m_to_wrap')) $('m_to_wrap').style.display = 'block';
@@ -4085,21 +4116,25 @@ function setPitchChannel(ch) {
     if ($('m_to_lbl')) $('m_to_lbl').textContent = 'To';
     if ($('m_to')) {
       $('m_to').value = currentPitchData.followUp.to;
-      $('m_to').placeholder = (l.emails||[]).length ? '' : 'No email — use WhatsApp follow-up below!';
+      $('m_to').placeholder = (l.emails||[]).length ? '' : 'No email — use WhatsApp follow-up';
     }
     if ($('m_subject')) $('m_subject').value = currentPitchData.followUp.subject;
-    if ($('m_body_lbl')) $('m_body_lbl').textContent = 'Day-3 Follow-Up Message (Boosts reply rate by 70%)';
+    if ($('m_body_lbl')) $('m_body_lbl').textContent = 'Day-3 Follow-Up Message';
     if ($('m_body')) $('m_body').value = currentPitchData.followUp.body;
 
     $('m_actions').innerHTML = `
-      <button type="button" onclick="copyText($('m_body').value, this)">📋 Copy Follow-Up</button>
-      ${(l.emails||[]).length ? `<button type="button" onclick="autoTrack();openGmail()">📧 Open in Gmail</button>` : ''}
-      ${waDigits ? `<button type="button" onclick="sendFollowUpWhatsAppModal()" style="background:#059669;color:#fff;font-weight:700">💬 Follow-up on WhatsApp</button>` : ''}
-      <button class="sec" type="button" onclick="autoTrack();openMailto()">Mail App</button>
-      <button class="sec" type="button" id="saveLeadBtn">✔ Mark Followed Up</button>
-      ${pitchQueue.length ? `<button type="button" onclick="nextInQueue()">⏭ Next Lead (${pitchQueue.length})</button>` : ''}`;
+      <div class="modal-footer-group">
+        ${(l.emails||[]).length ? `<button type="button" onclick="autoTrack();openGmail()">Open in Gmail</button>` : ''}
+        ${waDigits ? `<button type="button" onclick="sendFollowUpWhatsAppModal()" style="background:#059669;color:#fff">WhatsApp Follow-up</button>` : ''}
+        <button class="sec" type="button" onclick="copyText($('m_body').value, this)">Copy Follow-Up</button>
+      </div>
+      <div class="modal-footer-group">
+        ${toolsMenu}
+        <button class="sec" type="button" id="saveLeadBtn">✔ Mark Followed Up</button>
+        ${queueBtn}
+      </div>`;
     $('saveLeadBtn').onclick = () => trackApp(currentTrack);
-    $('m_steps').innerHTML = '<b>Day-3 Follow-up:</b> Busy business owners often miss first outreach. Sending this polite nudge turns cold leads into clients!';
+    $('m_steps').innerHTML = 'Tip: Polite Day-3 follow-ups boost client reply rates by up to 70%.';
   } else {
     // Default 'email'
     if ($('tabEmail')) $('tabEmail').className = '';
@@ -4109,34 +4144,29 @@ function setPitchChannel(ch) {
     if ($('m_to_lbl')) $('m_to_lbl').textContent = 'To';
     if ($('m_to')) {
       $('m_to').value = currentPitchData.email.to;
-      $('m_to').placeholder = (l.emails || []).length ? '' : 'No email — use WhatsApp, Instagram, or Contact Form!';
+      $('m_to').placeholder = (l.emails || []).length ? '' : 'No email — switch to WhatsApp or Instagram tab above';
     }
     if ($('m_subject')) $('m_subject').value = currentPitchData.email.subject;
-    if ($('m_body_lbl')) $('m_body_lbl').textContent = 'Email Pitch Message (edit kar sakte ho)';
+    if ($('m_body_lbl')) $('m_body_lbl').textContent = 'Email Pitch Message (editable)';
     if ($('m_body')) $('m_body').value = currentPitchData.email.body;
 
-    const shortDM = currentPitchData.instagram.body;
-
+    const hasEmail = (l.emails || []).length > 0;
     $('m_actions').innerHTML = `
-      <button type="button" onclick="copyText($('m_body').value, this)">📋 Copy Pitch</button>
-      <button type="button" class="sec" onclick="copyText(${JSON.stringify(shortDM)}, this)">📋 Copy Short DM</button>
-      ${(l.emails || []).length ? `<button type="button" onclick="autoTrack();openGmail()">📧 Open in Gmail</button><button class="sec" type="button" onclick="autoTrack();openMailto()">Mail App</button>` : ''}
-      ${waDigits ? `<button type="button" style="color:#047857;background:#ecfdf5;border-color:#a7f3d0;font-weight:600" onclick="setPitchChannel('whatsapp')">💬 WhatsApp Pitch</button>` : ''}
-      ${l.socials?.instagram ? `<button type="button" class="sec" style="color:#c026d3;background:#fdf4ff;border-color:#f5d0fe;font-weight:600" onclick="setPitchChannel('instagram')">📸 Insta DM</button>` : ''}
-      ${l.socials?.facebook ? `<a target="_blank" href="${esc(l.socials.facebook)}" onclick="autoTrack()"><button class="sec" type="button">📘 Facebook</button></a>` : ''}
-      ${currentPitchData.auditUrl ? `<a target="_blank" href="${esc(currentPitchData.auditUrl)}"><button class="sec" type="button" style="color:#0284c7;background:#f0f9ff;border-color:#bae6fd;font-weight:700">🌐 Live Web Audit</button></a><button class="sec" type="button" onclick="copyText('${esc(currentPitchData.auditUrl)}', this)">🔗 Copy Audit Link</button>` : ''}
-      ${l.website ? `<button class="sec" type="button" id="btnLiveTechEmail" onclick="runLiveTechScanInModal(this)" style="color:#d97706;background:#fffbeb;border-color:#fde68a;font-weight:700">⚡ Live Speed &amp; SSL</button>` : ''}
-      <button class="sec" type="button" onclick="aiPersonalizePitchInModal(this)" style="color:#7c3aed;background:#faf5ff;border-color:#d8b4fe;font-weight:700">✨ AI Personalize</button>
-      <button class="sec" type="button" style="color:#86198f;background:#fdf4ff;border-color:#f5d0fe;font-weight:700" onclick="showVoiceNoteModal()">🎙️ Voice Note Script</button>
-      <button class="sec" type="button" onclick="printAuditReport()">📄 Audit PDF</button>
-      <button class="sec" type="button" onclick="printQuote()">💵 Quote PDF</button>
-      <button class="sec" type="button" onclick="autoTrack();openOwnerModal('${kind}',${idx})">👤 Find Owner</button>
-      <button class="sec" type="button" id="saveLeadBtn">✔ Mark Pitched</button>
-      ${pitchQueue.length ? `<button type="button" onclick="nextInQueue()">⏭ Next Lead (${pitchQueue.length})</button>` : ''}`;
+      <div class="modal-footer-group">
+        ${hasEmail
+          ? `<button type="button" onclick="autoTrack();openGmail()">Open in Gmail</button><button type="button" class="sec" onclick="copyText($('m_body').value, this)">Copy Pitch</button>`
+          : `<button type="button" onclick="copyText($('m_body').value, this)">Copy Pitch</button>`}
+        <button class="sec" type="button" onclick="aiPersonalizePitchInModal(this)" style="color:#6d28d9;border-color:#ddd6fe">AI Personalize</button>
+      </div>
+      <div class="modal-footer-group">
+        ${toolsMenu}
+        <button class="sec" type="button" id="saveLeadBtn">✔ Mark Pitched</button>
+        ${queueBtn}
+      </div>`;
     $('saveLeadBtn').onclick = () => trackApp(currentTrack);
-    $('m_steps').innerHTML = (l.emails || []).length
-      ? '<b>Easy Pitch:</b> Email ke liye "Open in Gmail" dabayein, ya tabs se WhatsApp / Instagram se bhejein!'
-      : '<b>No Email? No Problem:</b> Upar <b>💬 WhatsApp Pitch</b> ya <b>📸 Instagram DM</b> tab select karke direct message bhejein!';
+    $('m_steps').innerHTML = hasEmail
+      ? 'Tip: Click "Open in Gmail" to send directly, or check Tools ▾ for Audit PDF, Quote PDF & Live Speed scan.'
+      : 'Tip: No email found — switch to WhatsApp Pitch or Instagram DM tab above.';
   }
 }
 
@@ -5342,11 +5372,11 @@ function renderTechAuditBox(tech, lead) {
   const ttfb = tech.ttfb;
   const ps = tech.pagespeed;
   let html = `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-      <span>🔒 <b>SSL:</b> ${ssl?.ok ? `<span style="color:${ssl.daysLeft > 15 ? '#059669' : '#dc2626'}">${ssl.daysLeft}d left (${esc(ssl.issuer || '')})</span>` : `<span style="color:#dc2626">${esc(ssl?.error || 'None')}</span>`}</span>
-      <span>📧 <b>Mail:</b> ${esc(dnsInfo?.emailHost || 'Unknown')}</span>
-      <span>🌐 <b>DNS:</b> ${esc(dnsInfo?.dnsHost || 'Standard')}</span>
-      <span>⏱️ <b>TTFB:</b> ${ttfb ? `${ttfb.ms}ms` : '—'}</span>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <span><b>SSL:</b> ${ssl?.ok ? `<span style="color:${ssl.daysLeft > 15 ? '#059669' : '#dc2626'}">${ssl.daysLeft}d left (${esc(ssl.issuer || '')})</span>` : `<span style="color:#dc2626">${esc(ssl?.error || 'None')}</span>`}</span>
+      <span>· <b>Mail:</b> ${esc(dnsInfo?.emailHost || 'Unknown')}</span>
+      <span>· <b>DNS:</b> ${esc(dnsInfo?.dnsHost || 'Standard')}</span>
+      <span>· <b>TTFB:</b> ${ttfb ? `${ttfb.ms}ms` : '—'}</span>
     </div>`;
   if (ps && ps.ok) {
     html += `<div style="display:flex;gap:6px;flex-wrap:wrap;font-weight:700">
