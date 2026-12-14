@@ -5,4 +5,7 @@ data/*.key
 data/users.json
 data/applications.json
 data/profile.json
+data/proposals.json
+data/mockups.json
+data/email_opens.json
 

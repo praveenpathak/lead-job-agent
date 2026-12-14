@@ -693,6 +693,7 @@
               <button type="button" class="dropdown-item" onclick="saveCurrentLeadList();toggleMoreTools()">Save Current Lead List</button>
               <button type="button" class="dropdown-item" onclick="searchGoogleMapsLeads();toggleMoreTools()">Search Google Maps</button>
               <button type="button" class="dropdown-item" onclick="searchLinkedInLeads();toggleMoreTools()">Search LinkedIn Leads</button>
+              <a href="/welcome" target="_blank" class="dropdown-item" style="text-decoration:none" onclick="toggleMoreTools()">Public Sales Landing Page ↗</a>
               <a href="https://docs.google.com/spreadsheets/d/1qyaz_ecGGaj80m6r207WKzYuytHO53r91MMnyHWmQBQ/edit?usp=sharing" target="_blank" class="dropdown-item" style="text-decoration:none" onclick="toggleMoreTools()">Open Connected Sheet</a>
               <button type="button" class="dropdown-item" onclick="toggleShortcutsModal();toggleMoreTools()">Keyboard Shortcuts (?)</button>
             </div>
@@ -912,6 +913,20 @@
       </div>
       <label style="margin-top:12px">Skills (comma separated)<textarea id="p_skills" style="min-height:60px"></textarea></label>
       <label style="margin-top:12px">Availability / Rate Line<input id="p_rateNote" style="width:100%" /></label>
+
+      <div id="referralCard" style="margin-top:16px;padding:16px;border-radius:12px;background:#f8faff;border:1px solid #bfdbfe">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+          <div>
+            <b style="font-size:14px;color:#1e3a8a">🎁 Refer &amp; Earn Partner Program</b>
+            <div style="font-size:12px;color:#475569">Share your invite link with fellow freelancers or agencies to track referred signups &amp; upgrades.</div>
+          </div>
+          <span id="referralStatsText" class="pill" style="background:#eff6ff;color:#1d4ed8;font-weight:700">0 invited · 0 paid</span>
+        </div>
+        <div class="row" style="gap:8px;align-items:center">
+          <input id="referralLinkInput" readonly placeholder="Sign in to generate your referral link" style="flex:1;background:#fff;font-size:12.5px" />
+          <button type="button" class="sec" onclick="copyText($('referralLinkInput').value, this)" style="font-weight:700">Copy Referral Link</button>
+        </div>
+      </div>
     </div>
 
     <div class="prof-pane" id="profPane_niche">
@@ -973,6 +988,20 @@
         <label style="flex:1;min-width:190px">Foursquare API Key<input id="p_foursquareKey" type="password" placeholder="Optional fsq3..." style="width:100%" /></label>
         <label style="flex:1;min-width:190px">Yelp Fusion Key<input id="p_yelpKey" type="password" placeholder="Optional Yelp Bearer key" style="width:100%" /></label>
         <label style="flex:1;min-width:190px">Hunter.io Email Key<input id="p_hunterKey" type="password" placeholder="Optional Hunter API key" style="width:100%" /></label>
+      </div>
+      <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--bd)">
+        <div style="font-size:13.5px;font-weight:700;color:var(--txt);margin-bottom:8px">✉️ Direct In-App Email &amp; Client UPI Payments</div>
+        <div class="row">
+          <label>Email Provider
+            <select id="p_emailProvider" style="min-width:165px">
+              <option value="resend">Resend (resend.com)</option>
+              <option value="brevo">Brevo (brevo.com)</option>
+            </select>
+          </label>
+          <label style="flex:1;min-width:210px">Email API Key (Resend / Brevo)<input id="p_emailApiKey" type="password" placeholder="re_... or xkeysib-..." style="width:100%" /></label>
+          <label style="flex:1;min-width:200px">Verified Sender Email<input id="p_emailFrom" placeholder="you@yourdomain.com" style="width:100%" /></label>
+          <label style="flex:1;min-width:200px">Your UPI ID (for Live Proposals)<input id="p_upiId" placeholder="yourname@okicici" style="width:100%" /></label>
+        </div>
       </div>
     </div>
 
@@ -1581,6 +1610,16 @@ hello@roofersllc.com"></textarea>
       <button class="sec" type="button" onclick="closePricingModal()" style="font-size:16px;padding:6px 12px;border-radius:8px">✕</button>
     </div>
 
+    <!-- Billing Cycle Toggle -->
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+      <div style="display:inline-flex;background:#f1f5f9;padding:4px;border-radius:10px;gap:4px">
+        <button type="button" id="cycleBtnMonthly" onclick="setBillingCycle('monthly')" style="padding:6px 12px;font-size:12px;border-radius:8px;border:none;cursor:pointer;font-weight:700;background:#fff;color:#0f172a;box-shadow:0 1px 4px rgba(0,0,0,0.08)">Monthly</button>
+        <button type="button" id="cycleBtnAnnual" onclick="setBillingCycle('annual')" style="padding:6px 12px;font-size:12px;border-radius:8px;border:none;cursor:pointer;font-weight:700;background:transparent;color:#475569">Annual (Save 25%)</button>
+        <button type="button" id="cycleBtnLifetime" onclick="setBillingCycle('lifetime')" style="padding:6px 12px;font-size:12px;border-radius:8px;border:none;cursor:pointer;font-weight:700;background:transparent;color:#b45309">👑 Lifetime Deal (₹2,999)</button>
+      </div>
+      <div id="promoAppliedPill" style="display:none;font-size:12px;font-weight:700;color:#059669;background:#ecfdf5;border:1px solid #a7f3d0;padding:4px 10px;border-radius:99px"></div>
+    </div>
+
     <!-- 3 Tier Cards Grid -->
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px">
       <!-- 1. Free Starter -->
@@ -1607,9 +1646,9 @@ hello@roofersllc.com"></textarea>
         <div>
           <div style="font-size:12px;font-weight:700;color:#4f46e5;text-transform:uppercase">🚀 Freelancer Pro</div>
           <div style="margin:12px 0 16px">
-            <span style="font-size:32px;font-weight:800;color:#0f172a">₹499</span> 
-            <span style="font-size:12px;color:var(--muted)">/ month</span>
-            <div style="font-size:11px;color:#059669;font-weight:600">Just ₹16/day (Annual: ₹4,499)</div>
+            <span id="proPriceNum" style="font-size:32px;font-weight:800;color:#0f172a">₹499</span> 
+            <span id="proPriceUnit" style="font-size:12px;color:var(--muted)">/ month</span>
+            <div id="proPriceSub" style="font-size:11px;color:#059669;font-weight:600">Just ₹16/day (Annual: ₹4,499)</div>
           </div>
           <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#334155;line-height:1.75">
             <li><b>150 Leads</b> per day (4,500/mo)</li>
@@ -1631,9 +1670,9 @@ hello@roofersllc.com"></textarea>
         <div>
           <div style="font-size:12px;font-weight:700;color:#059669;text-transform:uppercase">🏢 Agency Unlimited</div>
           <div style="margin:12px 0 16px">
-            <span style="font-size:32px;font-weight:800;color:#0f172a">₹1,499</span> 
-            <span style="font-size:12px;color:var(--muted)">/ month</span>
-            <div style="font-size:11px;color:#059669;font-weight:600">Annual: ₹12,999 (Save 28%)</div>
+            <span id="agencyPriceNum" style="font-size:32px;font-weight:800;color:#0f172a">₹1,499</span> 
+            <span id="agencyPriceUnit" style="font-size:12px;color:var(--muted)">/ month</span>
+            <div id="agencyPriceSub" style="font-size:11px;color:#059669;font-weight:600">Annual: ₹12,999 (Save 28%)</div>
           </div>
           <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#475569;line-height:1.75">
             <li><b>Unlimited Leads</b> (No Daily Caps)</li>
@@ -1649,6 +1688,18 @@ hello@roofersllc.com"></textarea>
           🏢 Get Agency Plan (₹1,499)
         </button>
       </div>
+    </div>
+
+    <!-- Promo / Coupon Code Bar -->
+    <div style="margin-bottom:14px;padding:12px 16px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div style="font-size:12.5px;color:#334155">
+        <b>🎟️ Have a Promo Code?</b> <span style="color:#64748b">(Try <code>LAUNCH50</code> for 50% off or <code>PRO7FREE</code> for a 7-day Pro trial)</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="promoCodeInput" placeholder="Enter coupon code" style="padding:6px 10px;font-size:12.5px;min-width:165px;text-transform:uppercase" />
+        <button type="button" id="applyPromoBtn" onclick="applyCouponCode()" class="sec" style="padding:6px 14px;font-size:12.5px;font-weight:700">Apply</button>
+      </div>
+      <div id="promoStatusMsg" style="width:100%;font-size:12px;font-weight:600;display:none"></div>
     </div>
 
     <!-- Instant WhatsApp / UPI Checkout Banner -->
@@ -1668,7 +1719,7 @@ hello@roofersllc.com"></textarea>
     </div>
 
     <!-- Admin / Testing Switcher -->
-    <div style="margin-top:16px;padding:10px 14px;border-radius:10px;background:#f1f5f9;font-size:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <div id="demoPlanSwitchBar" style="margin-top:16px;padding:10px 14px;border-radius:10px;background:#f1f5f9;font-size:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
       <span style="color:#64748b;font-weight:600">🛠️ Live Demo Mode (Instant Plan Switch):</span>
       <div style="display:flex;gap:6px">
         <button type="button" onclick="demoSwitchPlan('free')" class="sec" style="padding:4px 9px;font-size:11.5px">🌱 Free (10/d)</button>
@@ -1800,9 +1851,115 @@ function toggleRegNiche(el) {
 }
 
 // ---------- Subscription, Pricing & Export Functions ----------
+let selectedBillingCycle = 'monthly';
+let appliedCoupon = null;
+
+function getClientCyclePricing(plan) {
+  if (selectedBillingCycle === 'lifetime') return { amount: 2999, unit: 'one-time (Lifetime)', sub: 'Zero renewal fees forever' };
+  if (selectedBillingCycle === 'annual') {
+    return plan === 'agency'
+      ? { amount: 12999, unit: '/ year', sub: '₹1,083/mo effective · Save 28%' }
+      : { amount: 4499, unit: '/ year', sub: '₹375/mo effective · Save ₹1,489/yr' };
+  }
+  return plan === 'agency'
+    ? { amount: 1499, unit: '/ month', sub: 'Annual: ₹12,999 (Save 28%)' }
+    : { amount: 499, unit: '/ month', sub: 'Just ₹16/day (Annual: ₹4,499)' };
+}
+
+function getDiscountedAmount(baseAmt) {
+  if (!appliedCoupon || !appliedCoupon.discountPct) return baseAmt;
+  return Math.max(1, Math.round(baseAmt * (1 - appliedCoupon.discountPct / 100)));
+}
+
+function setBillingCycle(cycle) {
+  selectedBillingCycle = ['monthly', 'annual', 'lifetime'].includes(cycle) ? cycle : 'monthly';
+  ['monthly', 'annual', 'lifetime'].forEach((c) => {
+    const id = c === 'monthly' ? 'cycleBtnMonthly' : (c === 'annual' ? 'cycleBtnAnnual' : 'cycleBtnLifetime');
+    const el = $(id);
+    if (!el) return;
+    const active = c === selectedBillingCycle;
+    el.style.background = active ? '#fff' : 'transparent';
+    el.style.color = active ? '#0f172a' : (c === 'lifetime' ? '#b45309' : '#475569');
+    el.style.boxShadow = active ? '0 1px 4px rgba(0,0,0,0.08)' : 'none';
+  });
+  syncPricingModalButtons();
+}
+
+async function applyCouponCode() {
+  const input = $('promoCodeInput');
+  const msgEl = $('promoStatusMsg');
+  const btn = $('applyPromoBtn');
+  if (!input || !msgEl) return;
+  const code = input.value.trim().toUpperCase();
+  if (!code) {
+    appliedCoupon = null;
+    if ($('promoAppliedPill')) $('promoAppliedPill').style.display = 'none';
+    msgEl.style.display = 'none';
+    syncPricingModalButtons();
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Checking...';
+  try {
+    const res = await fetch('/api/payments/apply-coupon', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ code, plan: 'pro', billingCycle: selectedBillingCycle })
+    });
+    const d = await res.json();
+    if (!res.ok || !d.ok) throw new Error(d.error || 'Invalid coupon code');
+    if (d.activated) {
+      if (currentUser) currentUser.plan = d.plan;
+      currentUserQuota = d.quota;
+      updateQuotaUI(d.quota);
+      msgEl.style.display = 'block';
+      msgEl.style.color = '#059669';
+      msgEl.textContent = `🎉 ${d.message || 'Trial activated!'}`;
+      showToast(`🎉 ${d.message || 'Promo trial activated!'}`);
+      closePricingModal();
+    } else {
+      appliedCoupon = d;
+      msgEl.style.display = 'block';
+      msgEl.style.color = '#059669';
+      msgEl.textContent = `✔ Coupon ${d.code} applied: ${d.discountPct}% off!`;
+      if ($('promoAppliedPill')) {
+        $('promoAppliedPill').textContent = `🎟️ ${d.code}: ${d.discountPct}% OFF`;
+        $('promoAppliedPill').style.display = 'inline-block';
+      }
+      syncPricingModalButtons();
+      showToast(`🎟️ ${d.code} applied (${d.discountPct}% off)`);
+    }
+  } catch (err) {
+    appliedCoupon = null;
+    if ($('promoAppliedPill')) $('promoAppliedPill').style.display = 'none';
+    msgEl.style.display = 'block';
+    msgEl.style.color = '#dc2626';
+    msgEl.textContent = '⚠ ' + err.message;
+    syncPricingModalButtons();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Apply';
+  }
+}
+
 function syncPricingModalButtons() {
   const isSuper = Boolean(currentUser?.isSuperAdmin || currentUser?.role === 'superadmin' || ['parvpathak12@gmail.com', 'rohitnarwariya555@gmail.com'].includes(String(currentUser?.email || '').toLowerCase()));
   const plan = getCurrentUserPlan();
+  const demoBar = $('demoPlanSwitchBar');
+  if (demoBar) demoBar.style.display = isSuper ? 'flex' : 'none';
+
+  const proPricing = getClientCyclePricing('pro');
+  const agPricing = getClientCyclePricing('agency');
+  const proFinal = getDiscountedAmount(proPricing.amount);
+  const agFinal = getDiscountedAmount(agPricing.amount);
+
+  if ($('proPriceNum')) $('proPriceNum').textContent = `₹${proFinal.toLocaleString('en-IN')}`;
+  if ($('proPriceUnit')) $('proPriceUnit').textContent = proPricing.unit;
+  if ($('proPriceSub')) $('proPriceSub').textContent = appliedCoupon ? `${appliedCoupon.discountPct}% OFF applied (Was ₹${proPricing.amount.toLocaleString('en-IN')})` : proPricing.sub;
+  if ($('agencyPriceNum')) $('agencyPriceNum').textContent = `₹${agFinal.toLocaleString('en-IN')}`;
+  if ($('agencyPriceUnit')) $('agencyPriceUnit').textContent = agPricing.unit;
+  if ($('agencyPriceSub')) $('agencyPriceSub').textContent = appliedCoupon ? `${appliedCoupon.discountPct}% OFF applied (Was ₹${agPricing.amount.toLocaleString('en-IN')})` : agPricing.sub;
+
   const btnFree = $('pricingBtnFree');
   const btnPro = $('pricingBtnPro');
   const btnAgency = $('pricingBtnAgency');
@@ -1820,14 +1977,14 @@ function syncPricingModalButtons() {
     btnFree.disabled = true;
     btnPro.textContent = '✔ Current Plan';
     btnPro.disabled = true;
-    btnAgency.textContent = '🏢 Get Agency Plan (₹1,499)';
+    btnAgency.textContent = `🏢 Get Agency Plan (₹${agFinal.toLocaleString('en-IN')})`;
     btnAgency.disabled = false;
   } else {
     btnFree.textContent = 'Current Plan';
     btnFree.disabled = true;
-    btnPro.textContent = '⚡ Get Freelancer Pro (₹499)';
+    btnPro.textContent = `⚡ Get Freelancer Pro (₹${proFinal.toLocaleString('en-IN')})`;
     btnPro.disabled = false;
-    btnAgency.textContent = '🏢 Get Agency Plan (₹1,499)';
+    btnAgency.textContent = `🏢 Get Agency Plan (₹${agFinal.toLocaleString('en-IN')})`;
     btnAgency.disabled = false;
   }
 }
@@ -1851,12 +2008,15 @@ function closePricingModal() {
 
 async function checkoutPlan(plan) {
   openPricingModal(plan);
-  const price = plan === 'pro' ? '₹499/mo' : '₹1,499/mo';
+  const cp = getClientCyclePricing(plan);
+  const finalAmt = getDiscountedAmount(cp.amount);
+  const price = `₹${finalAmt.toLocaleString('en-IN')} ${cp.unit}`;
+  const couponCode = appliedCoupon?.code || '';
   try {
     const res = await fetch('/api/payments/create-order', {
       method: 'POST',
       headers: authHeaders(),
-      body: JSON.stringify({ plan })
+      body: JSON.stringify({ plan, billingCycle: selectedBillingCycle, couponCode })
     });
     const d = await res.json();
     if (d.mode === 'razorpay' && d.orderId && d.keyId) {
@@ -1874,14 +2034,14 @@ async function checkoutPlan(plan) {
         amount: d.amount,
         currency: d.currency || 'INR',
         name: 'Lead & Job Agent',
-        description: `${plan.toUpperCase()} Subscription Plan (${price})`,
+        description: `${plan.toUpperCase()} (${selectedBillingCycle}) Plan (${price})`,
         order_id: d.orderId,
         prefill: { name: currentUser?.name || '', email: currentUser?.email || '', contact: currentUser?.phone || '' },
         handler: async (resp) => {
           const vr = await fetch('/api/payments/verify', {
             method: 'POST',
             headers: authHeaders(),
-            body: JSON.stringify({ orderId: d.orderId, paymentId: resp.razorpay_payment_id, signature: resp.razorpay_signature, plan })
+            body: JSON.stringify({ orderId: d.orderId, paymentId: resp.razorpay_payment_id, signature: resp.razorpay_signature, plan, billingCycle: selectedBillingCycle, couponCode })
           }).then((x) => x.json());
           if (vr.ok) {
             if (currentUser) currentUser.plan = plan;
@@ -1964,9 +2124,12 @@ function updateQuotaUI(quota) {
 
   // Sidebar Widget
   const badgeEl = $('quotaPlanBadge');
+  const expirySuffix = (!isSuper && plan !== 'free')
+    ? (q?.daysLeft !== null && q?.daysLeft !== undefined ? ` · ${q.daysLeft}d left` : (q?.planExpiresAt === null ? ' · Lifetime' : ''))
+    : '';
   if (badgeEl) {
-    if (isUnlimited) badgeEl.textContent = isSuper ? '👑 Super Admin · Unlimited' : '👑 Agency Unlimited';
-    else if (plan === 'pro') badgeEl.textContent = 'Freelancer Pro';
+    if (isUnlimited) badgeEl.textContent = (isSuper ? '👑 Super Admin · Unlimited' : '👑 Agency Unlimited') + expirySuffix;
+    else if (plan === 'pro') badgeEl.textContent = 'Freelancer Pro' + expirySuffix;
     else badgeEl.textContent = 'Free Starter';
   }
   const upgradeBtn = $('sidebarUpgradeBtn');
@@ -2189,11 +2352,13 @@ async function submitRegister() {
         password,
         primaryService,
         targetCity,
-        targetNiches: targetNiches.length ? targetNiches : ['restaurant']
+        targetNiches: targetNiches.length ? targetNiches : ['restaurant'],
+        referredBy: localStorage.getItem('lga_ref') || ''
       })
     });
     const d = await res.json();
     if (!res.ok || d.error) throw new Error(d.error || 'Registration failed');
+    localStorage.removeItem('lga_ref');
     localStorage.setItem('lga_token', d.token);
     localStorage.setItem('lga_user', JSON.stringify(d.user));
     currentUser = d.user;
@@ -4140,6 +4305,9 @@ function buildPitchToolsDropdown(l, kind, idx, shortDM) {
   return `<div style="position:relative;display:inline-block">
     <button type="button" class="sec" onclick="toggleDropMenu('pitchToolsMenu')" style="padding:8px 12px">Tools ▾</button>
     <div id="pitchToolsMenu" class="dropdown-menu drop-up">
+      <button type="button" class="dropdown-item" onclick="createProposalInModal(this);toggleDropMenu('pitchToolsMenu')">🧾 Live Proposal + UPI Link</button>
+      <button type="button" class="dropdown-item" onclick="createMockupInModal(this);toggleDropMenu('pitchToolsMenu')">🎨 Website Mockup Preview</button>
+      <button type="button" class="dropdown-item" onclick="sendDirectEmailInModal(this);toggleDropMenu('pitchToolsMenu')">✉️ Send Direct Email (Tracked)</button>
       ${auditUrl ? `<a target="_blank" href="${esc(auditUrl)}" class="dropdown-item" style="text-decoration:none" onclick="toggleDropMenu('pitchToolsMenu')">Live Web Audit Report ↗</a>` : ''}
       ${auditUrl ? `<button type="button" class="dropdown-item" onclick="copyText('${esc(auditUrl)}', this);toggleDropMenu('pitchToolsMenu')">Copy Audit Link</button>` : ''}
       ${l.website ? `<button type="button" class="dropdown-item" id="btnLiveTechScan" onclick="runLiveTechScanInModal(this);toggleDropMenu('pitchToolsMenu')">Live Speed &amp; SSL Scan</button>` : ''}
@@ -4152,6 +4320,81 @@ function buildPitchToolsDropdown(l, kind, idx, shortDM) {
       <button type="button" class="dropdown-item" onclick="autoTrack();openOwnerModal('${kind}',${idx});toggleDropMenu('pitchToolsMenu')">Find Owner / Decision Maker</button>
     </div>
   </div>`;
+}
+
+async function createProposalInModal() {
+  if (!currentPitchData?.lead) return;
+  try {
+    showToast('⏳ Creating interactive proposal link...');
+    const res = await fetch('/api/proposal/create', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ lead: currentPitchData.lead })
+    });
+    const d = await res.json();
+    if (!res.ok || !d.fullUrl) throw new Error(d.error || 'Proposal error');
+    const url = d.fullUrl;
+    if ($('m_body') && !$('m_body').value.includes(url)) {
+      $('m_body').value += `\n\n🧾 Interactive Proposal & Package Quote:\n${url}`;
+    }
+    navigator.clipboard?.writeText(url).catch(() => {});
+    window.open(url, '_blank');
+    showToast('✔ Live Proposal created, copied & opened!');
+  } catch (e) {
+    showToast('⚠ ' + e.message);
+  }
+}
+
+async function createMockupInModal() {
+  if (!currentPitchData?.lead) return;
+  try {
+    showToast('⏳ Generating personalized website mockup...');
+    const res = await fetch('/api/mockup/create', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ lead: currentPitchData.lead })
+    });
+    const d = await res.json();
+    if (!res.ok || !d.fullUrl) throw new Error(d.error || 'Mockup error');
+    const url = d.fullUrl;
+    if ($('m_body') && !$('m_body').value.includes(url)) {
+      $('m_body').value += `\n\n🎨 Live Redesign Mockup Preview:\n${url}`;
+    }
+    navigator.clipboard?.writeText(url).catch(() => {});
+    window.open(url, '_blank');
+    showToast('✔ Website Mockup ready, copied & opened!');
+  } catch (e) {
+    showToast('⚠ ' + e.message);
+  }
+}
+
+async function sendDirectEmailInModal() {
+  if (!currentPitchData?.lead) return;
+  const to = ($('m_to')?.value || (currentPitchData.lead.emails || [])[0] || '').trim();
+  if (!to || !to.includes('@')) {
+    showToast('⚠ Enter a valid recipient email in the "To" field first.');
+    return;
+  }
+  const subject = ($('m_subject')?.value || currentPitchData.email?.subject || `Quick idea for ${currentPitchData.lead.name}`).trim();
+  const bodyText = ($('m_body')?.value || '').trim();
+  if (!bodyText) return;
+  try {
+    showToast('✉️ Sending tracked email...');
+    const res = await fetch('/api/email/send', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ to, subject, body: bodyText, lead: currentPitchData.lead })
+    });
+    const d = await res.json();
+    if (!res.ok || !d.ok) throw new Error(d.error || 'Email send failed');
+    if (currentTrack) {
+      currentTrack.notes = (currentTrack.notes ? currentTrack.notes + '; ' : '') + `Direct Email Sent via ${d.provider.toUpperCase()} (Open tracking active)`;
+      trackApp(currentTrack);
+    }
+    showToast(`✔ Email sent to ${to} with Open Tracking active!`);
+  } catch (e) {
+    showToast('⚠ ' + e.message);
+  }
 }
 
 function setPitchChannel(ch) {
@@ -4948,15 +5191,33 @@ function showGSheetGuide() {
   $('gsheetCode').value = GSHEET_APPS_SCRIPT;
   $('gsheetModal').style.display = 'flex';
 }
-const PROFILE_TEXT_KEYS = ['name','title','email','phone','location','years','portfolio','linkedin','resumeFile','rateNote','gsheetUrl','customTpl','primaryService','targetCity','agencyName','agencyLogo','brandColor','agencyFooter','aiProvider','aiApiKey','googlePlacesKey','serperKey','foursquareKey','yelpKey','pagespeedApiKey','hunterKey'];
+const PROFILE_TEXT_KEYS = ['name','title','email','phone','location','years','portfolio','linkedin','resumeFile','rateNote','gsheetUrl','customTpl','primaryService','targetCity','agencyName','agencyLogo','brandColor','agencyFooter','aiProvider','aiApiKey','googlePlacesKey','serperKey','foursquareKey','yelpKey','pagespeedApiKey','hunterKey','emailProvider','emailApiKey','emailFrom','upiId'];
+async function loadReferralStats() {
+  const input = $('referralLinkInput');
+  const statsEl = $('referralStatsText');
+  if (!input || !statsEl) return;
+  if (!localStorage.getItem('lga_token')) {
+    input.value = '';
+    statsEl.textContent = 'Sign in to view stats';
+    return;
+  }
+  try {
+    const res = await fetch('/api/user/referrals', { headers: authHeaders() });
+    if (!res.ok) return;
+    const d = await res.json();
+    if (d.referralUrl) input.value = d.referralUrl;
+    statsEl.textContent = `${d.count || 0} invited · ${d.paidCount || 0} paid`;
+  } catch {}
+}
 async function loadProfile() {
   let p = {};
   try { p = await fetch('/api/profile', { headers: authHeaders() }).then((r) => r.json()); } catch {}
   const localP = lsGet(getUserProfileKey(), {});
   const merged = { ...p, ...localP };
   for (const k of PROFILE_TEXT_KEYS) {
-    if ($('p_' + k)) $('p_' + k).value = merged[k] || (k === 'brandColor' ? '#4f46e5' : (k === 'aiProvider' ? 'gemini' : ''));
+    if ($('p_' + k)) $('p_' + k).value = merged[k] || (k === 'brandColor' ? '#4f46e5' : (k === 'aiProvider' ? 'gemini' : (k === 'emailProvider' ? 'resend' : '')));
   }
+  loadReferralStats();
   if ($('p_targetNiches')) {
     const n = Array.isArray(merged.targetNiches) ? merged.targetNiches.join(', ') : (merged.targetNiches || '');
     $('p_targetNiches').value = n;
@@ -4990,8 +5251,15 @@ async function saveProfile() {
 
 // Always start Business Leads fresh on page load / reload (filters empty, no stale leads)
 (async function initSaved() {
+  const urlParams = new URLSearchParams(location.search);
+  const refCode = urlParams.get('ref');
+  if (refCode) localStorage.setItem('lga_ref', refCode);
+
   data.leads = [];
   await checkAuth();
+  if (!currentUser && urlParams.get('auth') === 'register') {
+    openAuthModal('register');
+  }
   data.jobs = lsGet('jobs', []);
   data.check = lsGet('check', []);
   data.apps = lsGet(getUserAppsKey(), []);
@@ -5155,11 +5423,13 @@ function renderAdminUsers(users) {
               <option value="user" ${curRole === 'user' ? 'selected' : ''}>Agent</option>
               <option value="superadmin" ${curRole === 'superadmin' ? 'selected' : ''}>👑 Super Admin</option>
             </select>
-            <select onchange="updateUserAccess('${esc(u.id)}', null, this.value)" style="padding:3px 6px;font-size:11px;border-radius:6px;width:auto">
+            <select onchange="updateUserAccess('${esc(u.id)}', null, this.value, 30)" style="padding:3px 6px;font-size:11px;border-radius:6px;width:auto">
               <option value="free" ${curPlan === 'free' ? 'selected' : ''}>Free</option>
-              <option value="pro" ${curPlan === 'pro' ? 'selected' : ''}>Pro</option>
-              <option value="agency" ${curPlan === 'agency' ? 'selected' : ''}>Agency</option>
+              <option value="pro" ${curPlan === 'pro' ? 'selected' : ''}>Pro (30d)</option>
+              <option value="agency" ${curPlan === 'agency' ? 'selected' : ''}>Agency (30d)</option>
             </select>
+            <button type="button" class="sec" onclick="updateUserAccess('${esc(u.id)}', null, '${curPlan === 'free' ? 'agency' : curPlan}', 365)" style="padding:2px 6px;font-size:10.5px" title="Grant 1 Year">1yr</button>
+            <button type="button" class="sec" onclick="updateUserAccess('${esc(u.id)}', null, '${curPlan === 'free' ? 'agency' : curPlan}', 0)" style="padding:2px 6px;font-size:10.5px;color:#b45309;border-color:#fcd34d" title="Grant Lifetime Access">∞</button>
           </div>
         </td>
         <td>${formatDateTime(u.createdAt).split(',')[0]}</td>
@@ -5182,12 +5452,12 @@ function renderAdminUsers(users) {
   }).join('');
 }
 
-async function updateUserAccess(userId, role, plan) {
+async function updateUserAccess(userId, role, plan, durationDays = 30) {
   try {
     const res = await fetch('/api/admin/users/access', {
       method: 'POST',
       headers: authHeaders(),
-      body: JSON.stringify({ userId, role, plan })
+      body: JSON.stringify({ userId, role, plan, durationDays })
     });
     const d = await res.json();
     if (!res.ok || !d.ok) throw new Error(d.error || 'Failed to update access');

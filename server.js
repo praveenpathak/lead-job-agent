@@ -1,7 +1,7 @@
 // Lead & Job Agent – zero-dependency local web app.  Run:  node server.js
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { findLeads, CATEGORIES } from './lib/leads.js';
@@ -36,13 +36,79 @@ import {
   dbGetSavedLists,
   dbGetSavedListById,
   dbCreateSavedList,
-  dbDeleteSavedList
+  dbDeleteSavedList,
+  dbGetReferralStats
 } from './lib/db.js';
 import { createAuditRecord, getAuditRecord, updateAuditRecord, renderAuditHTML, runLiveTechAudit } from './lib/audit.js';
+import { renderLandingHTML } from './lib/landing.js';
+import { createProposalRecord, getProposalRecord, acceptProposalRecord, renderProposalHTML } from './lib/proposal.js';
+import { createMockupRecord, getMockupRecord, renderMockupHTML } from './lib/mockup.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3777;
 const getIp = (req) => String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+
+const DATA_DIR = path.join(__dirname, 'data');
+const EMAIL_OPENS_FILE = path.join(DATA_DIR, 'email_opens.json');
+const TRANSPARENT_GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+let emailOpensCache = null;
+
+async function loadEmailOpens() {
+  if (emailOpensCache) return emailOpensCache;
+  try {
+    emailOpensCache = JSON.parse(await readFile(EMAIL_OPENS_FILE, 'utf8'));
+  } catch {
+    emailOpensCache = {};
+  }
+  return emailOpensCache;
+}
+
+async function saveEmailOpens(store) {
+  emailOpensCache = store;
+  try {
+    await mkdir(DATA_DIR, { recursive: true });
+    await writeFile(EMAIL_OPENS_FILE, JSON.stringify(store, null, 2));
+  } catch {}
+}
+
+function getPlanPricing(plan = 'pro', billingCycle = 'monthly') {
+  const targetPlan = plan === 'agency' ? 'agency' : 'pro';
+  const cycle = ['monthly', 'annual', 'lifetime'].includes(billingCycle) ? billingCycle : 'monthly';
+  if (cycle === 'lifetime') return { plan: targetPlan, cycle: 'lifetime', baseInr: 2999, durationDays: 0 };
+  if (cycle === 'annual') {
+    return { plan: targetPlan, cycle: 'annual', baseInr: targetPlan === 'agency' ? 12999 : 4499, durationDays: 365 };
+  }
+  return { plan: targetPlan, cycle: 'monthly', baseInr: targetPlan === 'agency' ? 1499 : 499, durationDays: 30 };
+}
+
+function getPromoCatalog() {
+  const base = {
+    LAUNCH50: { discountPct: 50, label: '50% Launch Offer' },
+    SAVE20: { discountPct: 20, label: '20% Discount' },
+    PRO7FREE: { freeTrialDays: 7, plan: 'pro', label: '7-Day Free Pro Trial' }
+  };
+  if (process.env.PROMO_CODES) {
+    try {
+      const extra = JSON.parse(process.env.PROMO_CODES);
+      if (extra && typeof extra === 'object') {
+        for (const [k, v] of Object.entries(extra)) {
+          base[String(k).toUpperCase()] = v;
+        }
+      }
+    } catch {}
+  }
+  return base;
+}
+
+function decodeCompactFallback(parsedUrl) {
+  const raw = parsedUrl.searchParams.get('data');
+  if (!raw) return null;
+  try {
+    return JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+}
 
 async function body(req) {
   let s = '';
@@ -64,9 +130,15 @@ function stream(res) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
+    const parsedReqUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const pathname = parsedReqUrl.pathname;
+    if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(await readFile(path.join(__dirname, 'public', 'index.html')));
+    }
+    if (req.method === 'GET' && pathname === '/welcome') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(renderLandingHTML(req.headers.host || `localhost:${PORT}`));
     }
     if (req.method === 'GET' && req.url === '/api/meta') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -233,12 +305,36 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(401, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'Unauthorized' }));
       }
+      const isSuper = await isUserSuperAdmin(uid);
+      const allowDemo = process.env.ALLOW_DEMO_UPGRADE === 'true';
+      if (!isSuper && !allowDemo) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Instant demo switch is disabled in production. Please use Razorpay checkout, a valid promo code, or UPI/WhatsApp activation.' }));
+      }
       const b = await body(req);
       const plan = b.plan || 'pro';
-      await updateUserPlan(uid, plan);
+      const durationDays = b.durationDays !== undefined ? Number(b.durationDays) : 30;
+      await updateUserPlan(uid, plan, durationDays);
       const user = await getUserById(uid);
       const quota = await getUserQuota(uid);
       return json({ success: true, user, quota });
+    }
+
+    if (req.method === 'GET' && pathname === '/api/user/referrals') {
+      const uid = await getAuthUserId(req);
+      if (!uid) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Unauthorized' }));
+      }
+      const stats = await dbGetReferralStats(uid);
+      const host = req.headers.host || `localhost:${PORT}`;
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      return json({
+        ok: true,
+        referralCode: uid,
+        referralUrl: `${protocol}://${host}/?ref=${encodeURIComponent(uid)}&auth=register`,
+        ...stats
+      });
     }
 
     // ----- AI Pitch Personalizer (BYOK Gemini / OpenAI) -----
@@ -306,11 +402,72 @@ Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 1
       }
     }
 
-    // ----- Razorpay Payment Checkout & Verification -----
-    if (req.method === 'POST' && req.url === '/api/payments/create-order') {
+    // ----- Promo / Coupon Codes & Razorpay Payment Checkout -----
+    if (req.method === 'POST' && pathname === '/api/payments/apply-coupon') {
       const b = await body(req);
-      const plan = b.plan === 'agency' ? 'agency' : 'pro';
-      const amount = plan === 'agency' ? 149900 : 49900;
+      const code = String(b.code || '').trim().toUpperCase();
+      const promoMap = getPromoCatalog();
+      const promo = promoMap[code];
+      if (!promo) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Invalid or expired promo code.' }));
+      }
+
+      if (promo.freeTrialDays) {
+        const uid = await getAuthUserId(req);
+        if (!uid) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'Please sign in first to activate your free trial code.' }));
+        }
+        const prof = (await getUserProfile(uid)) || {};
+        const used = Array.isArray(prof.usedCoupons) ? prof.usedCoupons : [];
+        if (used.includes(code)) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: `Promo code ${code} has already been redeemed on your account.` }));
+        }
+        const targetPlan = promo.plan === 'agency' ? 'agency' : 'pro';
+        await updateUserPlan(uid, targetPlan, Number(promo.freeTrialDays));
+        await saveUserProfile(uid, { usedCoupons: [...used, code] });
+        const user = await getUserById(uid);
+        const quota = await getUserQuota(uid);
+        return json({
+          ok: true,
+          activated: true,
+          code,
+          plan: targetPlan,
+          durationDays: Number(promo.freeTrialDays),
+          label: promo.label,
+          user,
+          quota,
+          message: `${promo.freeTrialDays}-Day ${targetPlan.toUpperCase()} trial activated!`
+        });
+      }
+
+      const pricing = getPlanPricing(b.plan || 'pro', b.billingCycle || 'monthly');
+      const discountPct = Math.min(95, Math.max(0, Number(promo.discountPct) || 0));
+      const finalInr = Math.max(1, Math.round(pricing.baseInr * (1 - discountPct / 100)));
+      return json({
+        ok: true,
+        activated: false,
+        code,
+        discountPct,
+        label: promo.label || `${discountPct}% Off`,
+        plan: pricing.plan,
+        billingCycle: pricing.cycle,
+        durationDays: pricing.durationDays,
+        baseInr: pricing.baseInr,
+        finalInr
+      });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/payments/create-order') {
+      const b = await body(req);
+      const pricing = getPlanPricing(b.plan || 'pro', b.billingCycle || 'monthly');
+      const couponCode = String(b.couponCode || '').trim().toUpperCase();
+      const promo = couponCode ? getPromoCatalog()[couponCode] : null;
+      const discountPct = promo && promo.discountPct ? Math.min(95, Math.max(0, Number(promo.discountPct))) : 0;
+      const finalInr = Math.max(1, Math.round(pricing.baseInr * (1 - discountPct / 100)));
+      const amount = Math.max(100, finalInr * 100);
       const keyId = String(process.env.RAZORPAY_KEY_ID || '').trim();
       const keySecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
 
@@ -320,12 +477,24 @@ Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 1
           const r = await fetch('https://api.razorpay.com/v1/orders', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Basic ${auth}` },
-            body: JSON.stringify({ amount, currency: 'INR', receipt: `lga_${plan}_${Date.now()}` }),
+            body: JSON.stringify({ amount, currency: 'INR', receipt: `lga_${pricing.plan}_${pricing.cycle}_${Date.now()}` }),
             signal: AbortSignal.timeout(12000)
           });
           const order = await r.json();
           if (!r.ok) throw new Error(order.error?.description || `Razorpay HTTP ${r.status}`);
-          return json({ ok: true, mode: 'razorpay', keyId, orderId: order.id, amount: order.amount, currency: order.currency || 'INR', plan });
+          return json({
+            ok: true,
+            mode: 'razorpay',
+            keyId,
+            orderId: order.id,
+            amount: order.amount,
+            currency: order.currency || 'INR',
+            plan: pricing.plan,
+            billingCycle: pricing.cycle,
+            durationDays: pricing.durationDays,
+            couponCode: discountPct ? couponCode : '',
+            finalInr
+          });
         } catch (err) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           return res.end(JSON.stringify({ error: err.message }));
@@ -337,18 +506,22 @@ Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 1
         mode: 'whatsapp_fallback',
         amount,
         currency: 'INR',
-        plan,
+        plan: pricing.plan,
+        billingCycle: pricing.cycle,
+        durationDays: pricing.durationDays,
+        couponCode: discountPct ? couponCode : '',
+        finalInr,
         message: 'Configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in environment variables for instant Razorpay UPI/Card Checkout.'
       });
     }
 
-    if (req.method === 'POST' && req.url === '/api/payments/verify') {
+    if (req.method === 'POST' && pathname === '/api/payments/verify') {
       const uid = await getAuthUserId(req);
       if (!uid) {
         res.writeHead(401, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'Please sign in before completing payment verification.' }));
       }
-      const { orderId = '', paymentId = '', signature = '', plan = 'pro' } = await body(req);
+      const { orderId = '', paymentId = '', signature = '', plan = 'pro', billingCycle = 'monthly', couponCode = '' } = await body(req);
       const keySecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
       if (!keySecret) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -359,8 +532,11 @@ Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 1
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'Invalid payment signature.' }));
       }
-      const targetPlan = plan === 'agency' ? 'agency' : 'pro';
-      await updateUserPlan(uid, targetPlan);
+      const pricing = getPlanPricing(plan, billingCycle);
+      const promo = couponCode ? getPromoCatalog()[String(couponCode).trim().toUpperCase()] : null;
+      const discountPct = promo && promo.discountPct ? Math.min(95, Math.max(0, Number(promo.discountPct))) : 0;
+      const finalInr = Math.max(1, Math.round(pricing.baseInr * (1 - discountPct / 100)));
+      await updateUserPlan(uid, pricing.plan, pricing.durationDays);
       const user = await getUserById(uid);
       const quota = await getUserQuota(uid);
       return json({
@@ -370,8 +546,9 @@ Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 1
         invoice: {
           invoiceNo: `INV-${Date.now().toString().slice(-6)}`,
           date: new Date().toISOString().slice(0, 10),
-          plan: targetPlan,
-          amountInr: targetPlan === 'agency' ? 1499 : 499,
+          plan: pricing.plan,
+          billingCycle: pricing.cycle,
+          amountInr: finalInr,
           paymentId
         }
       });
@@ -404,8 +581,9 @@ Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 1
       const uid = await getAuthUserId(req);
       if (!uid) { res.writeHead(401, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: 'Unauthorized' })); }
       try {
-        const body = await readBody(req);
-        const updated = await updateAdminUserAccess(uid, body.userId, { role: body.role, plan: body.plan });
+        const b = await body(req);
+        const durationDays = b.durationDays !== undefined ? Number(b.durationDays) : 30;
+        const updated = await updateAdminUserAccess(uid, b.userId, { role: b.role, plan: b.plan, durationDays });
         return json({ ok: true, user: updated });
       } catch (err) {
         res.writeHead(403, { 'Content-Type': 'application/json' });
@@ -565,6 +743,258 @@ Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 1
       const html = renderAuditHTML(record.lead, record.profile, req.headers.host, record.techAudit || null);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(html);
+    }
+
+    // ----- Interactive Client Proposal & UPI Links -----
+    if (req.method === 'POST' && pathname === '/api/proposal/create') {
+      const uid = await getAuthUserId(req);
+      const prof = uid ? await getUserProfile(uid) : await getProfile();
+      const { lead } = await body(req);
+      if (!lead) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Lead data required' }));
+      }
+      const created = createProposalRecord(lead, prof, uid);
+      const host = req.headers.host || `localhost:${PORT}`;
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      return json({ ...created, fullUrl: `${protocol}://${host}${created.url}` });
+    }
+
+    const proposalAcceptMatch = pathname.match(/^\/api\/proposal\/([^/]+)\/accept$/);
+    if (req.method === 'POST' && proposalAcceptMatch) {
+      const id = decodeURIComponent(proposalAcceptMatch[1]);
+      const b = await body(req);
+      let existing = getProposalRecord(id);
+      if (!existing) {
+        const decoded = decodeCompactFallback(parsedReqUrl);
+        if (decoded?.lead) {
+          existing = { id, lead: decoded.lead, profile: decoded.profile || {} };
+        }
+      }
+      const rec = acceptProposalRecord(id, b, existing);
+      if (!rec) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Proposal not found or expired' }));
+      }
+      if (rec.ownerUserId) {
+        try {
+          const pkgLabel = rec.acceptedPackage?.name || b.packageId || 'Selected Package';
+          await upsertUserApplication(rec.ownerUserId, {
+            kind: 'Lead',
+            title: rec.lead?.name || 'Client Proposal',
+            company: rec.lead?.category || 'Proposal',
+            location: rec.lead?.address || '',
+            url: rec.lead?.website || `proposal:${id}`,
+            status: 'Meeting',
+            dealValue: rec.acceptedPackage?.priceInr || 0,
+            notes: `🎉 Proposal Accepted (${pkgLabel}) by ${b.clientName || 'Client'}${b.clientNote ? ' — ' + b.clientNote : ''}`
+          });
+        } catch {}
+      }
+      return json({ ok: true, record: rec });
+    }
+
+    if (req.method === 'GET' && pathname.startsWith('/proposal/')) {
+      const segments = pathname.split('/').filter(Boolean);
+      const proposalId = segments[1];
+      let record = proposalId ? getProposalRecord(proposalId) : null;
+      if (!record) {
+        const decoded = decodeCompactFallback(parsedReqUrl);
+        if (decoded?.lead) {
+          record = { id: proposalId, lead: decoded.lead, profile: decoded.profile || {} };
+        }
+      }
+      if (!record) {
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Proposal Not Found</title></head><body style="font-family:sans-serif;text-align:center;padding:50px"><h2>Proposal Not Found or Expired</h2><p>Please ask your consultant for an updated link from <a href="/">Lead &amp; Job Agent</a>.</p></body></html>`);
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(renderProposalHTML(record, req.headers.host || `localhost:${PORT}`));
+    }
+
+    // ----- Instant Website Mockup Preview (/mockup/:id) -----
+    if (req.method === 'POST' && pathname === '/api/mockup/create') {
+      const uid = await getAuthUserId(req);
+      const prof = uid ? await getUserProfile(uid) : await getProfile();
+      const { lead } = await body(req);
+      if (!lead) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Lead data required' }));
+      }
+      const created = createMockupRecord(lead, prof);
+      const host = req.headers.host || `localhost:${PORT}`;
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      return json({ ...created, fullUrl: `${protocol}://${host}${created.url}` });
+    }
+
+    if (req.method === 'GET' && pathname.startsWith('/mockup/')) {
+      const segments = pathname.split('/').filter(Boolean);
+      const mockupId = segments[1];
+      let record = mockupId ? getMockupRecord(mockupId) : null;
+      if (!record) {
+        const decoded = decodeCompactFallback(parsedReqUrl);
+        if (decoded?.lead) {
+          record = { id: mockupId, lead: decoded.lead, profile: decoded.profile || {} };
+        }
+      }
+      if (!record) {
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Mockup Not Found</title></head><body style="font-family:sans-serif;text-align:center;padding:50px"><h2>Mockup Preview Not Found</h2><p>Return to <a href="/">Lead &amp; Job Agent</a>.</p></body></html>`);
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(renderMockupHTML(record.lead, record.profile));
+    }
+
+    // ----- Email Open Tracking Pixel & Direct Email Sender (Resend / Brevo) -----
+    const trackGifMatch = pathname.match(/^\/api\/track\/open\/([a-zA-Z0-9_-]+)\.gif$/);
+    if (req.method === 'GET' && trackGifMatch) {
+      const trackId = trackGifMatch[1];
+      res.writeHead(200, {
+        'Content-Type': 'image/gif',
+        'Content-Length': TRANSPARENT_GIF.length,
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+        Pragma: 'no-cache',
+        Expires: '0'
+      });
+      res.end(TRANSPARENT_GIF);
+
+      (async () => {
+        try {
+          const store = await loadEmailOpens();
+          const entry = store[trackId];
+          if (!entry) return;
+          const now = new Date().toISOString();
+          entry.opens = (Number(entry.opens) || 0) + 1;
+          if (!entry.firstOpenedAt) entry.firstOpenedAt = now;
+          entry.lastOpenedAt = now;
+          await saveEmailOpens(store);
+          if (entry.ownerUserId && entry.leadUrl) {
+            await upsertUserApplication(entry.ownerUserId, {
+              kind: 'Lead',
+              title: entry.leadName || entry.to || 'Lead',
+              url: entry.leadUrl,
+              channel: 'Email',
+              notes: `👁 Opened (${entry.opens}x) — ${entry.subject || 'Outreach Email'}`
+            });
+          }
+        } catch {}
+      })();
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/email/send') {
+      const uid = await getAuthUserId(req);
+      const prof = uid ? await getUserProfile(uid) : await getProfile();
+      const { to, subject, body: textBody, lead } = await body(req);
+      const cleanTo = String(to || '').trim();
+      const cleanSubject = String(subject || '').trim();
+      const cleanBody = String(textBody || '').trim();
+
+      if (!cleanTo || !cleanTo.includes('@') || !cleanSubject || !cleanBody) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Valid recipient email, subject, and message body are required.' }));
+      }
+
+      const provider = String(prof?.emailProvider || process.env.EMAIL_PROVIDER || 'resend').toLowerCase();
+      const apiKey = String(
+        prof?.emailApiKey || (provider === 'brevo' ? process.env.BREVO_API_KEY : process.env.RESEND_API_KEY) || ''
+      ).trim();
+      const fromEmail = String(prof?.emailFrom || process.env.EMAIL_FROM || prof?.email || '').trim();
+      const senderName = prof?.agencyName || prof?.name || 'Lead & Job Agent';
+
+      if (!apiKey) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({
+          error: 'Add your Resend or Brevo API key in My Profile → AI & Data API Keys to send emails directly.'
+        }));
+      }
+
+      const trackId = crypto.randomBytes(6).toString('hex');
+      const host = req.headers.host || `localhost:${PORT}`;
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      const trackUrl = `${protocol}://${host}/api/track/open/${trackId}.gif`;
+
+      const escHtml = (v) => String(v || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      const htmlBody = cleanBody
+        .split(/\n{2,}/)
+        .map((p) => `<p style="margin:0 0 12px;line-height:1.6">${escHtml(p).replace(/\n/g, '<br>')}</p>`)
+        .join('');
+      const htmlContent = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14.5px;color:#0f172a">${htmlBody}<img src="${escHtml(trackUrl)}" width="1" height="1" alt="" style="display:none" /></div>`;
+
+      try {
+        let messageId = '';
+        if (provider === 'brevo') {
+          if (!fromEmail || !fromEmail.includes('@')) {
+            throw new Error('Sender "From Email" is required for Brevo. Set it in My Profile → AI & Data API Keys.');
+          }
+          const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'api-key': apiKey },
+            body: JSON.stringify({
+              sender: { name: senderName, email: fromEmail },
+              to: [{ email: cleanTo }],
+              subject: cleanSubject,
+              htmlContent,
+              textContent: cleanBody
+            }),
+            signal: AbortSignal.timeout(15000)
+          });
+          const j = await r.json();
+          if (!r.ok) throw new Error(j.message || `Brevo HTTP ${r.status}`);
+          messageId = j.messageId || '';
+        } else {
+          const senderAddr = fromEmail && fromEmail.includes('@') ? `${senderName} <${fromEmail}>` : `${senderName} <onboarding@resend.dev>`;
+          const r = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+            body: JSON.stringify({
+              from: senderAddr,
+              to: [cleanTo],
+              reply_to: prof?.email || undefined,
+              subject: cleanSubject,
+              html: htmlContent,
+              text: cleanBody
+            }),
+            signal: AbortSignal.timeout(15000)
+          });
+          const j = await r.json();
+          if (!r.ok) throw new Error(j.message || `Resend HTTP ${r.status}`);
+          messageId = j.id || '';
+        }
+
+        const store = await loadEmailOpens();
+        store[trackId] = {
+          ownerUserId: uid || null,
+          leadUrl: lead?.website || cleanTo,
+          leadName: lead?.name || cleanTo,
+          to: cleanTo,
+          subject: cleanSubject,
+          opens: 0,
+          createdAt: new Date().toISOString()
+        };
+        await saveEmailOpens(store);
+
+        if (uid) {
+          try {
+            await upsertUserApplication(uid, {
+              kind: 'Lead',
+              title: lead?.name || cleanTo,
+              company: lead?.category || 'Outreach',
+              location: lead?.address || '',
+              url: lead?.website || cleanTo,
+              status: 'Pitched',
+              channel: 'Email',
+              email: cleanTo,
+              notes: `Direct Email Sent via ${provider.toUpperCase()} (Open tracking active)`
+            });
+          } catch {}
+        }
+
+        return json({ ok: true, provider, trackId, messageId });
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: `Email send error: ${err.message}` }));
+      }
     }
 
     // ----- Saved Lead Lists / Search History -----
