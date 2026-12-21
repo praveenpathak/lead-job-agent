@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Lead & Job Agent — 1-Click CRM Capture",
+  "version": "1.0.0",
+  "description": "Capture any Google Maps, Instagram, LinkedIn or business website directly into Lead & Job Agent CRM with instant Live Audit & Mockup links.",
+  "permissions": ["activeTab", "storage", "scripting"],
+  "host_permissions": [
+    "http://localhost:3777/*",
+    "http://127.0.0.1:3777/*",
+    "https://lead-job-agent.onrender.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Capture Lead to CRM"
+  }
+}

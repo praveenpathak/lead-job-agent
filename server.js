@@ -1,7 +1,8 @@
 // Lead & Job Agent – zero-dependency local web app.  Run:  node server.js
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { findLeads, CATEGORIES } from './lib/leads.js';
@@ -43,6 +44,10 @@ import { createAuditRecord, getAuditRecord, updateAuditRecord, renderAuditHTML, 
 import { renderLandingHTML } from './lib/landing.js';
 import { createProposalRecord, getProposalRecord, acceptProposalRecord, renderProposalHTML } from './lib/proposal.js';
 import { createMockupRecord, getMockupRecord, renderMockupHTML } from './lib/mockup.js';
+import { listCampaigns, createCampaign, updateCampaignStatus, runCampaignBatch, processDueDrips, getDigestConfig, saveDigestConfig } from './lib/campaigns.js';
+import { saveVideoAudit, getVideoRecord, getVideoFilePath, incrementVideoViews, renderVideoPageHTML } from './lib/video.js';
+import { createPortalRecord, getPortalRecord, submitPortalOnboarding, renderPortalHTML } from './lib/portal.js';
+import { getTeamData, addTeamMember, deleteTeamMember, assignLeadToMember, logMemberDeal } from './lib/team.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3777;
@@ -126,6 +131,138 @@ async function getAuthUserId(req) {
 function stream(res) {
   res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache' });
   return (obj) => res.write(JSON.stringify(obj) + '\n');
+}
+
+async function sendTrackedEmail({ uid, prof, to, subject, textBody, lead, host, protocol = 'http' }) {
+  const cleanTo = String(to || '').trim();
+  const cleanSubject = String(subject || '').trim();
+  const cleanBody = String(textBody || '').trim();
+  if (!cleanTo || !cleanTo.includes('@') || !cleanSubject || !cleanBody) {
+    return { ok: false, error: 'Valid recipient email, subject, and message body are required.' };
+  }
+  const provider = String(prof?.emailProvider || process.env.EMAIL_PROVIDER || 'resend').toLowerCase();
+  const apiKey = String(
+    prof?.emailApiKey || (provider === 'brevo' ? process.env.BREVO_API_KEY : process.env.RESEND_API_KEY) || ''
+  ).trim();
+  const fromEmail = String(prof?.emailFrom || process.env.EMAIL_FROM || prof?.email || '').trim();
+  const senderName = prof?.agencyName || prof?.name || 'Lead & Job Agent';
+
+  if (!apiKey) {
+    return { ok: false, error: 'Add your Resend or Brevo API key in My Profile → AI & Data API Keys to send emails directly.' };
+  }
+
+  const trackId = crypto.randomBytes(6).toString('hex');
+  const trackUrl = `${protocol}://${host}/api/track/open/${trackId}.gif`;
+  const escHtml = (v) => String(v || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const htmlBody = cleanBody
+    .split(/\n{2,}/)
+    .map((p) => `<p style="margin:0 0 12px;line-height:1.6">${escHtml(p).replace(/\n/g, '<br>')}</p>`)
+    .join('');
+  const htmlContent = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14.5px;color:#0f172a">${htmlBody}<img src="${escHtml(trackUrl)}" width="1" height="1" alt="" style="display:none" /></div>`;
+
+  try {
+    let messageId = '';
+    if (provider === 'brevo') {
+      if (!fromEmail || !fromEmail.includes('@')) {
+        throw new Error('Sender "From Email" is required for Brevo. Set it in My Profile → AI & Data API Keys.');
+      }
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'api-key': apiKey },
+        body: JSON.stringify({
+          sender: { name: senderName, email: fromEmail },
+          to: [{ email: cleanTo }],
+          subject: cleanSubject,
+          htmlContent,
+          textContent: cleanBody
+        }),
+        signal: AbortSignal.timeout(15000)
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.message || `Brevo HTTP ${r.status}`);
+      messageId = j.messageId || '';
+    } else {
+      const senderAddr = fromEmail && fromEmail.includes('@') ? `${senderName} <${fromEmail}>` : `${senderName} <onboarding@resend.dev>`;
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          from: senderAddr,
+          to: [cleanTo],
+          reply_to: prof?.email || undefined,
+          subject: cleanSubject,
+          html: htmlContent,
+          text: cleanBody
+        }),
+        signal: AbortSignal.timeout(15000)
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.message || `Resend HTTP ${r.status}`);
+      messageId = j.id || '';
+    }
+
+    const store = await loadEmailOpens();
+    store[trackId] = {
+      ownerUserId: uid || null,
+      leadUrl: lead?.website || cleanTo,
+      leadName: lead?.name || cleanTo,
+      to: cleanTo,
+      subject: cleanSubject,
+      opens: 0,
+      createdAt: new Date().toISOString()
+    };
+    await saveEmailOpens(store);
+
+    if (uid) {
+      try {
+        await upsertUserApplication(uid, {
+          kind: 'Lead',
+          title: lead?.name || cleanTo,
+          company: lead?.category || 'Outreach',
+          location: lead?.address || '',
+          url: lead?.website || cleanTo,
+          status: 'Pitched',
+          channel: 'Email',
+          email: cleanTo,
+          notes: `Direct Email Sent via ${provider.toUpperCase()} (Open tracking active)`
+        });
+      } catch {}
+    }
+
+    return { ok: true, provider, trackId, messageId };
+  } catch (err) {
+    return { ok: false, error: `Email send error: ${err.message}` };
+  }
+}
+
+function buildBuiltinClosingReplies(replyText = '', bizName = 'Client', dealValue = 25000) {
+  const t = String(replyText || '').toLowerCase();
+  if (/budget|price|cost|expensive|mehenga|kam hai|discount|rate/.test(t)) {
+    return [
+      { style: 'Value Anchor (ROI)', text: `Totally understand ${bizName}! Think of it this way — even 2 extra customers/month from the new mobile site covers the full ₹${Number(dealValue || 25000).toLocaleString('en-IN')} investment quickly. We can also start with a lighter Starter scope at ₹12,999 and upgrade later!` },
+      { style: 'Split Milestone', text: `No problem at all — we can make cash flow super easy with 3 milestones: 40% to start, 30% on demo approval, and 30% after launch. Want me to send the updated milestone link?` },
+      { style: 'Hinglish Warm', text: `Bilkul samajh sakta hu ji! Aapke budget ke hisaab se hum Starter package se start kar sakte hain jisme mobile website + WhatsApp button + Google Maps setup aa jayega. 5 min call karein finalizing ke liye?` }
+    ];
+  }
+  if (/already|have website|agency|developer|vendor|designer/.test(t)) {
+    return [
+      { style: 'Compliment + Backup', text: `That's awesome you already have a team handling ${bizName}! Most of my clients use me only as a quick-win backup for speed fixes, festival banners, or landing pages without disturbing their main agency. Happy to share a 2-min comparison anytime.` },
+      { style: 'Performance Gap', text: `Great to hear! I only reached out because your live audit showed a couple of small conversion leaks (speed/SEO) that are quick to fix in 48 hours. Mind if I send a 1-page checklist to pass to your current team?` },
+      { style: 'Hinglish Soft Close', text: `Badhiya ji! Main current agency ko replace karne ke liye nahi bol raha — bas ek free 2-min audit report bhej raha hu jo aap unke saath bhi share kar sakte hain. Second opinion lene me koi nuksaan nahi!` }
+    ];
+  }
+  if (/next month|later|busy|time|baad|abhi nahi/.test(t)) {
+    return [
+      { style: 'Low-Friction Reserve', text: `Completely respect your busy schedule! I'll keep your custom mockup preview saved for ${bizName} and drop a polite ping on the 1st of next month. Meanwhile, feel free to check the link anytime.` },
+      { style: 'Quick Lock-In', text: `No rush at all! Just to save you time next month, want me to lock in the current launch offer pricing with no deposit required right now?` },
+      { style: 'Hinglish Friendly', text: `Bilkul no issue ji! Main agle mahine aapko ek polite reminder bhej dunga. Agar beech me kabhi 5 min mile to bata dijiyega, hum live demo dekh lenge.` }
+    ];
+  }
+  return [
+    { style: 'Direct Call CTA', text: `Glad to hear from you! I've prepared a personalized live preview & 3-package proposal for ${bizName}. Are you free for a quick 10-minute WhatsApp call today at 4 PM or tomorrow at 11 AM?` },
+    { style: 'Send Preview + Proposal', text: `Awesome! Here is the quick link to your custom website mockup and interactive proposal so you can review options at your convenience. Reply with your preferred package and we can kick off this week!` },
+    { style: 'Hinglish Closer', text: `Thank you ji reply ke liye! Maine ${bizName} ke liye live website preview aur pricing proposal ready kar diya hai. Aaj shaam ya kal subah 5 minute call par finalize karein?` }
+  ];
 }
 
 const server = http.createServer(async (req, res) => {
@@ -644,8 +781,8 @@ Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 1
     if (req.method === 'POST' && req.url === '/api/pitch') {
       const uid = await getAuthUserId(req);
       const prof = uid ? await getUserProfile(uid) : await getProfile();
-      const { lead, tone } = await body(req);
-      return json(pitchEmail(lead, prof, tone));
+      const { lead, tone, lang = 'en' } = await body(req);
+      return json(pitchEmail(lead, prof, tone, lang));
     }
     if (req.url === '/api/applications') {
       const uid = await getAuthUserId(req);
@@ -791,7 +928,17 @@ Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 1
           });
         } catch {}
       }
-      return json({ ok: true, record: rec });
+      const host = req.headers.host || `localhost:${PORT}`;
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      const portal = createPortalRecord({
+        lead: rec.lead,
+        profile: rec.profile,
+        ownerUserId: rec.ownerUserId,
+        proposalId: id,
+        packageName: rec.acceptedPackage?.name || 'Growth Website Suite',
+        priceInr: rec.acceptedPackage?.priceInr || 24999
+      });
+      return json({ ok: true, record: rec, portalUrl: `${protocol}://${host}${portal.url}`, portalId: portal.id });
     }
 
     if (req.method === 'GET' && pathname.startsWith('/proposal/')) {
@@ -886,114 +1033,362 @@ Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 1
       const uid = await getAuthUserId(req);
       const prof = uid ? await getUserProfile(uid) : await getProfile();
       const { to, subject, body: textBody, lead } = await body(req);
-      const cleanTo = String(to || '').trim();
-      const cleanSubject = String(subject || '').trim();
-      const cleanBody = String(textBody || '').trim();
-
-      if (!cleanTo || !cleanTo.includes('@') || !cleanSubject || !cleanBody) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: 'Valid recipient email, subject, and message body are required.' }));
-      }
-
-      const provider = String(prof?.emailProvider || process.env.EMAIL_PROVIDER || 'resend').toLowerCase();
-      const apiKey = String(
-        prof?.emailApiKey || (provider === 'brevo' ? process.env.BREVO_API_KEY : process.env.RESEND_API_KEY) || ''
-      ).trim();
-      const fromEmail = String(prof?.emailFrom || process.env.EMAIL_FROM || prof?.email || '').trim();
-      const senderName = prof?.agencyName || prof?.name || 'Lead & Job Agent';
-
-      if (!apiKey) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({
-          error: 'Add your Resend or Brevo API key in My Profile → AI & Data API Keys to send emails directly.'
-        }));
-      }
-
-      const trackId = crypto.randomBytes(6).toString('hex');
       const host = req.headers.host || `localhost:${PORT}`;
       const protocol = req.headers['x-forwarded-proto'] || 'http';
-      const trackUrl = `${protocol}://${host}/api/track/open/${trackId}.gif`;
+      const result = await sendTrackedEmail({ uid, prof, to, subject, textBody, lead, host, protocol });
+      if (!result.ok) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: result.error }));
+      }
+      return json(result);
+    }
 
-      const escHtml = (v) => String(v || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-      const htmlBody = cleanBody
-        .split(/\n{2,}/)
-        .map((p) => `<p style="margin:0 0 12px;line-height:1.6">${escHtml(p).replace(/\n/g, '<br>')}</p>`)
-        .join('');
-      const htmlContent = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14.5px;color:#0f172a">${htmlBody}<img src="${escHtml(trackUrl)}" width="1" height="1" alt="" style="display:none" /></div>`;
+    // ----- Chrome Extension 1-Click CRM Capture (with CORS) -----
+    if (req.method === 'OPTIONS' && pathname === '/api/leads/import-single') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+      });
+      return res.end();
+    }
+    if (req.method === 'POST' && pathname === '/api/leads/import-single') {
+      const uid = await getAuthUserId(req);
+      const prof = uid ? await getUserProfile(uid) : await getProfile();
+      const { lead } = await body(req);
+      if (!lead || !lead.name) {
+        res.writeHead(400, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+        return res.end(JSON.stringify({ error: 'Lead name is required' }));
+      }
+      const appItem = {
+        kind: 'Lead',
+        title: lead.name,
+        company: lead.category || 'Extension Capture',
+        location: lead.address || '',
+        url: lead.website || lead.name,
+        status: 'New',
+        email: (lead.emails || [])[0] || '',
+        phone: (lead.phones || [])[0] || '',
+        notes: `Captured via Chrome Extension${(lead.emails || []).length ? ' | ' + lead.emails[0] : ''}`
+      };
+      if (uid) await upsertUserApplication(uid, appItem);
+      else await upsertApplication(appItem);
 
-      try {
-        let messageId = '';
-        if (provider === 'brevo') {
-          if (!fromEmail || !fromEmail.includes('@')) {
-            throw new Error('Sender "From Email" is required for Brevo. Set it in My Profile → AI & Data API Keys.');
-          }
-          const r = await fetch('https://api.brevo.com/v3/smtp/email', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'api-key': apiKey },
-            body: JSON.stringify({
-              sender: { name: senderName, email: fromEmail },
-              to: [{ email: cleanTo }],
-              subject: cleanSubject,
-              htmlContent,
-              textContent: cleanBody
-            }),
-            signal: AbortSignal.timeout(15000)
-          });
-          const j = await r.json();
-          if (!r.ok) throw new Error(j.message || `Brevo HTTP ${r.status}`);
-          messageId = j.messageId || '';
-        } else {
-          const senderAddr = fromEmail && fromEmail.includes('@') ? `${senderName} <${fromEmail}>` : `${senderName} <onboarding@resend.dev>`;
-          const r = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-            body: JSON.stringify({
-              from: senderAddr,
-              to: [cleanTo],
-              reply_to: prof?.email || undefined,
-              subject: cleanSubject,
-              html: htmlContent,
-              text: cleanBody
-            }),
-            signal: AbortSignal.timeout(15000)
-          });
-          const j = await r.json();
-          if (!r.ok) throw new Error(j.message || `Resend HTTP ${r.status}`);
-          messageId = j.id || '';
+      const host = req.headers.host || `localhost:${PORT}`;
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      const audit = createAuditRecord(lead, prof, null);
+      const mockup = createMockupRecord(lead, prof);
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+      return res.end(JSON.stringify({
+        ok: true,
+        lead,
+        auditUrl: `${protocol}://${host}${audit.url}`,
+        mockupUrl: `${protocol}://${host}${mockup.url}`
+      }));
+    }
+
+    // ----- Bulk Email Campaigns & Day-3/7 Auto-Stop Drip Sequences -----
+    if (req.method === 'GET' && pathname === '/api/campaigns') {
+      const uid = await getAuthUserId(req);
+      return json({ ok: true, campaigns: listCampaigns(uid || 'guest') });
+    }
+    if (req.method === 'POST' && pathname === '/api/campaigns/create') {
+      const uid = await getAuthUserId(req);
+      const b = await body(req);
+      const campaign = createCampaign(uid || 'guest', b);
+      const host = req.headers.host || `localhost:${PORT}`;
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      if (campaign.recipients.length && b.startNow !== false) {
+        runCampaignBatch(
+          campaign.id,
+          sendTrackedEmail,
+          (id) => (id ? getUserProfile(id) : getProfile()),
+          host,
+          protocol
+        ).catch(() => {});
+      }
+      return json({ ok: true, campaign });
+    }
+    if (req.method === 'POST' && pathname === '/api/campaigns/status') {
+      const uid = await getAuthUserId(req);
+      const { id, status } = await body(req);
+      const updated = updateCampaignStatus(uid || 'guest', id, status);
+      if (!updated) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Campaign not found' }));
+      }
+      if (status === 'running') {
+        const host = req.headers.host || `localhost:${PORT}`;
+        const protocol = req.headers['x-forwarded-proto'] || 'http';
+        runCampaignBatch(updated.id, sendTrackedEmail, (u) => (u ? getUserProfile(u) : getProfile()), host, protocol).catch(() => {});
+      }
+      return json({ ok: true, campaign: updated });
+    }
+    if (req.method === 'POST' && pathname === '/api/campaigns/run-drips') {
+      const host = req.headers.host || `localhost:${PORT}`;
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      const stats = await processDueDrips(
+        sendTrackedEmail,
+        (u) => (u ? getUserApplications(u) : getApplications()),
+        (u) => (u ? getUserProfile(u) : getProfile()),
+        host,
+        protocol
+      );
+      return json({ ok: true, ...stats });
+    }
+
+    // ----- Daily 9 AM Hot Leads Digest (Email / Telegram) -----
+    if (req.method === 'GET' && pathname === '/api/digest/config') {
+      const uid = await getAuthUserId(req);
+      return json({ ok: true, config: getDigestConfig(uid || 'guest') });
+    }
+    if (req.method === 'POST' && pathname === '/api/digest/config') {
+      const uid = await getAuthUserId(req);
+      const b = await body(req);
+      return json({ ok: true, config: saveDigestConfig(uid || 'guest', b) });
+    }
+    if (req.method === 'POST' && pathname === '/api/digest/send-now') {
+      const uid = await getAuthUserId(req);
+      const ownerId = uid || 'guest';
+      const b = await body(req);
+      const cfg = saveDigestConfig(ownerId, b.config || b || {});
+      const apps = uid ? await getUserApplications(uid) : await getApplications();
+      const summaryLines = (apps || []).slice(0, 10).map((a, i) => `${i + 1}. ${a.title || a.company} (${a.status || 'New'}) — ${a.url || ''}`);
+      const digestText = `🌅 Daily Hot Leads Digest — ${cfg.city} (${cfg.niche})\n\n${summaryLines.length ? summaryLines.join('\n') : 'No saved leads yet — run a fresh search in Lead & Job Agent to populate your daily digest!'}\n\nOpen Dashboard: ${req.headers['x-forwarded-proto'] || 'http'}://${req.headers.host || 'localhost:' + PORT}/`;
+
+      if (cfg.channel === 'telegram') {
+        if (!cfg.telegramBotToken || !cfg.telegramChatId) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'Enter Telegram Bot Token & Chat ID first.' }));
         }
+        const tgRes = await fetch(`https://api.telegram.org/bot${encodeURIComponent(cfg.telegramBotToken)}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: cfg.telegramChatId, text: digestText }),
+          signal: AbortSignal.timeout(12000)
+        });
+        const tgJson = await tgRes.json();
+        if (!tgRes.ok || !tgJson.ok) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: tgJson.description || 'Telegram send failed' }));
+        }
+        saveDigestConfig(ownerId, { lastSentAt: new Date().toISOString() });
+        return json({ ok: true, channel: 'telegram', count: summaryLines.length, preview: digestText });
+      }
 
-        const store = await loadEmailOpens();
-        store[trackId] = {
-          ownerUserId: uid || null,
-          leadUrl: lead?.website || cleanTo,
-          leadName: lead?.name || cleanTo,
-          to: cleanTo,
-          subject: cleanSubject,
-          opens: 0,
-          createdAt: new Date().toISOString()
-        };
-        await saveEmailOpens(store);
+      const prof = uid ? await getUserProfile(uid) : await getProfile();
+      const targetEmail = cfg.targetEmail || prof?.email || '';
+      const emRes = await sendTrackedEmail({
+        uid,
+        prof,
+        to: targetEmail,
+        subject: `🌅 Daily Hot Leads Digest — ${cfg.city} (${cfg.niche})`,
+        textBody: digestText,
+        lead: { name: 'Daily Digest', website: '' },
+        host: req.headers.host || `localhost:${PORT}`,
+        protocol: req.headers['x-forwarded-proto'] || 'http'
+      });
+      if (!emRes.ok) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: emRes.error }));
+      }
+      saveDigestConfig(ownerId, { lastSentAt: new Date().toISOString() });
+      return json({ ok: true, channel: 'email', count: summaryLines.length, preview: digestText });
+    }
 
-        if (uid) {
-          try {
-            await upsertUserApplication(uid, {
-              kind: 'Lead',
-              title: lead?.name || cleanTo,
-              company: lead?.category || 'Outreach',
-              location: lead?.address || '',
-              url: lead?.website || cleanTo,
-              status: 'Pitched',
-              channel: 'Email',
-              email: cleanTo,
-              notes: `Direct Email Sent via ${provider.toUpperCase()} (Open tracking active)`
+    // ----- AI Reply & Negotiation Coach -----
+    if (req.method === 'POST' && pathname === '/api/ai/reply-coach') {
+      const uid = await getAuthUserId(req);
+      const prof = uid ? await getUserProfile(uid) : await getProfile();
+      const { clientReply = '', bizName = 'Client', dealValue = 25000, tone = 'friendly' } = await body(req);
+      if (!String(clientReply).trim()) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Please paste the client reply first.' }));
+      }
+      const provider = String(prof?.aiProvider || 'gemini').toLowerCase();
+      const apiKey = String(prof?.aiApiKey || (provider === 'openai' ? process.env.OPENAI_API_KEY : process.env.GEMINI_API_KEY) || '').trim();
+
+      if (apiKey) {
+        const prompt = `You are a top agency sales coach. A prospect (${bizName}, potential deal ₹${dealValue}) replied:\n"${clientReply}"\nTone: ${tone}.\nReturn strictly valid JSON: {"replies":[{"style":"...","text":"..."},{"style":"...","text":"..."},{"style":"Hinglish Warm","text":"..."}]} with 3 concise, high-converting closing replies under 65 words each.`;
+        try {
+          let raw = '';
+          if (provider === 'openai') {
+            const r = await fetch('https://api.openai.com/v1/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+              body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }], temperature: 0.7 }),
+              signal: AbortSignal.timeout(18000)
             });
-          } catch {}
-        }
+            const j = await r.json();
+            if (r.ok) raw = j.choices?.[0]?.message?.content || '';
+          } else {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+              signal: AbortSignal.timeout(18000)
+            });
+            const j = await r.json();
+            if (r.ok) raw = j.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          }
+          const m = raw.match(/\{[\s\S]*\}/);
+          if (m) {
+            const parsed = JSON.parse(m[0]);
+            if (Array.isArray(parsed.replies) && parsed.replies.length) {
+              return json({ ok: true, source: 'ai', provider, replies: parsed.replies.slice(0, 3) });
+            }
+          }
+        } catch {}
+      }
 
-        return json({ ok: true, provider, trackId, messageId });
+      return json({
+        ok: true,
+        source: 'builtin',
+        replies: buildBuiltinClosingReplies(clientReply, bizName, dealValue)
+      });
+    }
+
+    // ----- 30-Sec Video Audit Hosting & Streaming (/video/:id) -----
+    if (req.method === 'POST' && pathname === '/api/video/upload') {
+      const uid = await getAuthUserId(req);
+      const prof = uid ? await getUserProfile(uid) : await getProfile();
+      const b = await body(req);
+      try {
+        const saved = await saveVideoAudit({ ...b, profile: prof });
+        const host = req.headers.host || `localhost:${PORT}`;
+        const protocol = req.headers['x-forwarded-proto'] || 'http';
+        return json({ ok: true, id: saved.id, fullUrl: `${protocol}://${host}${saved.url}`, streamUrl: `${protocol}://${host}${saved.streamUrl}` });
       } catch (err) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: `Email send error: ${err.message}` }));
+        return res.end(JSON.stringify({ error: err.message }));
+      }
+    }
+    const videoStreamMatch = pathname.match(/^\/api\/video\/([a-zA-Z0-9_-]+)\/stream$/);
+    if (req.method === 'GET' && videoStreamMatch) {
+      const vidId = videoStreamMatch[1];
+      const rec = getVideoRecord(vidId);
+      const fpath = getVideoFilePath(vidId);
+      try {
+        const st = await stat(fpath);
+        res.writeHead(200, {
+          'Content-Type': rec?.mimeType || 'video/webm',
+          'Content-Length': st.size,
+          'Accept-Ranges': 'bytes'
+        });
+        createReadStream(fpath).pipe(res);
+        return;
+      } catch {
+        res.writeHead(404);
+        return res.end('Video not found');
+      }
+    }
+    if (req.method === 'GET' && pathname.startsWith('/video/')) {
+      const vidId = pathname.split('/').filter(Boolean)[1];
+      const rec = vidId ? incrementVideoViews(vidId) : null;
+      if (!rec) {
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end('<h2>Video Audit Not Found</h2><p><a href="/">Return to Dashboard</a></p>');
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(renderVideoPageHTML(rec, req.headers.host || `localhost:${PORT}`));
+    }
+
+    // ----- Branded Client Onboarding & Milestone Portal (/client/:id) -----
+    if (req.method === 'POST' && pathname === '/api/client/create') {
+      const uid = await getAuthUserId(req);
+      const prof = uid ? await getUserProfile(uid) : await getProfile();
+      const b = await body(req);
+      const created = createPortalRecord({
+        lead: b.lead || {},
+        profile: prof,
+        ownerUserId: uid,
+        proposalId: b.proposalId || '',
+        packageName: b.packageName || 'Growth Website Suite',
+        priceInr: b.priceInr || 24999
+      });
+      const host = req.headers.host || `localhost:${PORT}`;
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      return json({ ok: true, id: created.id, fullUrl: `${protocol}://${host}${created.url}` });
+    }
+    const clientSubmitMatch = pathname.match(/^\/api\/client\/([^/]+)\/submit$/);
+    if (req.method === 'POST' && clientSubmitMatch) {
+      const cid = decodeURIComponent(clientSubmitMatch[1]);
+      const b = await body(req);
+      let existing = getPortalRecord(cid);
+      if (!existing) existing = decodeCompactFallback(parsedReqUrl);
+      const updated = submitPortalOnboarding(cid, b, existing);
+      if (!updated) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Client portal not found' }));
+      }
+      if (updated.ownerUserId) {
+        try {
+          await upsertUserApplication(updated.ownerUserId, {
+            kind: 'Lead',
+            title: updated.lead?.name || b.clientName || 'Client',
+            url: updated.lead?.website || `client:${cid}`,
+            status: 'Won',
+            dealValue: updated.priceInr || 0,
+            notes: `🎉 Client Onboarding Submitted by ${b.clientName || 'Client'} | Domain: ${b.domainStatus || ''} | Assets: ${b.assetsLink || '—'}`
+          });
+        } catch {}
+      }
+      return json({ ok: true, record: updated });
+    }
+    if (req.method === 'GET' && pathname.startsWith('/client/')) {
+      const cid = pathname.split('/').filter(Boolean)[1];
+      let rec = cid ? getPortalRecord(cid) : null;
+      if (!rec) rec = decodeCompactFallback(parsedReqUrl);
+      if (!rec) {
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end('<h2>Client Portal Not Found</h2><p><a href="/">Return to Dashboard</a></p>');
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(renderPortalHTML(rec, req.headers.host || `localhost:${PORT}`));
+    }
+
+    // ----- Agency Team Lead Assignment & Commission Leaderboard -----
+    if (pathname === '/api/team' && req.method === 'GET') {
+      const uid = await getAuthUserId(req);
+      return json({ ok: true, ...getTeamData(uid || 'guest') });
+    }
+    if (pathname === '/api/team/member' && req.method === 'POST') {
+      const uid = await getAuthUserId(req);
+      try {
+        const b = await body(req);
+        const member = addTeamMember(uid || 'guest', b);
+        return json({ ok: true, member, team: getTeamData(uid || 'guest') });
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: err.message }));
+      }
+    }
+    if (pathname === '/api/team/member' && req.method === 'DELETE') {
+      const uid = await getAuthUserId(req);
+      const { memberId } = await body(req);
+      deleteTeamMember(uid || 'guest', memberId);
+      return json({ ok: true, team: getTeamData(uid || 'guest') });
+    }
+    if (pathname === '/api/team/assign' && req.method === 'POST') {
+      const uid = await getAuthUserId(req);
+      try {
+        const b = await body(req);
+        const assignment = assignLeadToMember(uid || 'guest', b);
+        return json({ ok: true, assignment, team: getTeamData(uid || 'guest') });
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: err.message }));
+      }
+    }
+    if (pathname === '/api/team/log-deal' && req.method === 'POST') {
+      const uid = await getAuthUserId(req);
+      try {
+        const b = await body(req);
+        const deal = logMemberDeal(uid || 'guest', b);
+        return json({ ok: true, deal, team: getTeamData(uid || 'guest') });
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: err.message }));
       }
     }
 
@@ -1036,4 +1431,14 @@ Return strictly valid JSON: {"subject": "...", "body": "..."}. Keep body under 1
 
 server.listen(PORT, () => {
   console.log(`\n  Lead & Job Agent running →  http://localhost:${PORT}\n`);
+  const dripTimer = setInterval(() => {
+    processDueDrips(
+      sendTrackedEmail,
+      (u) => (u ? getUserApplications(u) : getApplications()),
+      (u) => (u ? getUserProfile(u) : getProfile()),
+      `localhost:${PORT}`,
+      'http'
+    ).catch(() => {});
+  }, 10 * 60 * 1000);
+  if (dripTimer.unref) dripTimer.unref();
 });

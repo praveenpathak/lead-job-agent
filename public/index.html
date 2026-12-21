@@ -495,6 +495,10 @@
           <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           <span>Analytics</span>
         </div>
+        <div class="tab" data-p="outreach">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>Outreach Hub</span>
+        </div>
         <div class="nav-section-lbl">Account</div>
         <div class="tab" data-p="profile">
           <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -691,6 +695,7 @@
             <button type="button" class="sec" onclick="toggleMoreTools()" style="padding:6px 10px;font-size:12px">More ▾</button>
             <div id="moreToolsMenu" class="dropdown-menu">
               <button type="button" class="dropdown-item" onclick="saveCurrentLeadList();toggleMoreTools()">Save Current Lead List</button>
+              <button type="button" class="dropdown-item" onclick="openOutreachWithLeads();toggleMoreTools()">📧 Send Leads to Bulk Campaign</button>
               <button type="button" class="dropdown-item" onclick="searchGoogleMapsLeads();toggleMoreTools()">Search Google Maps</button>
               <button type="button" class="dropdown-item" onclick="searchLinkedInLeads();toggleMoreTools()">Search LinkedIn Leads</button>
               <a href="/welcome" target="_blank" class="dropdown-item" style="text-decoration:none" onclick="toggleMoreTools()">Public Sales Landing Page ↗</a>
@@ -705,6 +710,7 @@
       <div class="adv-drawer" id="advDrawer">
         <div class="tog-pill" id="pillHidePitched" onclick="toggleQuickFilter('hidepitched')">Hide Pitched</div>
         <div class="tog-pill" id="pillHighRep" onclick="toggleQuickFilter('highrep')">High-Value Only</div>
+        <div class="tog-pill" id="pillRunningAds" onclick="toggleQuickFilter('ads')">💰 Running Ads</div>
         <label style="flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--muted)">Sort:
           <select id="leadSort" onchange="renderLeads()" style="min-width:150px;padding:5px 9px;font-size:12px">
             <option value="hot">Hot Score</option>
@@ -887,6 +893,144 @@
       <div class="analytics-card" id="analyticsChannels"></div>
     </div>
     <div class="analytics-card" id="analyticsDailyChart"></div>
+  </section>
+
+  <!-- OUTREACH HUB (Bulk/Drip, AI Reply Coach, Agency Team, Digest & Chrome Extension) -->
+  <section class="panel" id="outreach">
+    <div class="prof-tabs" id="outreachTabsBar">
+      <button type="button" class="prof-tab active" data-ot="bulk" onclick="switchOutreachTab('bulk')">📧 Bulk &amp; Drip</button>
+      <button type="button" class="prof-tab" data-ot="coach" onclick="switchOutreachTab('coach')">🤖 AI Reply Coach</button>
+      <button type="button" class="prof-tab" data-ot="team" onclick="switchOutreachTab('team')">👥 Agency Team</button>
+      <button type="button" class="prof-tab" data-ot="digest" onclick="switchOutreachTab('digest')">🌅 Digest &amp; Extension</button>
+    </div>
+
+    <!-- Sub-tab 1: Bulk Campaigns & Auto Follow-Up Drips -->
+    <div class="prof-pane active" id="outreachPane_bulk">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div>
+          <h3 style="margin:0;font-size:16px">📧 Throttle-Safe Bulk Email &amp; Auto Follow-Up Drips</h3>
+          <span class="small">Auto-stops Day-3 / Day-7 follow-ups as soon as a lead is marked Replied, Meeting, or Won in CRM.</span>
+        </div>
+        <button type="button" class="sec" onclick="runDueDripsNow()">⚡ Run Due Drips Now</button>
+      </div>
+      <div class="row">
+        <label style="flex:1;min-width:200px">Campaign Name<input id="cmp_name" placeholder="e.g. Indore Clinics — Dec Batch" style="width:100%" /></label>
+        <label style="flex:1.4;min-width:240px">Subject Template<input id="cmp_subject" value="Quick idea for {name} — {issue}" style="width:100%" /></label>
+        <label>Delay (sec)<input id="cmp_delay" type="number" min="1" max="10" value="2" style="width:85px" /></label>
+      </div>
+      <label style="margin-top:10px">Email Body Template (placeholders: <code>{name}</code>, <code>{owner}</code>, <code>{website}</code>, <code>{city}</code>, <code>{issue}</code>)
+        <textarea id="cmp_body" style="min-height:95px">Hi {owner},
+
+I checked {website} and noticed a quick win: {issue}. I prepared a complimentary 2-minute fix preview tailored for {name}.
+
+Would you like me to share it? Just reply "Yes"!</textarea>
+      </label>
+      <div class="row" style="margin-top:10px;align-items:center;gap:16px">
+        <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="cmp_d3" checked /> Auto Day-3 Follow-Up</label>
+        <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="cmp_d7" checked /> Auto Day-7 Follow-Up</label>
+        <button type="button" class="sec" onclick="fillCampaignFromCurrentLeads()">📥 Pull Emails from Current Leads</button>
+      </div>
+      <label style="margin-top:10px">Recipients (one per line: <code>email | Business Name | website | ownerName</code>)
+        <textarea id="cmp_recipients" style="min-height:90px" placeholder="info@exampleclinic.com | Example Clinic | https://exampleclinic.com | Dr. Sharma"></textarea>
+      </label>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="search-btn-primary" onclick="launchBulkCampaign()">🚀 Launch Bulk Campaign</button>
+        <span id="cmp_status" class="small"></span>
+      </div>
+      <div class="wrap" style="margin-top:16px"><table id="cmp_table"></table></div>
+    </div>
+
+    <!-- Sub-tab 2: AI Reply & Negotiation Coach -->
+    <div class="prof-pane" id="outreachPane_coach">
+      <h3 style="margin:0 0 4px;font-size:16px">🤖 AI Reply &amp; Negotiation Coach</h3>
+      <p class="small" style="margin-top:0">Paste any client reply ("budget kam hai", "already agency hai", "next month dekhenge") to get 3 ready-to-send closing replies.</p>
+      <div class="row">
+        <label style="flex:1;min-width:200px">Business / Client Name<input id="rc_biz" placeholder="e.g. Royal Dental Clinic" style="width:100%" /></label>
+        <label>Deal Value (₹)<input id="rc_deal" type="number" value="25000" style="min-width:130px" /></label>
+        <label>Tone
+          <select id="rc_tone">
+            <option value="friendly">Friendly Closer</option>
+            <option value="corporate">Corporate ROI</option>
+            <option value="hinglish">Hinglish Warm</option>
+          </select>
+        </label>
+      </div>
+      <label style="margin-top:10px">Client's WhatsApp / Email Reply
+        <textarea id="rc_reply" style="min-height:90px" placeholder="e.g. Price thoda zyada lag raha hai, kuch discount mil sakta hai kya?"></textarea>
+      </label>
+      <button type="button" class="search-btn-primary" style="margin-top:10px" onclick="generateReplyCoach()">✨ Generate 3 Closing Replies</button>
+      <div id="rc_results" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px"></div>
+    </div>
+
+    <!-- Sub-tab 3: Agency Team & Caller Commission Leaderboard -->
+    <div class="prof-pane" id="outreachPane_team">
+      <h3 style="margin:0 0 4px;font-size:16px">👥 Agency Team Lead Assignment &amp; Commission Leaderboard</h3>
+      <p class="small" style="margin-top:0">Add callers/sales reps, assign leads, log closed deals, and auto-calculate commissions.</p>
+      <div class="row" style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--bd)">
+        <label style="flex:1;min-width:150px">Member Name<input id="tm_name" placeholder="Rahul Verma" style="width:100%" /></label>
+        <label style="flex:1;min-width:150px">Email / Phone<input id="tm_phone" placeholder="+91 98..." style="width:100%" /></label>
+        <label>Role<select id="tm_role"><option>Caller</option><option>Closer</option><option>Account Manager</option></select></label>
+        <label>Comm %<input id="tm_comm" type="number" value="10" style="width:75px" /></label>
+        <button type="button" onclick="addTeamMemberUI()" style="align-self:flex-end">+ Add Member</button>
+      </div>
+      <div class="row" style="margin-top:12px;gap:12px">
+        <div style="flex:1;min-width:260px;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--bd)">
+          <b style="font-size:12.5px">Assign Lead to Caller</b>
+          <div class="row" style="margin-top:6px">
+            <select id="asg_member" style="flex:1"></select>
+            <input id="asg_lead" placeholder="Lead Business Name" style="flex:1" />
+            <button type="button" class="sec" onclick="assignLeadUI()">Assign</button>
+          </div>
+        </div>
+        <div style="flex:1;min-width:260px;background:#ecfdf5;padding:12px;border-radius:10px;border:1px solid #a7f3d0">
+          <b style="font-size:12.5px;color:#065f46">Log Closed Deal (Commission)</b>
+          <div class="row" style="margin-top:6px">
+            <select id="dl_member" style="flex:1"></select>
+            <input id="dl_client" placeholder="Client Name" style="flex:1" />
+            <input id="dl_val" type="number" placeholder="₹ Amount" style="width:105px" />
+            <button type="button" style="background:#059669;color:#fff" onclick="logDealUI()">Log Deal</button>
+          </div>
+        </div>
+      </div>
+      <div class="wrap" style="margin-top:14px"><table id="tm_table"></table></div>
+    </div>
+
+    <!-- Sub-tab 4: Daily 9 AM Digest & Chrome Extension -->
+    <div class="prof-pane" id="outreachPane_digest">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+        <div style="background:#f8fafc;border:1px solid var(--bd);border-radius:14px;padding:18px">
+          <h3 style="margin:0 0 6px;font-size:15.5px">🌅 Daily 9 AM Hot Leads Digest</h3>
+          <p class="small" style="margin-top:0">Send fresh hot leads directly to your Email or Telegram Bot.</p>
+          <label style="flex-direction:row;align-items:center;gap:6px;margin-bottom:10px"><input type="checkbox" id="dg_enabled" /> Enable Daily Digest</label>
+          <div class="row">
+            <label>Channel<select id="dg_channel"><option value="email">Email (Resend/Brevo)</option><option value="telegram">Telegram Bot</option></select></label>
+            <label style="flex:1">Target City<input id="dg_city" placeholder="Indore, India" style="width:100%" /></label>
+            <label style="flex:1">Niche<input id="dg_niche" placeholder="restaurant" style="width:100%" /></label>
+          </div>
+          <label style="margin-top:8px">Target Email (if Email)<input id="dg_email" placeholder="you@yourdomain.com" style="width:100%" /></label>
+          <div class="row" style="margin-top:8px">
+            <label style="flex:1">Telegram Bot Token<input id="dg_tg_token" type="password" placeholder="123456:ABC..." style="width:100%" /></label>
+            <label style="flex:1">Telegram Chat ID<input id="dg_tg_chat" placeholder="e.g. 987654321" style="width:100%" /></label>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button type="button" onclick="saveDigestUI()">Save Settings</button>
+            <button type="button" class="sec" onclick="sendDigestNowUI()">🚀 Send Digest Now</button>
+          </div>
+          <div id="dg_msg" class="small" style="margin-top:8px"></div>
+        </div>
+
+        <div style="background:#f8faff;border:1px solid #bfdbfe;border-radius:14px;padding:18px">
+          <h3 style="margin:0 0 6px;font-size:15.5px;color:#1e3a8a">🧩 1-Click Chrome Extension Capture</h3>
+          <p class="small" style="margin-top:0">Capture any Google Maps, Instagram, LinkedIn, or business site straight into this CRM with instant Audit &amp; Mockup links.</p>
+          <ol style="padding-left:18px;font-size:12.5px;color:#334155;line-height:1.8">
+            <li>Open <code>chrome://extensions</code> in Chrome / Edge</li>
+            <li>Turn ON <b>Developer mode</b> (top-right toggle)</li>
+            <li>Click <b>Load unpacked</b> and select:<br><code>C:\Users\Web\.gemini\antigravity\scratch\lead-job-agent\chrome-extension</code></li>
+          </ol>
+          <button type="button" class="sec" onclick="copyAuthTokenForExt(this)" style="font-weight:700;margin-top:6px">🔑 Copy Auth Token for Extension</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- PROFILE -->
@@ -1166,11 +1310,21 @@
           </select>
         </label>
         <label>Pitch Tone:
-          <select id="m_tone" style="min-width:200px" onchange="onPitchToneChange()">
+          <select id="m_tone" style="min-width:190px" onchange="onPitchToneChange()">
             <option value="friendly">Friendly &amp; Positive (Default)</option>
             <option value="corporate">Corporate (ROI / Direct)</option>
             <option value="hinglish">Indian Business (Hinglish Warm)</option>
             <option value="custom">My Custom Template</option>
+          </select>
+        </label>
+        <label>Language:
+          <select id="m_lang" style="min-width:155px" onchange="onPitchToneChange()">
+            <option value="en">English</option>
+            <option value="hinglish">Hinglish</option>
+            <option value="hi">Hindi (हिंदी)</option>
+            <option value="ar">Arabic (العربية)</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
           </select>
         </label>
       </div>
@@ -1746,6 +1900,29 @@ hello@roofersllc.com"></textarea>
       <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)"><span>Close Open Modal</span><code>Esc</code></div>
       <div style="display:flex;justify-content:space-between;padding:6px 0"><span>Open / Close Shortcuts Help</span><code>?</code></div>
     </div>
+  </div>
+</div>
+
+<!-- VIDEO AUDIT RECORDER MODAL (30-Sec Loom Alternative) -->
+<div id="videoRecorderModal" onclick="if(event.target===this)closeVideoRecorderModal()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.7);z-index:1060;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:16px">
+  <div style="background:#0d1017;color:#f8fafc;border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:22px;width:min(620px,95vw);box-shadow:0 24px 60px rgba(0,0,0,0.45)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <h3 style="margin:0;font-size:16px;font-weight:800">🎥 Record 30-Sec Personalized Video Audit</h3>
+        <div id="vr_lead_lbl" style="font-size:12px;color:#94a3b8">Screen + microphone recording (auto-stops at 30s)</div>
+      </div>
+      <button type="button" class="sec" onclick="closeVideoRecorderModal()" style="padding:4px 10px">✕</button>
+    </div>
+    <video id="vr_preview" controls playsinline muted style="width:100%;max-height:300px;background:#000;border-radius:10px;border:1px solid #334155"></video>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" id="vr_startBtn" onclick="startVideoAuditRec()" style="background:#dc2626;color:#fff;font-weight:700">● Start Recording</button>
+        <button type="button" id="vr_stopBtn" onclick="stopVideoAuditRec()" class="sec" disabled>■ Stop</button>
+        <span id="vr_timer" style="font-size:13px;font-weight:700;color:#60a5fa">00 / 30s</span>
+      </div>
+      <button type="button" id="vr_uploadBtn" onclick="uploadVideoAuditRec()" style="background:#059669;color:#fff;font-weight:700" disabled>☁ Upload &amp; Attach Link</button>
+    </div>
+    <div id="vr_msg" style="font-size:12px;color:#94a3b8;margin-top:8px">Tip: Choose the prospect's website tab when prompted for screen sharing.</div>
   </div>
 </div>
 
@@ -2479,6 +2656,7 @@ document.querySelectorAll('.tab').forEach((t) => t.onclick = () => {
   closeMobileSidebar();
   if (t.dataset.p === 'apps') loadApps();
   if (t.dataset.p === 'analytics') renderAnalytics();
+  if (t.dataset.p === 'outreach') loadOutreachHub();
   if (t.dataset.p === 'profile') loadProfile();
   if (t.dataset.p === 'admin') loadAdminData();
 });
@@ -3410,7 +3588,7 @@ function leadRow(l, kind, idx) {
   const waDigits = getWhatsAppDigits(l);
 
   return `<tr>
-    <td><b>${esc(l.name)}</b> ${leadScore(l)} ${st ? `<span class="pill Shopify">✔ ${esc(st)}</span>` : ''}<div class="small">${esc(l.category)}</div><div class="small">${esc(l.address)}</div></td>
+    <td><b>${esc(l.name)}</b> ${leadScore(l)} ${st ? `<span class="pill Shopify">✔ ${esc(st)}</span>` : ''}${l.isRunningAds ? ` <span class="pill" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;font-weight:700" title="${esc((l.adSignals||[]).join(', '))}">💰 Running Ads</span>` : ''}${l.ownerName ? ` <span class="pill" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe">👤 ${esc(l.ownerName)}</span>` : ''}<div class="small">${esc(l.category)}</div><div class="small">${esc(l.address)}</div></td>
     <td>${srcBadge}</td>
     <td>${l.website ? `<a target="_blank" href="${esc(l.website)}">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40))}</a>` : '<span style="color:#dc2626;font-size:12px;font-weight:600">❌ Needs Website</span>'}</td>
     <td>${plat}</td>
@@ -3435,6 +3613,7 @@ let filterDirectWA = false;
 let filterNoWebOnly = false;
 let filterHidePitched = false;
 let filterHighRep = false;
+let filterRunningAds = false;
 
 function toggleQuickFilter(type) {
   if (type === 'email') {
@@ -3455,6 +3634,9 @@ function toggleQuickFilter(type) {
     filterHighRep = !filterHighRep;
     $('highReputation').checked = filterHighRep;
     $('pillHighRep').classList.toggle('active', filterHighRep);
+  } else if (type === 'ads') {
+    filterRunningAds = !filterRunningAds;
+    if ($('pillRunningAds')) $('pillRunningAds').classList.toggle('active', filterRunningAds);
   }
   renderLeads();
 }
@@ -3595,6 +3777,8 @@ function leadCard(l, idx) {
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0">
         <span class="pill" style="${srcStyle}font-size:10.5px;font-weight:600">● ${esc(src)}</span>
         ${plat}
+        ${l.isRunningAds ? `<span class="pill" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;font-weight:700" title="${esc((l.adSignals||[]).join(', '))}">💰 Running Ads</span>` : ''}
+        ${l.ownerName ? `<span class="pill" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe">👤 ${esc(l.ownerName)}</span>` : ''}
       </div>
 
       <div style="font-size:12px;color:#334155;margin:8px 0;display:flex;flex-direction:column;gap:5px">
@@ -3686,6 +3870,7 @@ function renderLeads() {
     if ($('hidePitched')?.checked && tm.has(l.website || l.osm || l.name)) return false;
     if (filterDirectWA && !getWhatsAppDigits(l)) return false;
     if (filterNoWebOnly && !(l.platform === 'No Website' || !l.website)) return false;
+    if (filterRunningAds && !l.isRunningAds) return false;
     if ($('highReputation')?.checked) {
       const hasContact = (l.phones || []).length > 0 || (l.emails || []).length > 0;
       const hasAddr = (l.address || '').length >= 6;
@@ -4016,7 +4201,8 @@ let currentPitchData = null;
 async function openPitch(kind, idx, tone = $('m_tone')?.value || 'friendly') {
   const l = data[kind]?.[idx];
   if (!l) return;
-  const r = await fetch('/api/pitch', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ lead: l, tone }) }).then((x) => x.json());
+  const lang = $('m_lang')?.value || 'en';
+  const r = await fetch('/api/pitch', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ lead: l, tone, lang }) }).then((x) => x.json());
   
   let auditUrl = '';
   let auditId = '';
@@ -4307,6 +4493,8 @@ function buildPitchToolsDropdown(l, kind, idx, shortDM) {
     <div id="pitchToolsMenu" class="dropdown-menu drop-up">
       <button type="button" class="dropdown-item" onclick="createProposalInModal(this);toggleDropMenu('pitchToolsMenu')">🧾 Live Proposal + UPI Link</button>
       <button type="button" class="dropdown-item" onclick="createMockupInModal(this);toggleDropMenu('pitchToolsMenu')">🎨 Website Mockup Preview</button>
+      <button type="button" class="dropdown-item" onclick="openVideoRecorderModal();toggleDropMenu('pitchToolsMenu')">🎥 Record 30s Video Audit</button>
+      <button type="button" class="dropdown-item" onclick="createClientPortalInModal();toggleDropMenu('pitchToolsMenu')">📂 Client Onboarding Portal</button>
       <button type="button" class="dropdown-item" onclick="sendDirectEmailInModal(this);toggleDropMenu('pitchToolsMenu')">✉️ Send Direct Email (Tracked)</button>
       ${auditUrl ? `<a target="_blank" href="${esc(auditUrl)}" class="dropdown-item" style="text-decoration:none" onclick="toggleDropMenu('pitchToolsMenu')">Live Web Audit Report ↗</a>` : ''}
       ${auditUrl ? `<button type="button" class="dropdown-item" onclick="copyText('${esc(auditUrl)}', this);toggleDropMenu('pitchToolsMenu')">Copy Audit Link</button>` : ''}
@@ -5914,6 +6102,349 @@ async function aiPersonalizePitchInModal(btn) {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = orig; }
   }
+}
+
+// ---------- Outreach Hub: Bulk/Drip, AI Reply Coach, Agency Team, Digest, Video Audit & Portal ----------
+function switchOutreachTab(tab) {
+  document.querySelectorAll('#outreachTabsBar .prof-tab').forEach((b) => b.classList.toggle('active', b.dataset.ot === tab));
+  document.querySelectorAll('#outreach .prof-pane').forEach((p) => p.classList.toggle('active', p.id === 'outreachPane_' + tab));
+  if (tab === 'bulk') loadCampaignsUI();
+  if (tab === 'team') loadTeamUI();
+  if (tab === 'digest') loadDigestUI();
+}
+
+function loadOutreachHub() {
+  loadCampaignsUI();
+  loadTeamUI();
+  loadDigestUI();
+}
+
+function openOutreachWithLeads() {
+  const navBtn = document.querySelector('.tab[data-p="outreach"]');
+  if (navBtn) navBtn.click();
+  switchOutreachTab('bulk');
+  fillCampaignFromCurrentLeads();
+}
+
+function fillCampaignFromCurrentLeads() {
+  const rows = (data.leads || []).filter((l) => (l.emails || []).length > 0).slice(0, 50);
+  if (!rows.length) {
+    showToast('⚠ No leads with email found in current search results.');
+    return;
+  }
+  const lines = rows.map((l) => `${l.emails[0]} | ${l.name} | ${l.website || ''} | ${l.ownerName || ''}`);
+  if ($('cmp_recipients')) $('cmp_recipients').value = lines.join('\n');
+  showToast(`📥 Loaded ${rows.length} leads with emails into campaign!`);
+}
+
+async function launchBulkCampaign() {
+  const raw = ($('cmp_recipients')?.value || '').trim();
+  const recipients = raw.split(/\n+/).map((line) => {
+    const [email, name, website, ownerName] = line.split('|').map((s) => (s || '').trim());
+    return { email, name: name || email, website: website || '', ownerName: ownerName || '' };
+  }).filter((r) => r.email && r.email.includes('@'));
+  if (!recipients.length) return showToast('⚠ Add at least 1 valid recipient email.');
+
+  const payload = {
+    name: $('cmp_name')?.value.trim() || `Campaign ${new Date().toISOString().slice(0, 10)}`,
+    subjectTpl: $('cmp_subject')?.value.trim(),
+    bodyTpl: $('cmp_body')?.value.trim(),
+    delaySec: Number($('cmp_delay')?.value) || 2,
+    followUpDay3: Boolean($('cmp_d3')?.checked),
+    followUpDay7: Boolean($('cmp_d7')?.checked),
+    recipients
+  };
+  try {
+    const d = await fetch('/api/campaigns/create', { method: 'POST', headers: authHeaders(), body: JSON.stringify(payload) }).then((r) => r.json());
+    if (!d.ok) throw new Error(d.error || 'Failed to launch campaign');
+    if ($('cmp_status')) $('cmp_status').textContent = `✔ Launched "${d.campaign.name}" with ${recipients.length} recipient(s)!`;
+    showToast('🚀 Bulk email campaign launched!');
+    loadCampaignsUI();
+  } catch (e) {
+    showToast('⚠ ' + e.message);
+  }
+}
+
+async function loadCampaignsUI() {
+  const tbl = $('cmp_table');
+  if (!tbl) return;
+  try {
+    const d = await fetch('/api/campaigns', { headers: authHeaders() }).then((r) => r.json());
+    const list = d.campaigns || [];
+    if (!list.length) {
+      tbl.innerHTML = '<tr><td style="padding:18px;text-align:center;color:var(--muted)">No campaigns yet. Pull leads above and launch your first drip sequence!</td></tr>';
+      return;
+    }
+    tbl.innerHTML = '<tr><th>Campaign</th><th>Status</th><th>Sent / Total</th><th>Replied (Auto-Stopped)</th><th>Drip Steps</th><th>Action</th></tr>' + list.map((c) => {
+      const sent = (c.recipients || []).filter((r) => r.status === 'sent' || r.status === 'replied').length;
+      const rep = (c.recipients || []).filter((r) => r.status === 'replied').length;
+      const nextSt = c.status === 'running' ? 'paused' : 'running';
+      return `<tr>
+        <td><b>${esc(c.name)}</b><div class="small">${esc(c.subjectTpl)}</div></td>
+        <td><span class="pill">${esc(c.status)}</span></td>
+        <td><b>${sent}</b> / ${(c.recipients || []).length}</td>
+        <td>${rep}</td>
+        <td>${c.followUpDay3 ? 'D3 ' : ''}${c.followUpDay7 ? 'D7' : ''}</td>
+        <td>${c.status === 'completed' ? 'Done' : `<button type="button" class="sec" onclick="toggleCampaignStatus('${esc(c.id)}','${nextSt}')">${c.status === 'running' ? 'Pause' : 'Resume'}</button>`}</td>
+      </tr>`;
+    }).join('');
+  } catch {}
+}
+
+async function toggleCampaignStatus(id, status) {
+  await fetch('/api/campaigns/status', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ id, status }) });
+  loadCampaignsUI();
+}
+
+async function runDueDripsNow() {
+  const d = await fetch('/api/campaigns/run-drips', { method: 'POST', headers: authHeaders() }).then((r) => r.json());
+  showToast(`⚡ Drips checked: ${d.processed || 0} sent, ${d.stoppedReplied || 0} auto-stopped (replied)`);
+  loadCampaignsUI();
+}
+
+async function generateReplyCoach() {
+  const clientReply = ($('rc_reply')?.value || '').trim();
+  if (!clientReply) return showToast('⚠ Paste the client reply first!');
+  const wrap = $('rc_results');
+  wrap.innerHTML = '<div class="small">Generating 3 high-converting closing replies...</div>';
+  try {
+    const d = await fetch('/api/ai/reply-coach', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({ clientReply, bizName: $('rc_biz')?.value.trim() || 'Client', dealValue: Number($('rc_deal')?.value) || 25000, tone: $('rc_tone')?.value || 'friendly' })
+    }).then((r) => r.json());
+    if (!d.ok) throw new Error(d.error || 'Coach error');
+    wrap.innerHTML = (d.replies || []).map((rep) => `
+      <div style="background:#f8fafc;border:1px solid var(--bd);border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+        <div>
+          <span class="pill" style="background:#eff6ff;color:#1d4ed8;font-weight:700">${esc(rep.style)}</span>
+          <div style="font-size:13px;color:var(--txt);margin-top:8px;line-height:1.55">${esc(rep.text)}</div>
+        </div>
+        <button type="button" class="sec" onclick="copyText(${JSON.stringify(rep.text)}, this)" style="font-weight:700">📋 Copy Reply</button>
+      </div>`).join('');
+  } catch (e) {
+    wrap.innerHTML = `<div style="color:#dc2626">${esc(e.message)}</div>`;
+  }
+}
+
+async function loadTeamUI() {
+  const tbl = $('tm_table');
+  if (!tbl) return;
+  try {
+    const d = await fetch('/api/team', { headers: authHeaders() }).then((r) => r.json());
+    const members = d.members || [];
+    const opts = members.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('') || '<option value="">Add member first</option>';
+    if ($('asg_member')) $('asg_member').innerHTML = opts;
+    if ($('dl_member')) $('dl_member').innerHTML = opts;
+    if (!members.length) {
+      tbl.innerHTML = '<tr><td style="padding:18px;text-align:center;color:var(--muted)">No team members yet. Add your callers or sales reps above!</td></tr>';
+      return;
+    }
+    tbl.innerHTML = '<tr><th>Caller / Rep</th><th>Role</th><th>Comm %</th><th>Assigned Leads</th><th>Deals Won</th><th>Revenue (₹)</th><th>Commission (₹)</th><th></th></tr>' +
+      members.map((m) => `<tr>
+        <td><b>${esc(m.name)}</b><div class="small">${esc(m.phone || m.email || '')}</div></td>
+        <td>${esc(m.role)}</td>
+        <td>${m.commissionPct}%</td>
+        <td>${m.assignedCount}</td>
+        <td><b>${m.dealsWon}</b></td>
+        <td>₹${Number(m.totalRevenue || 0).toLocaleString('en-IN')}</td>
+        <td style="color:#059669;font-weight:700">₹${Number(m.commissionEarned || 0).toLocaleString('en-IN')}</td>
+        <td><button type="button" class="sec" onclick="deleteTeamMemberUI('${esc(m.id)}')" style="padding:3px 8px;font-size:11px">Remove</button></td>
+      </tr>`).join('');
+  } catch {}
+}
+
+async function addTeamMemberUI() {
+  const name = $('tm_name')?.value.trim();
+  if (!name) return showToast('Enter member name');
+  await fetch('/api/team/member', {
+    method: 'POST', headers: authHeaders(),
+    body: JSON.stringify({ name, phone: $('tm_phone')?.value.trim(), role: $('tm_role')?.value, commissionPct: Number($('tm_comm')?.value) || 10 })
+  });
+  $('tm_name').value = '';
+  $('tm_phone').value = '';
+  showToast('✔ Team member added!');
+  loadTeamUI();
+}
+
+async function deleteTeamMemberUI(memberId) {
+  await fetch('/api/team/member', { method: 'DELETE', headers: authHeaders(), body: JSON.stringify({ memberId }) });
+  loadTeamUI();
+}
+
+async function assignLeadUI() {
+  const memberId = $('asg_member')?.value;
+  const leadName = $('asg_lead')?.value.trim();
+  if (!memberId || !leadName) return showToast('Select member & enter lead name');
+  await fetch('/api/team/assign', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ memberId, leadName }) });
+  $('asg_lead').value = '';
+  showToast('✔ Lead assigned!');
+  loadTeamUI();
+}
+
+async function logDealUI() {
+  const memberId = $('dl_member')?.value;
+  const clientName = $('dl_client')?.value.trim();
+  const dealValueInr = Number($('dl_val')?.value) || 0;
+  if (!memberId || !clientName || !dealValueInr) return showToast('Select member, client & deal ₹ amount');
+  await fetch('/api/team/log-deal', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ memberId, clientName, dealValueInr }) });
+  $('dl_client').value = '';
+  $('dl_val').value = '';
+  showToast('🎉 Deal logged & commission calculated!');
+  loadTeamUI();
+}
+
+async function loadDigestUI() {
+  try {
+    const d = await fetch('/api/digest/config', { headers: authHeaders() }).then((r) => r.json());
+    const c = d.config || {};
+    if ($('dg_enabled')) $('dg_enabled').checked = Boolean(c.enabled);
+    if ($('dg_channel')) $('dg_channel').value = c.channel || 'email';
+    if ($('dg_city')) $('dg_city').value = c.city || 'Indore, India';
+    if ($('dg_niche')) $('dg_niche').value = c.niche || 'restaurant';
+    if ($('dg_email')) $('dg_email').value = c.targetEmail || '';
+    if ($('dg_tg_token')) $('dg_tg_token').value = c.telegramBotToken || '';
+    if ($('dg_tg_chat')) $('dg_tg_chat').value = c.telegramChatId || '';
+  } catch {}
+}
+
+function readDigestForm() {
+  return {
+    enabled: Boolean($('dg_enabled')?.checked),
+    channel: $('dg_channel')?.value || 'email',
+    city: $('dg_city')?.value.trim() || 'Indore, India',
+    niche: $('dg_niche')?.value.trim() || 'restaurant',
+    targetEmail: $('dg_email')?.value.trim() || '',
+    telegramBotToken: $('dg_tg_token')?.value.trim() || '',
+    telegramChatId: $('dg_tg_chat')?.value.trim() || ''
+  };
+}
+
+async function saveDigestUI() {
+  await fetch('/api/digest/config', { method: 'POST', headers: authHeaders(), body: JSON.stringify(readDigestForm()) });
+  if ($('dg_msg')) $('dg_msg').textContent = '✔ Digest settings saved!';
+  showToast('✔ Daily Digest settings saved!');
+}
+
+async function sendDigestNowUI() {
+  if ($('dg_msg')) $('dg_msg').textContent = 'Sending digest...';
+  try {
+    const r = await fetch('/api/digest/send-now', { method: 'POST', headers: authHeaders(), body: JSON.stringify(readDigestForm()) });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Digest send failed');
+    if ($('dg_msg')) $('dg_msg').textContent = `✔ Digest sent via ${d.channel.toUpperCase()} (${d.count} leads included)!`;
+    showToast(`🌅 Digest sent via ${d.channel.toUpperCase()}!`);
+  } catch (e) {
+    if ($('dg_msg')) $('dg_msg').textContent = '⚠ ' + e.message;
+  }
+}
+
+function copyAuthTokenForExt(btn) {
+  const tok = localStorage.getItem('lga_token') || '';
+  if (!tok) return showToast('⚠ Sign in first to copy your auth token.');
+  copyText(tok, btn);
+  showToast('🔑 Auth token copied! Paste it inside the Chrome Extension popup.');
+}
+
+async function createClientPortalInModal() {
+  if (!currentPitchData?.lead) return;
+  try {
+    const d = await fetch('/api/client/create', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({ lead: currentPitchData.lead, packageName: 'Growth Website Suite', priceInr: 24999 })
+    }).then((r) => r.json());
+    if (!d.ok || !d.fullUrl) throw new Error(d.error || 'Portal error');
+    if ($('m_body') && !$('m_body').value.includes(d.fullUrl)) {
+      $('m_body').value += `\n\n📂 Client Onboarding & Milestone Portal:\n${d.fullUrl}`;
+    }
+    navigator.clipboard?.writeText(d.fullUrl).catch(() => {});
+    window.open(d.fullUrl, '_blank');
+    showToast('✔ Client Onboarding Portal created & opened!');
+  } catch (e) {
+    showToast('⚠ ' + e.message);
+  }
+}
+
+let vrMediaRecorder = null, vrChunks = [], vrBlob = null, vrTimerId = null, vrSecs = 0, vrStream = null;
+function openVideoRecorderModal() {
+  if (!currentPitchData?.lead) return;
+  $('vr_lead_lbl').textContent = `Recording audit for ${currentPitchData.lead.name} (auto-stops at 30s)`;
+  $('vr_preview').src = '';
+  $('vr_uploadBtn').disabled = true;
+  $('vr_stopBtn').disabled = true;
+  $('vr_startBtn').disabled = false;
+  $('vr_timer').textContent = '00 / 30s';
+  $('videoRecorderModal').style.display = 'flex';
+}
+function closeVideoRecorderModal() {
+  stopVideoAuditRec();
+  $('videoRecorderModal').style.display = 'none';
+}
+async function startVideoAuditRec() {
+  try {
+    vrChunks = []; vrBlob = null; vrSecs = 0;
+    const screen = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    let combined = screen;
+    try {
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+      combined = new MediaStream([...screen.getVideoTracks(), ...mic.getAudioTracks()]);
+    } catch {}
+    vrStream = combined;
+    $('vr_preview').srcObject = combined;
+    $('vr_preview').play().catch(() => {});
+    vrMediaRecorder = new MediaRecorder(combined, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : 'video/webm' });
+    vrMediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) vrChunks.push(e.data); };
+    vrMediaRecorder.onstop = () => {
+      vrBlob = new Blob(vrChunks, { type: 'video/webm' });
+      $('vr_preview').srcObject = null;
+      $('vr_preview').src = URL.createObjectURL(vrBlob);
+      $('vr_uploadBtn').disabled = false;
+      $('vr_startBtn').disabled = false;
+      $('vr_stopBtn').disabled = true;
+      $('vr_msg').textContent = `Recorded ${vrSecs}s (${(vrBlob.size / 1024).toFixed(0)} KB). Click Upload & Attach Link!`;
+    };
+    vrMediaRecorder.start();
+    $('vr_startBtn').disabled = true;
+    $('vr_stopBtn').disabled = false;
+    $('vr_uploadBtn').disabled = true;
+    vrTimerId = setInterval(() => {
+      vrSecs++;
+      $('vr_timer').textContent = `${String(vrSecs).padStart(2, '0')} / 30s`;
+      if (vrSecs >= 30) stopVideoAuditRec();
+    }, 1000);
+  } catch (err) {
+    $('vr_msg').textContent = '⚠ Screen recording permission cancelled or unsupported: ' + err.message;
+  }
+}
+function stopVideoAuditRec() {
+  if (vrTimerId) { clearInterval(vrTimerId); vrTimerId = null; }
+  if (vrMediaRecorder && vrMediaRecorder.state !== 'inactive') vrMediaRecorder.stop();
+  if (vrStream) { vrStream.getTracks().forEach((t) => t.stop()); vrStream = null; }
+}
+async function uploadVideoAuditRec() {
+  if (!vrBlob || !currentPitchData?.lead) return;
+  $('vr_uploadBtn').disabled = true;
+  $('vr_msg').textContent = 'Uploading video audit...';
+  const reader = new FileReader();
+  reader.onloadend = async () => {
+    try {
+      const r = await fetch('/api/video/upload', {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({ dataBase64: reader.result, mimeType: 'video/webm', durationSec: vrSecs || 15, lead: currentPitchData.lead })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.fullUrl) throw new Error(d.error || 'Upload failed');
+      if ($('m_body') && !$('m_body').value.includes(d.fullUrl)) {
+        $('m_body').value += `\n\n🎥 30-Sec Personalized Video Audit:\n${d.fullUrl}`;
+      }
+      navigator.clipboard?.writeText(d.fullUrl).catch(() => {});
+      showToast('✔ Video Audit uploaded & link attached to pitch!');
+      closeVideoRecorderModal();
+    } catch (e) {
+      $('vr_msg').textContent = '⚠ ' + e.message;
+      $('vr_uploadBtn').disabled = false;
+    }
+  };
+  reader.readAsDataURL(vrBlob);
 }
 
 initTheme();

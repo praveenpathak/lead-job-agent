@@ -8,4 +8,10 @@ data/profile.json
 data/proposals.json
 data/mockups.json
 data/email_opens.json
+data/campaigns.json
+data/digests.json
+data/videos.json
+data/videos/
+data/portals.json
+data/teams.json
 
