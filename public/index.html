@@ -3588,7 +3588,7 @@ function leadRow(l, kind, idx) {
   const waDigits = getWhatsAppDigits(l);
 
   return `<tr>
-    <td><b>${esc(l.name)}</b> ${leadScore(l)} ${st ? `<span class="pill Shopify">✔ ${esc(st)}</span>` : ''}${l.isRunningAds ? ` <span class="pill" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;font-weight:700" title="${esc((l.adSignals||[]).join(', '))}">💰 Running Ads</span>` : ''}${l.ownerName ? ` <span class="pill" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe">👤 ${esc(l.ownerName)}</span>` : ''}<div class="small">${esc(l.category)}</div><div class="small">${esc(l.address)}</div></td>
+    <td><b>${esc(l.name)}</b> ${leadScore(l)} ${st ? `<span class="pill Shopify">✔ ${esc(st)}</span>` : ''}${l.isRunningAds ? ` <span class="pill" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;font-weight:700" title="${esc((l.adSignals||[]).join(', '))}">💰 ${esc((l.adSignals || []).slice(0, 2).join(' + ') || 'Running Ads')}</span>` : ''}${l.ownerName ? ` <span class="pill" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe">👤 ${esc(l.ownerName)}</span>` : ''}<div class="small">${esc(l.category)}</div><div class="small">${esc(l.address)}</div></td>
     <td>${srcBadge}</td>
     <td>${l.website ? `<a target="_blank" href="${esc(l.website)}">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40))}</a>` : '<span style="color:#dc2626;font-size:12px;font-weight:600">❌ Needs Website</span>'}</td>
     <td>${plat}</td>
@@ -3638,6 +3638,25 @@ function toggleQuickFilter(type) {
     filterRunningAds = !filterRunningAds;
     if ($('pillRunningAds')) $('pillRunningAds').classList.toggle('active', filterRunningAds);
   }
+  renderLeads();
+}
+
+function clearQuickFilters() {
+  filterOnlyEmail = false;
+  filterDirectWA = false;
+  filterNoWebOnly = false;
+  filterHidePitched = false;
+  filterHighRep = false;
+  filterRunningAds = false;
+  if ($('onlyEmail')) $('onlyEmail').checked = false;
+  if ($('hidePitched')) $('hidePitched').checked = false;
+  if ($('highReputation')) $('highReputation').checked = false;
+  if ($('leadFilter')) $('leadFilter').value = '';
+  if ($('sourceFilter')) $('sourceFilter').value = 'all';
+  ['pillEmail', 'pillWhatsApp', 'pillNoWeb', 'pillHidePitched', 'pillHighRep', 'pillRunningAds'].forEach((id) => {
+    const el = $(id);
+    if (el) el.classList.remove('active', 'active-wa', 'active-noweb');
+  });
   renderLeads();
 }
 
@@ -3777,7 +3796,7 @@ function leadCard(l, idx) {
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0">
         <span class="pill" style="${srcStyle}font-size:10.5px;font-weight:600">● ${esc(src)}</span>
         ${plat}
-        ${l.isRunningAds ? `<span class="pill" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;font-weight:700" title="${esc((l.adSignals||[]).join(', '))}">💰 Running Ads</span>` : ''}
+        ${l.isRunningAds ? `<span class="pill" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;font-weight:700" title="${esc((l.adSignals||[]).join(', '))}">💰 ${esc((l.adSignals || []).slice(0, 2).join(' + ') || 'Running Ads')}</span>` : ''}
         ${l.ownerName ? `<span class="pill" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe">👤 ${esc(l.ownerName)}</span>` : ''}
       </div>
 
@@ -3906,11 +3925,15 @@ function renderLeads() {
   $('ltable').innerHTML = LHEAD + list.map(([l, i]) => leadRow(l, 'leads', i)).join('');
 
   // Render Cards Grid View
+  const adsCount = data.leads.filter((l) => l.isRunningAds).length;
+  if ($('pillRunningAds')) $('pillRunningAds').textContent = adsCount ? `💰 Running Ads (${adsCount})` : '💰 Running Ads (0)';
+
   if (cardsWrap) {
     if (!list.length) {
       cardsWrap.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--muted);background:#fff;border-radius:14px;border:1px dashed var(--bd)">
         <div style="font-weight:600;font-size:14px">No leads match the current filters</div>
-        <div style="font-size:12px;margin-top:4px">Try clearing filters or search for another location.</div>
+        <div style="font-size:12px;margin-top:4px">${filterRunningAds && !adsCount ? 'No sites in this batch had Meta Pixel / Google Ads / GTM tags detected.' : 'Try clearing filters or search for another location.'}</div>
+        <button type="button" class="sec" onclick="clearQuickFilters()" style="margin-top:10px;font-weight:700">Reset Result Filters</button>
       </div>`;
     } else {
       cardsWrap.innerHTML = list.map(([l, i]) => leadCard(l, i)).join('');
