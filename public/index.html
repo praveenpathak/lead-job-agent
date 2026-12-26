@@ -641,6 +641,7 @@
     box-shadow:0 4px 20px rgba(15,23,42,.04);
   }
   .search-box-field select, .ms-btn { height:42px; border-radius:10px; }
+  .ms-btn:hover:not(:disabled), .ms-btn:focus { background:var(--panel) !important; color:var(--txt) !important; border-color:var(--acc) !important; }
   .search-btn-primary {
     height:42px; padding:0 22px; border-radius:10px;
     background:linear-gradient(135deg, var(--acc), var(--acc2));
@@ -2494,80 +2495,6 @@ function printPlanInvoice(plan = 'pro', paymentId = 'UPI-MANUAL') {
   const w = window.open('', '_blank');
   if (!w) return;
   w.document.write(`<!doctype html><html><head><title>Tax Invoice ${invNo}</title><style>body{font-family:Segoe UI,sans-serif;max-width:720px;margin:36px auto;color:#0f172a;line-height:1.5}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left}th{background:#f1f5f9}@media print{button{display:none}}
-  /* === OrbitZeno Decluttered Executive UI Polish === */
-  :root {
-    --bg:#f6f8fc;
-    --panel:#ffffff;
-    --card:#f8fafc;
-    --card2:#eef2f7;
-    --elevated:#f8fafc;
-    --sb-bg:#ffffff;
-    --sb-border:#e6ebf2;
-    --bd:#e6ebf2;
-    --bd2:#cbd5e1;
-    --shadow:0 1px 3px rgba(15,23,42,.04), 0 1px 2px rgba(15,23,42,.02);
-    --shadow-md:0 10px 28px rgba(15,23,42,.07);
-  }
-  body.dark {
-    --bg:#080c15;
-    --panel:#0f1624;
-    --card:#0f1624;
-    --card2:#162033;
-    --elevated:#151e30;
-    --sb-bg:#0b111e;
-    --sb-border:#1c2638;
-    --bd:#1c2638;
-    --bd2:#2c3a52;
-  }
-  h1, h2, h3, .brand h1 { font-family:'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
-  .sidebar { width:236px; }
-  .brand { height:58px; padding:0 14px; }
-  .logo { background:linear-gradient(135deg, var(--acc), #06b6d4); border-radius:9px; box-shadow:0 4px 12px var(--acc-soft); }
-  .sidebar-nav-wrap { padding:10px 10px 8px; }
-  .nav-section-lbl { font-size:10.5px; padding:10px 10px 4px; letter-spacing:.07em; }
-  .tab { padding:7px 10px; font-size:13px; border-radius:9px; gap:9px; }
-  .tab.active { box-shadow:inset 0 0 0 1px var(--acc-bd); }
-  .sidebar-footer { padding:10px; gap:7px; }
-  .sidebar-widget { padding:8px 10px; border-radius:10px; background:var(--elevated); }
-  .user-card { padding:7px 9px; border-radius:10px; background:var(--elevated); }
-  header { min-height:58px; padding:8px 28px; }
-  main { padding:24px 28px 64px; max-width:1380px; }
-  .fresh-hero { margin:0 0 18px; }
-  .fresh-hero h1 { font-size:24px; font-weight:700; letter-spacing:-.03em; }
-  .fresh-hero p { font-size:13.5px; margin-top:4px; }
-  .search-card {
-    border-radius:16px; padding:20px 22px; margin-bottom:18px;
-    box-shadow:0 4px 20px rgba(15,23,42,.04);
-  }
-  .search-box-field select, .ms-btn { height:42px; border-radius:10px; }
-  .search-btn-primary {
-    height:42px; padding:0 22px; border-radius:10px;
-    background:linear-gradient(135deg, var(--acc), var(--acc2));
-    box-shadow:0 6px 16px var(--acc-soft);
-  }
-  .search-btn-primary:hover { filter:brightness(1.05); }
-  .starter-grid { gap:14px; margin-top:8px; }
-  .starter-card {
-    border-radius:14px; padding:18px 20px; gap:6px;
-    transition:border-color .16s ease, transform .16s ease, box-shadow .16s ease;
-  }
-  .starter-card:hover { transform:translateY(-2px); border-color:var(--acc); box-shadow:var(--shadow-md); }
-  .refinement-bar { border-radius:14px; padding:10px 14px; margin-bottom:14px; }
-  .wrap { border-radius:14px; margin-top:14px; }
-  th { padding:11px 15px; font-size:11px; }
-  td { padding:13px 15px; }
-  .prof-tabs { gap:6px; margin-bottom:18px; }
-  .prof-tab { padding:10px 14px; font-size:13px; }
-  .prof-pane { border-radius:14px; padding:22px 24px; }
-  .surface-box {
-    background:var(--elevated); border:1px solid var(--bd); border-radius:12px; padding:14px 16px;
-  }
-  .surface-box-ok {
-    background:var(--ok-soft); border:1px solid rgba(5,150,105,.25); border-radius:12px; padding:14px 16px;
-  }
-  .surface-box-acc {
-    background:var(--acc-soft); border:1px solid var(--acc-bd); border-radius:12px; padding:16px 18px;
-  }
 </style></head><body>
     <button onclick="window.print()" style="float:right;padding:8px 14px;background:#4f46e5;color:#fff;border:none;border-radius:6px;cursor:pointer">🖨 Print / Save PDF</button>
     <h1 style="margin:0;color:#4f46e5">Tax Invoice / Subscription Receipt</h1>
@@ -4499,80 +4426,6 @@ function printAuditReport() {
     : '<tr><td><b>Website Health Check</b></td><td>Your site is clean &amp; fast! Recommended: Monthly security backups, theme/plugin updates, speed monitoring &amp; seasonal offer-banner updates.</td></tr>';
   const w = window.open('', '_blank');
   w.document.write(`<!doctype html><html><head><title>Website Audit – ${esc(lead.name)}</title><style>body{font-family:Segoe UI,sans-serif;max-width:780px;margin:36px auto;color:#0f172a;line-height:1.5}h1{margin:0;color:${brandColor}}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{border:1px solid #cbd5e1;padding:10px;text-align:left}th{background:#f1f5f9}.box{background:#f8fafc;border-left:4px solid ${brandColor};padding:12px 16px;margin:16px 0}@media print{button{display:none}}
-  /* === OrbitZeno Decluttered Executive UI Polish === */
-  :root {
-    --bg:#f6f8fc;
-    --panel:#ffffff;
-    --card:#f8fafc;
-    --card2:#eef2f7;
-    --elevated:#f8fafc;
-    --sb-bg:#ffffff;
-    --sb-border:#e6ebf2;
-    --bd:#e6ebf2;
-    --bd2:#cbd5e1;
-    --shadow:0 1px 3px rgba(15,23,42,.04), 0 1px 2px rgba(15,23,42,.02);
-    --shadow-md:0 10px 28px rgba(15,23,42,.07);
-  }
-  body.dark {
-    --bg:#080c15;
-    --panel:#0f1624;
-    --card:#0f1624;
-    --card2:#162033;
-    --elevated:#151e30;
-    --sb-bg:#0b111e;
-    --sb-border:#1c2638;
-    --bd:#1c2638;
-    --bd2:#2c3a52;
-  }
-  h1, h2, h3, .brand h1 { font-family:'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
-  .sidebar { width:236px; }
-  .brand { height:58px; padding:0 14px; }
-  .logo { background:linear-gradient(135deg, var(--acc), #06b6d4); border-radius:9px; box-shadow:0 4px 12px var(--acc-soft); }
-  .sidebar-nav-wrap { padding:10px 10px 8px; }
-  .nav-section-lbl { font-size:10.5px; padding:10px 10px 4px; letter-spacing:.07em; }
-  .tab { padding:7px 10px; font-size:13px; border-radius:9px; gap:9px; }
-  .tab.active { box-shadow:inset 0 0 0 1px var(--acc-bd); }
-  .sidebar-footer { padding:10px; gap:7px; }
-  .sidebar-widget { padding:8px 10px; border-radius:10px; background:var(--elevated); }
-  .user-card { padding:7px 9px; border-radius:10px; background:var(--elevated); }
-  header { min-height:58px; padding:8px 28px; }
-  main { padding:24px 28px 64px; max-width:1380px; }
-  .fresh-hero { margin:0 0 18px; }
-  .fresh-hero h1 { font-size:24px; font-weight:700; letter-spacing:-.03em; }
-  .fresh-hero p { font-size:13.5px; margin-top:4px; }
-  .search-card {
-    border-radius:16px; padding:20px 22px; margin-bottom:18px;
-    box-shadow:0 4px 20px rgba(15,23,42,.04);
-  }
-  .search-box-field select, .ms-btn { height:42px; border-radius:10px; }
-  .search-btn-primary {
-    height:42px; padding:0 22px; border-radius:10px;
-    background:linear-gradient(135deg, var(--acc), var(--acc2));
-    box-shadow:0 6px 16px var(--acc-soft);
-  }
-  .search-btn-primary:hover { filter:brightness(1.05); }
-  .starter-grid { gap:14px; margin-top:8px; }
-  .starter-card {
-    border-radius:14px; padding:18px 20px; gap:6px;
-    transition:border-color .16s ease, transform .16s ease, box-shadow .16s ease;
-  }
-  .starter-card:hover { transform:translateY(-2px); border-color:var(--acc); box-shadow:var(--shadow-md); }
-  .refinement-bar { border-radius:14px; padding:10px 14px; margin-bottom:14px; }
-  .wrap { border-radius:14px; margin-top:14px; }
-  th { padding:11px 15px; font-size:11px; }
-  td { padding:13px 15px; }
-  .prof-tabs { gap:6px; margin-bottom:18px; }
-  .prof-tab { padding:10px 14px; font-size:13px; }
-  .prof-pane { border-radius:14px; padding:22px 24px; }
-  .surface-box {
-    background:var(--elevated); border:1px solid var(--bd); border-radius:12px; padding:14px 16px;
-  }
-  .surface-box-ok {
-    background:var(--ok-soft); border:1px solid rgba(5,150,105,.25); border-radius:12px; padding:14px 16px;
-  }
-  .surface-box-acc {
-    background:var(--acc-soft); border:1px solid var(--acc-bd); border-radius:12px; padding:16px 18px;
-  }
 </style></head><body>
     <button onclick="window.print()" style="float:right;padding:8px 14px;background:${brandColor};color:#fff;border:none;border-radius:6px;cursor:pointer">🖨 Save as PDF / Print</button>
     ${brandLogo ? `<img src="${esc(brandLogo)}" style="height:40px;margin-bottom:8px;display:block" />` : ''}
@@ -4609,80 +4462,6 @@ function printQuote() {
   const plat = ['WordPress', 'Shopify'].includes(lead.platform) ? lead.platform : 'WordPress / Shopify';
   const w = window.open('', '_blank');
   w.document.write(`<!doctype html><html><head><title>Proposal &amp; Quote – ${esc(lead.name)}</title><style>body{font-family:Segoe UI,sans-serif;max-width:780px;margin:36px auto;color:#0f172a;line-height:1.5}h1{margin:0;color:${brandColor}}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.pkg{border:1px solid #cbd5e1;border-radius:12px;padding:16px;background:#f8fafc}.pkg h3{margin:0 0 6px;color:${brandColor}}.price{font-size:20px;font-weight:700;margin:8px 0}@media print{button{display:none}}
-  /* === OrbitZeno Decluttered Executive UI Polish === */
-  :root {
-    --bg:#f6f8fc;
-    --panel:#ffffff;
-    --card:#f8fafc;
-    --card2:#eef2f7;
-    --elevated:#f8fafc;
-    --sb-bg:#ffffff;
-    --sb-border:#e6ebf2;
-    --bd:#e6ebf2;
-    --bd2:#cbd5e1;
-    --shadow:0 1px 3px rgba(15,23,42,.04), 0 1px 2px rgba(15,23,42,.02);
-    --shadow-md:0 10px 28px rgba(15,23,42,.07);
-  }
-  body.dark {
-    --bg:#080c15;
-    --panel:#0f1624;
-    --card:#0f1624;
-    --card2:#162033;
-    --elevated:#151e30;
-    --sb-bg:#0b111e;
-    --sb-border:#1c2638;
-    --bd:#1c2638;
-    --bd2:#2c3a52;
-  }
-  h1, h2, h3, .brand h1 { font-family:'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
-  .sidebar { width:236px; }
-  .brand { height:58px; padding:0 14px; }
-  .logo { background:linear-gradient(135deg, var(--acc), #06b6d4); border-radius:9px; box-shadow:0 4px 12px var(--acc-soft); }
-  .sidebar-nav-wrap { padding:10px 10px 8px; }
-  .nav-section-lbl { font-size:10.5px; padding:10px 10px 4px; letter-spacing:.07em; }
-  .tab { padding:7px 10px; font-size:13px; border-radius:9px; gap:9px; }
-  .tab.active { box-shadow:inset 0 0 0 1px var(--acc-bd); }
-  .sidebar-footer { padding:10px; gap:7px; }
-  .sidebar-widget { padding:8px 10px; border-radius:10px; background:var(--elevated); }
-  .user-card { padding:7px 9px; border-radius:10px; background:var(--elevated); }
-  header { min-height:58px; padding:8px 28px; }
-  main { padding:24px 28px 64px; max-width:1380px; }
-  .fresh-hero { margin:0 0 18px; }
-  .fresh-hero h1 { font-size:24px; font-weight:700; letter-spacing:-.03em; }
-  .fresh-hero p { font-size:13.5px; margin-top:4px; }
-  .search-card {
-    border-radius:16px; padding:20px 22px; margin-bottom:18px;
-    box-shadow:0 4px 20px rgba(15,23,42,.04);
-  }
-  .search-box-field select, .ms-btn { height:42px; border-radius:10px; }
-  .search-btn-primary {
-    height:42px; padding:0 22px; border-radius:10px;
-    background:linear-gradient(135deg, var(--acc), var(--acc2));
-    box-shadow:0 6px 16px var(--acc-soft);
-  }
-  .search-btn-primary:hover { filter:brightness(1.05); }
-  .starter-grid { gap:14px; margin-top:8px; }
-  .starter-card {
-    border-radius:14px; padding:18px 20px; gap:6px;
-    transition:border-color .16s ease, transform .16s ease, box-shadow .16s ease;
-  }
-  .starter-card:hover { transform:translateY(-2px); border-color:var(--acc); box-shadow:var(--shadow-md); }
-  .refinement-bar { border-radius:14px; padding:10px 14px; margin-bottom:14px; }
-  .wrap { border-radius:14px; margin-top:14px; }
-  th { padding:11px 15px; font-size:11px; }
-  td { padding:13px 15px; }
-  .prof-tabs { gap:6px; margin-bottom:18px; }
-  .prof-tab { padding:10px 14px; font-size:13px; }
-  .prof-pane { border-radius:14px; padding:22px 24px; }
-  .surface-box {
-    background:var(--elevated); border:1px solid var(--bd); border-radius:12px; padding:14px 16px;
-  }
-  .surface-box-ok {
-    background:var(--ok-soft); border:1px solid rgba(5,150,105,.25); border-radius:12px; padding:14px 16px;
-  }
-  .surface-box-acc {
-    background:var(--acc-soft); border:1px solid var(--acc-bd); border-radius:12px; padding:16px 18px;
-  }
 </style></head><body>
     <button onclick="window.print()" style="float:right;padding:8px 14px;background:${brandColor};color:#fff;border:none;border-radius:6px;cursor:pointer">🖨 Save PDF / Print</button>
     ${brandLogo ? `<img src="${esc(brandLogo)}" style="height:40px;margin-bottom:8px;display:block" />` : ''}
