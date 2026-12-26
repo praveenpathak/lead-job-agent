@@ -57,6 +57,8 @@ const DATA_DIR = path.join(__dirname, 'data');
 const EMAIL_OPENS_FILE = path.join(DATA_DIR, 'email_opens.json');
 const TRANSPARENT_GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 let emailOpensCache = null;
+const guestDailyLeads = new Map(); // ip -> { date, count }
+const GUEST_DAILY_LIMIT = 5;
 
 async function loadEmailOpens() {
   if (emailOpensCache) return emailOpensCache;
@@ -295,24 +297,48 @@ const server = http.createServer(async (req, res) => {
       const ctrl = new AbortController();
       req.on('close', () => ctrl.abort());
 
-      // Daily Quota Verification
+      // Daily Quota Verification (Strict Guest + Free + Pro + Agency enforcement)
       const uid = await getAuthUserId(req);
-      const quota = await getUserQuota(uid);
-      if (!quota.canSearch) {
-        send({
-          stage: 'limit_reached',
-          plan: quota.plan,
-          used: quota.usedToday,
-          limit: quota.limit,
-          msg: `Daily lead limit of ${quota.limit} reached for ${quota.plan.toUpperCase()} plan. Upgrade to Pro for unlimited leads!`
-        });
-        return res.end();
+      const ip = getIp(req) || 'local';
+      const todayKey = new Date().toISOString().slice(0, 10);
+      let quota;
+      let maxAllowedThisRun;
+
+      if (!uid) {
+        const gRec = guestDailyLeads.get(ip);
+        const usedGuest = (gRec && gRec.date === todayKey) ? gRec.count : 0;
+        const remGuest = Math.max(0, GUEST_DAILY_LIMIT - usedGuest);
+        quota = { plan: 'guest', limit: GUEST_DAILY_LIMIT, usedToday: usedGuest, remaining: remGuest, isUnlimited: false, canSearch: remGuest > 0 };
+        maxAllowedThisRun = remGuest;
+        if (!quota.canSearch) {
+          send({
+            stage: 'limit_reached',
+            requiresAuth: true,
+            plan: 'guest',
+            used: GUEST_DAILY_LIMIT,
+            limit: GUEST_DAILY_LIMIT,
+            msg: 'Guest preview limit (5 leads) reached. Sign in or create a free account to unlock 10+ daily leads!'
+          });
+          return res.end();
+        }
+      } else {
+        quota = await getUserQuota(uid);
+        if (!quota.canSearch) {
+          send({
+            stage: 'limit_reached',
+            plan: quota.plan,
+            used: quota.usedToday,
+            limit: quota.limit,
+            msg: `Daily lead limit of ${quota.limit} reached for ${quota.plan.toUpperCase()} plan. Upgrade to Pro for 150/day or Agency for unlimited leads!`
+          });
+          return res.end();
+        }
+        maxAllowedThisRun = quota.isUnlimited ? 500 : quota.remaining;
       }
 
       let leadsStreamedThisRun = 0;
-      const maxAllowedThisRun = quota.isUnlimited ? 500 : quota.remaining;
 
-      // Enforce plan-based slot limits (Free: 1, Pro: 5, Agency: Unlimited)
+      // Enforce plan-based slot limits (Guest/Free: 1, Pro: 5, Agency: Unlimited)
       const slotLimit = quota.isUnlimited ? 100 : (quota.plan === 'pro' ? 5 : 1);
       const cleanAreas = Array.isArray(b.areas) ? b.areas.slice(0, slotLimit) : (b.areas ? [b.areas] : []);
       const cleanCats = Array.isArray(b.categories) ? b.categories.slice(0, slotLimit) : (b.categories ? [b.categories] : []);
@@ -329,6 +355,10 @@ const server = http.createServer(async (req, res) => {
       };
 
       try {
+        const effectiveMaxScan = quota.isUnlimited
+          ? Math.min(Number(b.maxScan) || 200, 500)
+          : Math.min(Number(b.maxScan) || 100, Math.max(maxAllowedThisRun * 3, 25));
+
         const r = await findLeads({
           ...b,
           areas: cleanAreas,
@@ -336,22 +366,12 @@ const server = http.createServer(async (req, res) => {
           platform: cleanPlats,
           platforms: cleanPlats,
           apiKeys,
-          maxScan: Math.min(Number(b.maxScan) || 200, 500),
+          maxScan: effectiveMaxScan,
           signal: ctrl.signal,
           onProgress: (m) => {
             if (m && m.stage === 'lead' && m.lead) {
               if (leadsStreamedThisRun >= maxAllowedThisRun) {
-                if (!res.writableEnded) {
-                  send({
-                    stage: 'limit_reached',
-                    plan: quota.plan,
-                    used: quota.limit,
-                    limit: quota.limit,
-                    msg: `Daily lead limit of ${quota.limit} reached for ${quota.plan.toUpperCase()} plan. Upgrade to Pro for unlimited leads!`
-                  });
-                }
-                ctrl.abort();
-                return;
+                return; // Stop streaming beyond plan/guest quota
               }
               leadsStreamedThisRun++;
               dbSaveLead(m.lead);
@@ -359,13 +379,34 @@ const server = http.createServer(async (req, res) => {
             if (!res.writableEnded) send(m);
           }
         });
-        if (leadsStreamedThisRun > 0 && uid) {
-          await incrementLeadsUsed(uid, leadsStreamedThisRun);
+
+        const allFoundLeads = (r && Array.isArray(r.leads)) ? r.leads : [];
+        const totalFound = allFoundLeads.length;
+        const cappedLeads = quota.isUnlimited ? allFoundLeads : allFoundLeads.slice(0, maxAllowedThisRun);
+        const lockedCount = Math.max(0, totalFound - cappedLeads.length);
+        const deliveredCount = Math.max(leadsStreamedThisRun, cappedLeads.length);
+
+        if (deliveredCount > 0) {
+          if (uid) {
+            await incrementLeadsUsed(uid, deliveredCount);
+          } else {
+            const prev = guestDailyLeads.get(ip);
+            const nextCount = ((prev && prev.date === todayKey) ? prev.count : 0) + deliveredCount;
+            guestDailyLeads.set(ip, { date: todayKey, count: nextCount });
+          }
         }
-        if (r && Array.isArray(r.leads)) {
-          for (const ld of r.leads) dbSaveLead(ld);
+        for (const ld of cappedLeads) dbSaveLead(ld);
+
+        if (!res.writableEnded) {
+          send({
+            stage: 'result',
+            ...r,
+            leads: cappedLeads,
+            totalFound,
+            lockedCount,
+            requiresAuth: !uid
+          });
         }
-        if (!res.writableEnded) send({ stage: 'result', ...r });
       } catch (e) {
         if (!res.writableEnded && e.name !== 'AbortError') send({ stage: 'error', msg: e.message });
       }
