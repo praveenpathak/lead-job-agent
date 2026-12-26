@@ -670,6 +670,47 @@
   .surface-box-acc {
     background:var(--acc-soft); border:1px solid var(--acc-bd); border-radius:12px; padding:16px 18px;
   }
+  /* Clean Zero-Overflow Leads Table & Executive Cards */
+  #ltable, #ctable { width:100%; table-layout:fixed; }
+  #ltable th, #ctable th { white-space:nowrap; padding:10px 12px; font-size:11px; }
+  #ltable td, #ctable td { padding:12px; vertical-align:middle; word-break:break-word; }
+  .tbl-biz-name { font-size:13.5px; font-weight:600; color:var(--txt); line-height:1.3; }
+  .tbl-sub { font-size:11.5px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tbl-contact { display:flex; flex-direction:column; gap:3px; font-size:12px; min-width:0; }
+  .tbl-contact a, .tbl-contact span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
+  .tbl-actions { display:flex; align-items:center; gap:5px; justify-content:flex-end; flex-wrap:nowrap; }
+  .icon-btn-sm {
+    width:30px; height:30px; padding:0; border-radius:8px; flex-shrink:0;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .score-chip {
+    display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:999px;
+    font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .score-hot { background:var(--danger-soft); color:var(--danger); border:1px solid rgba(220,38,38,.22); }
+  .score-warm { background:var(--warn-soft); color:var(--warn); border:1px solid rgba(217,119,6,.24); }
+  .score-cool { background:var(--card2); color:var(--muted); border:1px solid var(--bd); }
+  .lead-card-box {
+    border-radius:14px; padding:16px 18px; gap:12px;
+    background:var(--panel); border:1px solid var(--bd);
+  }
+  .lead-card-contact {
+    display:flex; flex-direction:column; gap:6px; padding:10px 12px;
+    border-radius:10px; background:var(--elevated); border:1px solid var(--bd);
+    font-size:12px;
+  }
+  .lead-card-contact-row { display:flex; align-items:center; gap:7px; min-width:0; }
+  .lead-card-contact-row span, .lead-card-contact-row a { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lead-card-angle {
+    font-size:11.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:5px; align-items:center;
+  }
+  .lead-card-footer {
+    border-top:1px solid var(--bd); padding-top:12px; margin-top:auto;
+    display:flex; gap:6px; align-items:center;
+  }
+  @media (max-width:960px) {
+    #ltable, #ctable { table-layout:auto; min-width:760px; }
+  }
 </style>
 </head>
 <body>
@@ -3816,54 +3857,75 @@ async function openDirectInstaDM(kind, idx) {
   showToast('📋 Instagram DM copied to clipboard! Just paste & send.');
 }
 
+function compactScoreBadge(l) {
+  const s = leadScoreNum(l);
+  const cls = s >= 80 ? 'score-hot' : (s >= 55 ? 'score-warm' : 'score-cool');
+  const lbl = s >= 80 ? 'Hot' : (s >= 55 ? 'Warm' : 'Lead');
+  return `<span class="score-chip ${cls}" title="Lead Priority Score: ${s}/100">${lbl} ${s}</span>`;
+}
+
 function leadRow(l, kind, idx) {
   if (!l) return '';
   const isNoWeb = l.platform === 'No Website' || !l.website;
-  const plat = isNoWeb
-    ? `<span class="pill" style="background:#fee2e2;color:#991b1b;border-color:#fca5a5;font-weight:700">🌐 No Website</span>`
-    : `<span class="pill ${['WordPress','Shopify'].includes(l.platform) ? l.platform : 'other'}">${esc(l.platform)}</span>`
-      + (l.woocommerce ? '<span class="pill WordPress">WooCommerce</span>' : '')
-      + (l.theme ? `<div class="small">theme: ${esc(l.theme)}</div>` : '') + (l.wpVersion ? `<div class="small">WP ${esc(l.wpVersion)}</div>` : '');
-  const soc = Object.entries(l.socials || {}).map(([k, v]) => `<a target="_blank" href="${esc(v)}">${k}</a>`).join(' · ');
   const key = l.website || l.osm || l.name;
   const st = trackedMap().get(key);
   const src = l.source || 'Web Discovery';
-  const srcPillMap = {
-    'Google Places': 'background:#e0f2fe;color:#0369a1;border-color:#bae6fd;',
-    'Google Places / Maps': 'background:#e0f2fe;color:#0369a1;border-color:#bae6fd;',
-    'JustDial': 'background:#ffedd5;color:#c2410c;border-color:#fed7aa;',
-    'IndiaMART': 'background:#ccfbf1;color:#0f766e;border-color:#99f6e4;',
-    'YellowPages': 'background:#fef3c7;color:#92400e;border-color:#fde68a;',
-    'Yelp': 'background:#fee2e2;color:#b91c1c;border-color:#fecaca;',
-    'OpenStreetMap': 'background:#dcfce7;color:#15803d;border-color:#bbf7d0;',
-    'Nominatim / OSM': 'background:#dcfce7;color:#15803d;border-color:#bbf7d0;',
-    'Shopify Store': 'background:#ecfdf5;color:#047857;border-color:#a7f3d0;',
-    'Web Discovery': 'background:#f3e8ff;color:#7e22ce;border-color:#e9d5ff;'
-  };
-  const srcStyle = srcPillMap[src] || 'background:#f1f5f9;color:#475569;border-color:#cbd5e1;';
-  const srcBadge = `<span class="pill" style="${srcStyle}font-size:11px;font-weight:600;white-space:nowrap">● ${esc(src)}</span>`;
   const waDigits = getWhatsAppDigits(l);
+  const emails = l.emails || [];
+  const phones = l.phones || [];
+  const socLinks = Object.entries(l.socials || {}).slice(0, 3).map(([k, v]) => `<a target="_blank" href="${esc(v)}" style="font-size:11px;text-transform:capitalize">${esc(k)}</a>`).join(' &middot; ');
+
+  const websiteCell = isNoWeb
+    ? `<span class="pill Restricted" style="margin:0">No Website</span>`
+    : `<div style="min-width:0"><a target="_blank" href="${esc(l.website)}" style="font-size:12.5px;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(l.website)}">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a><div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap"><span class="pill ${['WordPress','Shopify'].includes(l.platform) ? l.platform : 'other'}" style="margin:0;font-size:10.5px">${esc(l.platform)}</span>${l.woocommerce ? '<span class="pill WordPress" style="margin:0;font-size:10.5px">Woo</span>' : ''}</div></div>`;
+
+  const opps = (l.opportunities || []).filter((o) => !isNoWeb || !/no website|high value web/i.test(o));
+  let angleHtml = '';
+  if (isNoWeb) {
+    angleHtml = `<span class="small" style="color:var(--txt);font-weight:500">New website &amp; Google profile</span>`;
+  } else if (opps.length) {
+    angleHtml = `<div style="display:flex;flex-wrap:wrap;gap:4px">${opps.slice(0, 2).map((o) => `<span class="pill op" style="margin:0;font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(o)}">${esc(o.length > 28 ? o.slice(0, 27) + '...' : o)}</span>`).join('')}${opps.length > 2 ? `<span class="pill other" style="margin:0;font-size:10.5px" title="${esc(opps.slice(2).join(', '))}">+${opps.length - 2}</span>` : ''}</div>`;
+  } else {
+    angleHtml = `<span class="pill Shopify" style="margin:0;font-size:11px">Maintenance &amp; SEO</span>`;
+  }
+
+  const icoWa = '<svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+  const icoCall = '<svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+  const icoUser = '<svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
 
   return `<tr>
-    <td><b>${esc(l.name)}</b> ${leadScore(l)} ${st ? `<span class="pill Shopify">✔ ${esc(st)}</span>` : ''}${l.isRunningAds ? ` <span class="pill" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;font-weight:700" title="${esc((l.adSignals||[]).join(', '))}">💰 ${esc((l.adSignals || []).slice(0, 2).join(' + ') || 'Running Ads')}</span>` : ''}${l.ownerName ? ` <span class="pill" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe">👤 ${esc(l.ownerName)}</span>` : ''}<div class="small">${esc(l.category)}</div><div class="small">${esc(l.address)}</div></td>
-    <td>${srcBadge}</td>
-    <td>${l.website ? `<a target="_blank" href="${esc(l.website)}">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40))}</a>` : '<span style="color:#dc2626;font-size:12px;font-weight:600">❌ Needs Website</span>'}</td>
-    <td>${plat}</td>
-    <td>${(l.emails || []).map((e) => `<a target="_blank" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(e)}">${esc(e)}</a>`).join('<br>') || '—'}</td>
-    <td>${(l.phones || []).map(esc).join('<br>') || '—'}</td>
-    <td>${soc || '—'}</td>
-    <td>${(l.opportunities || []).length ? l.opportunities.map((o) => `<span class="pill op">${esc(o)}</span>`).join('') : '<span class="pill Shopify">Clean site → Maintenance pitch</span>'}</td>
     <td>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;min-width:130px">
-        <button onclick="openPitch('${kind}',${idx})">${isNoWeb ? '✉ Pitch Web' : '✉ Pitch'}</button>
-        ${(l.phones || []).length ? `<button type="button" class="sec" style="color:#0369a1;background:#f0f9ff;border-color:#bae6fd;font-weight:700;padding:4px 8px;font-size:11.5px" onclick="openColdCallModal('${kind}',${idx})" title="Cold Call Script & Live Objection Handler">📞 Call</button>` : ''}
-        ${waDigits ? `<button type="button" class="sec" style="color:#047857;background:#ecfdf5;border-color:#a7f3d0;font-weight:600;padding:4px 8px;font-size:11.5px" onclick="openDirectWhatsApp('${kind}',${idx})" title="1-Click Direct WhatsApp Pitch">💬 WA</button>` : ''}
-        ${l.socials?.instagram ? `<button type="button" class="sec" style="color:#b91c1c;background:#fef2f2;border-color:#fecaca;font-weight:600;padding:4px 8px;font-size:11.5px" onclick="openDirectInstaDM('${kind}',${idx})" title="1-Click Instagram DM Pitch">📸 Insta</button>` : ''}
-        <button type="button" class="sec" style="font-size:11px;font-weight:600;padding:4px 8px" onclick="openOwnerModal('${kind}',${idx})">👤 Owner</button>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <span class="tbl-biz-name" title="${esc(l.name)}">${esc(l.name)}</span>
+        ${compactScoreBadge(l)}
+        ${st ? `<span class="pill Shopify" style="margin:0;font-size:10.5px">&#10003; ${esc(st)}</span>` : ''}
+        ${l.isRunningAds ? `<span class="pill op" style="margin:0;font-size:10.5px" title="${esc((l.adSignals||[]).join(', '))}">Ads</span>` : ''}
       </div>
-    </td></tr>`;
+      <div class="tbl-sub" title="${esc((l.category || '') + ' - ' + (l.address || ''))}">
+        ${esc(l.category || 'Business')}${l.address ? ' &middot; ' + esc(l.address) : ''} &middot; <span style="color:var(--ok);font-weight:500">${esc(src)}</span>
+      </div>
+    </td>
+    <td>${websiteCell}</td>
+    <td>
+      <div class="tbl-contact">
+        ${emails.length ? `<a target="_blank" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emails[0])}" title="${esc(emails[0])}">${esc(emails[0])}</a>` : ''}
+        ${phones.length ? `<span class="tabular" style="color:var(--txt);font-weight:500" title="${esc(phones.join(', '))}">${esc(phones[0])}${phones.length > 1 ? ` +${phones.length - 1}` : ''}</span>` : ''}
+        ${socLinks ? `<div>${socLinks}</div>` : ''}
+        ${(!emails.length && !phones.length && !socLinks) ? '<span class="small">&mdash;</span>' : ''}
+      </div>
+    </td>
+    <td>${angleHtml}</td>
+    <td>
+      <div class="tbl-actions">
+        <button onclick="openPitch('${kind}',${idx})" style="padding:6px 11px;font-size:12px;white-space:nowrap">${isNoWeb ? 'Pitch Web' : 'Pitch'}</button>
+        ${waDigits ? `<button type="button" class="sec icon-btn-sm" style="color:var(--ok);border-color:rgba(5,150,105,.3);background:var(--ok-soft)" onclick="openDirectWhatsApp('${kind}',${idx})" title="WhatsApp Pitch">${icoWa}</button>` : ''}
+        ${phones.length ? `<button type="button" class="sec icon-btn-sm" onclick="openColdCallModal('${kind}',${idx})" title="Cold Call Script">${icoCall}</button>` : ''}
+        <button type="button" class="sec icon-btn-sm" onclick="openOwnerModal('${kind}',${idx})" title="Find Owner / Decision Maker">${icoUser}</button>
+      </div>
+    </td>
+  </tr>`;
 }
-const LHEAD = '<tr><th>Business</th><th>Directory Source</th><th>Website</th><th>Platform</th><th>Email</th><th>Phone</th><th>Social</th><th>Pitch opportunities</th><th></th></tr>';
+const LHEAD = '<tr><th style="width:28%">Business</th><th style="width:15%">Website &amp; Stack</th><th style="width:21%">Contact</th><th style="width:16%">Pitch Angle</th><th style="width:20%;text-align:right">Actions</th></tr>';
 
 let filterOnlyEmail = false;
 let filterDirectWA = false;
@@ -4000,86 +4062,63 @@ function setLeadViewMode(mode) {
 function leadCard(l, idx) {
   if (!l) return '';
   const isNoWeb = l.platform === 'No Website' || !l.website;
-  const plat = isNoWeb
-    ? `<span class="pill" style="background:#fee2e2;color:#991b1b;border-color:#fca5a5;font-weight:700">No Website</span>`
-    : `<span class="pill ${['WordPress','Shopify'].includes(l.platform) ? l.platform : 'other'}">${esc(l.platform)}</span>`
-      + (l.woocommerce ? '<span class="pill WordPress">WooCommerce</span>' : '')
-      + (l.theme ? `<span class="small" style="color:var(--muted)"> · ${esc(l.theme)}</span>` : '');
-  
   const key = l.website || l.osm || l.name;
   const st = trackedMap().get(key);
   const src = l.source || 'Web Discovery';
-  const srcPillMap = {
-    'Google Places': 'background:#e0f2fe;color:#0369a1;border-color:#bae6fd;',
-    'Google Places / Maps': 'background:#e0f2fe;color:#0369a1;border-color:#bae6fd;',
-    'JustDial': 'background:#ffedd5;color:#c2410c;border-color:#fed7aa;',
-    'IndiaMART': 'background:#ccfbf1;color:#0f766e;border-color:#99f6e4;',
-    'YellowPages': 'background:#fef3c7;color:#92400e;border-color:#fde68a;',
-    'Yelp': 'background:#fee2e2;color:#b91c1c;border-color:#fecaca;',
-    'OpenStreetMap': 'background:#dcfce7;color:#15803d;border-color:#bbf7d0;',
-    'Nominatim / OSM': 'background:#dcfce7;color:#15803d;border-color:#bbf7d0;',
-    'Shopify Store': 'background:#ecfdf5;color:#047857;border-color:#a7f3d0;',
-    'Web Discovery': 'background:#f3e8ff;color:#7e22ce;border-color:#e9d5ff;'
-  };
-  const srcStyle = srcPillMap[src] || 'background:#f1f5f9;color:#475569;border-color:#cbd5e1;';
   const waDigits = getWhatsAppDigits(l);
   const phones = l.phones || [];
   const emails = l.emails || [];
 
-  const opps = l.opportunities || [];
-  const visibleOpps = opps.slice(0, 2).map((o) => `<span class="pill op" style="font-size:11px">${esc(o)}</span>`).join('');
-  const extraOpps = opps.length > 2 ? `<span class="pill other" style="font-size:10.5px" title="${esc(opps.slice(2).join(', '))}">+${opps.length - 2} more</span>` : '';
-  const scoreVal = leadScoreNum(l);
-  const accentCls = isNoWeb ? 'card-accent-noweb' : (scoreVal >= 75 ? 'card-accent-hot' : '');
-
+  const cleanOpps = (l.opportunities || []).filter((o) => !isNoWeb || !/no website|high value web/i.test(o));
   const icoWeb = '<svg class="ico" style="width:13px;height:13px;color:var(--muted)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
   const icoPin = '<svg class="ico" style="width:13px;height:13px;color:var(--muted)" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
-  const icoPhone = '<svg class="ico" style="width:13px;height:13px;color:#047857" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+  const icoPhone = '<svg class="ico" style="width:13px;height:13px;color:var(--ok)" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
   const icoMail = '<svg class="ico" style="width:13px;height:13px;color:var(--acc)" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
 
-  return `<div class="lead-card-box ${accentCls}">
-    <div>
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px">
-        <div style="min-width:0">
-          <div style="font-size:15px;font-weight:700;color:var(--txt);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(l.name)}">${esc(l.name)}</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.category || 'Business')}</div>
-        </div>
-        <div style="display:flex;gap:4px;flex-shrink:0;align-items:center">
-          ${leadScore(l)}
-          ${st ? `<span class="pill Shopify">✔ ${esc(st)}</span>` : ''}
-        </div>
-      </div>
+  const statusTags = [
+    isNoWeb
+      ? '<span class="pill Restricted" style="margin:0">No Website</span>'
+      : `<span class="pill ${['WordPress','Shopify'].includes(l.platform) ? l.platform : 'other'}" style="margin:0">${esc(l.platform)}</span>`,
+    l.woocommerce ? '<span class="pill WordPress" style="margin:0">WooCommerce</span>' : '',
+    l.isRunningAds ? `<span class="pill op" style="margin:0" title="${esc((l.adSignals||[]).join(', '))}">Running Ads</span>` : '',
+    l.ownerName ? `<span class="pill other" style="margin:0">${esc(l.ownerName)}</span>` : '',
+    st ? `<span class="pill Shopify" style="margin:0">&#10003; ${esc(st)}</span>` : ''
+  ].filter(Boolean).join('');
 
-      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0">
-        <span class="pill" style="${srcStyle}font-size:10.5px;font-weight:600">● ${esc(src)}</span>
-        ${plat}
-        ${l.isRunningAds ? `<span class="pill" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;font-weight:700" title="${esc((l.adSignals||[]).join(', '))}">💰 ${esc((l.adSignals || []).slice(0, 2).join(' + ') || 'Running Ads')}</span>` : ''}
-        ${l.ownerName ? `<span class="pill" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe">👤 ${esc(l.ownerName)}</span>` : ''}
-      </div>
+  const angleSection = isNoWeb
+    ? `<div class="lead-card-angle"><span style="color:var(--txt);font-weight:500">Pitch:</span> <span>Modern mobile website &amp; Google Maps setup</span></div>`
+    : (cleanOpps.length
+        ? `<div class="lead-card-angle">${cleanOpps.slice(0, 2).map((o) => `<span class="pill op" style="margin:0;font-size:11px">${esc(o.length > 36 ? o.slice(0, 35) + '...' : o)}</span>`).join('')}${cleanOpps.length > 2 ? `<span class="pill other" style="margin:0;font-size:10.5px" title="${esc(cleanOpps.slice(2).join(', '))}">+${cleanOpps.length - 2} more</span>` : ''}</div>`
+        : `<div class="lead-card-angle"><span class="pill Shopify" style="margin:0;font-size:11px">Clean site &middot; Speed &amp; SEO growth pitch</span></div>`);
 
-      <div style="font-size:12px;color:#334155;margin:8px 0;display:flex;flex-direction:column;gap:5px">
-        <div style="display:flex;align-items:center;gap:6px;min-width:0">
-          ${icoWeb}
-          ${l.website ? `<a target="_blank" href="${esc(l.website)}" style="color:var(--acc-dark);font-weight:600;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').slice(0, 38))}</a>` : '<span style="color:#dc2626;font-weight:700">No Website (High-ticket Pitch)</span>'}
-        </div>
-        ${l.address ? `<div style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11.5px;min-width:0" title="${esc(l.address)}">${icoPin}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.address)}</span></div>` : ''}
-        ${phones.length ? `<div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#047857">${icoPhone}<span>${phones.slice(0, 2).map(esc).join(', ')}</span></div>` : ''}
-        ${emails.length ? `<div style="display:flex;align-items:center;gap:6px;font-size:11.5px;min-width:0">${icoMail}<a target="_blank" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emails[0])}" style="color:var(--acc-dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(emails[0])}</a></div>` : ''}
+  return `<div class="lead-card-box">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+      <div style="min-width:0">
+        <div style="font-size:15px;font-weight:700;color:var(--txt);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(l.name)}">${esc(l.name)}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.category || 'Business')} &middot; <span style="color:var(--ok);font-weight:500">${esc(src)}</span></div>
       </div>
-
-      <div style="margin:8px 0 12px;display:flex;flex-wrap:wrap;gap:4px">
-        ${opps.length ? (visibleOpps + extraOpps) : '<span class="pill Shopify" style="font-size:11px">Clean site → Speed &amp; Growth pitch</span>'}
-      </div>
+      <div style="flex-shrink:0">${compactScoreBadge(l)}</div>
     </div>
 
-    <div style="border-top:1px solid #f1f5f9;padding-top:10px;margin-top:4px;display:flex;gap:6px;align-items:center">
-      <button onclick="openPitch('leads',${idx})" class="card-cta-dark">
-        ${isNoWeb ? 'Pitch Website' : 'Pitch Lead'}
-      </button>
-      ${waDigits ? `<button type="button" class="sec" style="color:#047857;background:#ecfdf5;border-color:#a7f3d0;font-weight:700;padding:7px 10px;font-size:12px" onclick="openDirectWhatsApp('leads',${idx})" title="Direct WhatsApp Pitch">WhatsApp</button>` : ''}
-      ${phones.length ? `<button type="button" class="sec" style="color:#0369a1;background:#f0f9ff;border-color:#bae6fd;padding:7px 9px" onclick="openColdCallModal('leads',${idx})" title="Cold Call Script & Live Objections"><svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>` : ''}
-      ${l.socials?.instagram ? `<button type="button" class="sec" style="color:#b91c1c;background:#fef2f2;border-color:#fecaca;padding:7px 9px" onclick="openDirectInstaDM('leads',${idx})" title="Direct Instagram DM"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></button>` : ''}
-      <button type="button" class="sec" style="padding:7px 9px" onclick="openOwnerModal('leads',${idx})" title="Find Decision Maker / Owner"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      ${statusTags}
+    </div>
+
+    <div class="lead-card-contact">
+      ${!isNoWeb ? `<div class="lead-card-contact-row">${icoWeb}<a target="_blank" href="${esc(l.website)}" style="font-weight:600">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></div>` : ''}
+      ${l.address ? `<div class="lead-card-contact-row" style="color:var(--muted)" title="${esc(l.address)}">${icoPin}<span>${esc(l.address)}</span></div>` : ''}
+      ${phones.length ? `<div class="lead-card-contact-row tabular" style="color:var(--txt);font-weight:600">${icoPhone}<span>${phones.slice(0, 2).map(esc).join(', ')}</span></div>` : ''}
+      ${emails.length ? `<div class="lead-card-contact-row">${icoMail}<a target="_blank" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emails[0])}">${esc(emails[0])}</a></div>` : ''}
+    </div>
+
+    ${angleSection}
+
+    <div class="lead-card-footer">
+      <button onclick="openPitch('leads',${idx})" class="card-cta-dark">${isNoWeb ? 'Pitch Website' : 'Pitch Lead'}</button>
+      ${waDigits ? `<button type="button" class="sec" style="color:var(--ok);background:var(--ok-soft);border-color:rgba(5,150,105,.28);font-weight:600;padding:7px 11px;font-size:12px" onclick="openDirectWhatsApp('leads',${idx})">WhatsApp</button>` : ''}
+      ${phones.length ? `<button type="button" class="sec icon-btn-sm" onclick="openColdCallModal('leads',${idx})" title="Cold Call Script"><svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>` : ''}
+      ${l.socials?.instagram ? `<button type="button" class="sec icon-btn-sm" onclick="openDirectInstaDM('leads',${idx})" title="Instagram DM"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></button>` : ''}
+      <button type="button" class="sec icon-btn-sm" onclick="openOwnerModal('leads',${idx})" title="Find Decision Maker / Owner"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
     </div>
   </div>`;
 }
@@ -4209,13 +4248,13 @@ function renderLeads() {
     ['OSM', sc('OpenStreetMap') + sc('Nominatim')],
     ['Shopify', sc('Shopify')],
     ['Web', sc('Web Discovery')]
-  ].filter(([, n]) => n > 0).map(([lbl, n]) => `${lbl}: <b>${n}</b>`).join(' · ');
+  ].filter(([, n]) => n > 0).map(([lbl, n]) => `<span>${lbl}: <strong style="color:var(--txt)">${n}</strong></span>`).join(' &middot; ');
 
   $('lstats').innerHTML = `<div class="stat"><b>${data.leads.length}</b> Total Leads</div>
     <div class="stat clickable" onclick="toggleQuickFilter('noweb')" title="Click to filter No Website leads" style="${filterNoWebOnly ? 'border-color:#dc2626;background:#fef2f2' : ''}"><b style="color:#b91c1c">${c('No Website')}</b> No Website</div>
     <div class="stat clickable" onclick="toggleQuickFilter('whatsapp')" title="Click to filter Phone / WhatsApp leads" style="${filterDirectWA ? 'border-color:#059669;background:#ecfdf5' : ''}"><b style="color:#047857">${data.leads.filter((l) => (l.phones||[]).length).length}</b> Phone / WA</div>
     <div class="stat clickable" onclick="toggleQuickFilter('email')" title="Click to filter Email leads" style="${filterOnlyEmail ? 'border-color:var(--acc);background:#f0fdfa' : ''}"><b>${data.leads.filter((l) => (l.emails||[]).length).length}</b> With Email</div>
-    ${sourceSummary ? `<div class="stat" style="font-size:11.5px;margin-left:auto">${sourceSummary}</div>` : ''}`;
+    ${sourceSummary ? `<div class="stat" style="justify-content:center"><span style="font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)">Sources</span><div style="font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;line-height:1.4">${sourceSummary}</div></div>` : ''}`;
 }
 
 $('onlyEmail').onchange = renderLeads;
