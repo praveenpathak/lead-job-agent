@@ -269,7 +269,15 @@ const server = http.createServer(async (req, res) => {
   try {
     const parsedReqUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = parsedReqUrl.pathname;
-    if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
+    if (req.method === 'GET' && pathname === '/') {
+      if (parsedReqUrl.searchParams.has('auth') || parsedReqUrl.searchParams.has('ref')) {
+        res.writeHead(302, { Location: `/app${parsedReqUrl.search}` });
+        return res.end();
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(renderLandingHTML(req.headers.host || `localhost:${PORT}`));
+    }
+    if (req.method === 'GET' && (pathname === '/app' || pathname === '/dashboard' || pathname === '/index.html')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(await readFile(path.join(__dirname, 'public', 'index.html')));
     }
@@ -469,7 +477,7 @@ const server = http.createServer(async (req, res) => {
       return json({
         ok: true,
         referralCode: uid,
-        referralUrl: `${protocol}://${host}/?ref=${encodeURIComponent(uid)}&auth=register`,
+        referralUrl: `${protocol}://${host}/app?ref=${encodeURIComponent(uid)}&auth=register`,
         ...stats
       });
     }
