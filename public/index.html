@@ -711,6 +711,150 @@
   @media (max-width:960px) {
     #ltable, #ctable { table-layout:auto; min-width:760px; }
   }
+
+  /* === Calm, Ultra-User-Friendly Notion/Airbnb UI Layer === */
+  :root {
+    --bg:#fafbfc;
+    --panel:#ffffff;
+    --card:#ffffff;
+    --card2:#f3f5f8;
+    --elevated:#f7f9fc;
+    --sb-bg:#ffffff;
+    --sb-border:#edf0f5;
+    --bd:#e8ecf2;
+    --bd2:#d5dce6;
+    --muted:#64748b;
+    --txt:#0f172a;
+    --shadow:0 1px 2px rgba(15,23,42,.03);
+    --shadow-md:0 8px 24px rgba(15,23,42,.06);
+  }
+  body.dark {
+    --bg:#090d16;
+    --panel:#0f1523;
+    --card:#0f1523;
+    --card2:#161f33;
+    --elevated:#141d2f;
+    --sb-bg:#0b101c;
+    --sb-border:#1b2436;
+    --bd:#1c2638;
+    --bd2:#2a3750;
+  }
+  .sidebar { width:222px; }
+  .brand { height:60px; padding:0 18px; border-bottom:1px solid var(--sb-border); }
+  .sidebar-nav-wrap { padding:16px 12px; }
+  .tabs { gap:4px; }
+  .tab {
+    padding:9px 12px; border-radius:10px; font-size:13.5px; font-weight:500;
+    color:var(--muted); gap:10px;
+  }
+  .tab.active {
+    background:var(--acc-soft); color:var(--acc); font-weight:600; box-shadow:none;
+  }
+  .sidebar-footer { padding:12px; gap:8px; border-top:1px solid var(--sb-border); }
+  .sidebar-quota-mini {
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:8px 10px; border-radius:10px; background:var(--elevated);
+    font-size:12px; color:var(--muted);
+  }
+  .user-card { border:none; background:var(--elevated); padding:9px 10px; border-radius:10px; }
+  header { min-height:60px; padding:8px 32px; border-bottom:1px solid var(--bd); }
+  .hdr-subtitle { display:none !important; }
+  main { padding:28px 32px 72px; max-width:1180px; }
+
+  /* Calm Discovery Header & 3-Step Flow */
+  .calm-top-row {
+    display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap;
+    gap:14px; margin-bottom:20px;
+  }
+  .calm-top-row h1 { margin:0; font-size:26px; font-weight:700; letter-spacing:-.03em; color:var(--txt); }
+  .calm-top-row p { margin:5px 0 0; font-size:14px; color:var(--muted); }
+  .mode-switch {
+    display:inline-flex; padding:3px; border-radius:10px; background:var(--card2);
+    border:1px solid var(--bd); gap:2px;
+  }
+  .mode-switch button {
+    background:transparent; color:var(--muted); border:none; box-shadow:none;
+    padding:6px 13px; border-radius:8px; font-size:12.5px; font-weight:600;
+  }
+  .mode-switch button.active {
+    background:var(--panel); color:var(--txt); box-shadow:0 1px 3px rgba(15,23,42,.08);
+  }
+  .steps-hint {
+    display:flex; flex-wrap:wrap; gap:16px; margin-top:14px; font-size:12.5px; color:var(--muted);
+  }
+  .steps-hint span { display:inline-flex; align-items:center; gap:6px; }
+  .steps-hint i {
+    width:20px; height:20px; border-radius:50%; background:var(--acc-soft); color:var(--acc);
+    font-style:normal; font-size:11px; font-weight:700; display:inline-grid; place-items:center;
+  }
+
+  /* Airbnb-Style Simple 3-Part Search Bar */
+  .search-card {
+    background:var(--panel); border:1px solid var(--bd); border-radius:16px;
+    padding:18px 20px; box-shadow:0 6px 24px rgba(15,23,42,.04); margin-bottom:20px;
+  }
+  .search-row-calm {
+    display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1.15fr) auto auto;
+    gap:10px; align-items:flex-end;
+  }
+  @media (max-width:860px) { .search-row-calm { grid-template-columns:1fr 1fr; } }
+  @media (max-width:600px) { .search-row-calm { grid-template-columns:1fr; } }
+  .search-extra-drawer {
+    display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--bd);
+    grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; align-items:flex-end;
+  }
+  .search-extra-drawer.open { display:grid; animation:fadeIn .15s ease; }
+
+  /* Calm Single-Line Summary Strip (Replaces 5 noisy KPI boxes) */
+  .stats.calm-strip {
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 14px;
+    padding:10px 14px; border-radius:12px; background:var(--panel); border:1px solid var(--bd);
+  }
+  .stats.calm-strip:empty { display:none; padding:0; margin:0; border:none; }
+  .calm-metric {
+    display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:8px;
+    font-size:12.5px; color:var(--muted); cursor:pointer; transition:background .14s, color .14s;
+  }
+  .calm-metric:hover { background:var(--elevated); color:var(--txt); }
+  .calm-metric.is-on { background:var(--acc-soft); color:var(--acc); font-weight:600; }
+  .calm-metric b { font-size:13.5px; font-weight:700; color:var(--txt); font-variant-numeric:tabular-nums; }
+  .calm-metric.is-on b { color:var(--acc); }
+  .calm-sep { color:var(--bd2); user-select:none; }
+
+  /* Calm Refinement Bar */
+  .refinement-bar {
+    background:transparent; border:none; box-shadow:none; padding:0; margin-bottom:12px;
+  }
+
+  /* Calm 3-Column Clean Table */
+  .wrap { border-radius:14px; border:1px solid var(--bd); box-shadow:var(--shadow); margin-top:0; }
+  #ltable th, #ctable th {
+    background:var(--panel); border-bottom:1px solid var(--bd);
+    padding:12px 18px; font-size:11.5px; font-weight:600; color:var(--muted);
+  }
+  #ltable td, #ctable td { padding:15px 18px; border-bottom:1px solid var(--bd); }
+  tbody tr:hover td { background:var(--elevated); }
+  .calm-tag {
+    display:inline-flex; align-items:center; padding:2px 8px; border-radius:6px;
+    font-size:11.5px; font-weight:600; background:var(--card2); color:var(--txt);
+  }
+  .calm-tag.noweb { background:rgba(220,38,38,.09); color:#b91c1c; }
+  body.dark .calm-tag.noweb { background:rgba(248,113,113,.15); color:#fca5a5; }
+  .calm-tag.web { background:var(--acc-soft); color:var(--acc); }
+  .calm-tag.done { background:var(--ok-soft); color:var(--ok); }
+
+  /* Calm Minimal Cards */
+  .leads-cards-grid { gap:16px; margin-top:0; }
+  .lead-card-box {
+    border-radius:16px; padding:20px; border:1px solid var(--bd);
+    box-shadow:var(--shadow); gap:14px;
+  }
+  .lead-card-box:hover { border-color:var(--bd2); box-shadow:var(--shadow-md); }
+  .starter-card {
+    border-radius:14px; padding:18px 20px; border:1px solid var(--bd);
+    background:var(--panel); box-shadow:none;
+  }
+  .starter-card:hover { border-color:var(--acc); box-shadow:var(--shadow-md); }
 </style>
 </head>
 <body>
@@ -725,47 +869,33 @@
           </div>
           <div style="min-width:0"><h1>OrbitZeno</h1><span>Client &amp; Lead OS</span></div>
         </a>
-        <button type="button" id="mobileSidebarClose" class="sec mobile-only-btn" onclick="closeMobileSidebar()" aria-label="Close menu" style="padding:4px 8px;font-size:13px">✕</button>
+        <button type="button" id="mobileSidebarClose" class="sec mobile-only-btn" onclick="closeMobileSidebar()" aria-label="Close menu" style="padding:4px 8px;font-size:13px">&#10005;</button>
       </div>
       <div class="sidebar-nav-wrap">
-        <div class="nav-section-lbl">Discovery</div>
         <div class="tabs">
           <div class="tab active" data-p="leads">
             <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>Business Leads</span>
+            <span>Find Leads</span>
           </div>
-          <div class="tab" data-p="check">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <span>Check URLs</span>
+          <div class="tab" data-p="apps">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="14" rx="1"/></svg>
+            <span>My Pipeline</span>
+          </div>
+          <div class="tab" data-p="outreach">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span>Campaigns</span>
           </div>
           <div class="tab" data-p="jobs">
             <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
             <span>Remote Jobs</span>
           </div>
-        </div>
-
-        <div class="nav-section-lbl">Pipeline &amp; Outreach</div>
-        <div class="tabs">
-          <div class="tab" data-p="apps">
-            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="14" rx="1"/></svg>
-            <span>My Applications</span>
-          </div>
-          <div class="tab" data-p="outreach">
-            <svg class="ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            <span>Outreach Hub</span>
-          </div>
-        </div>
-
-        <div class="nav-section-lbl">Insights &amp; Account</div>
-        <div class="tabs">
-          <div class="tab" data-p="analytics">
-            <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            <span>Analytics</span>
-          </div>
           <div class="tab" data-p="profile">
             <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-            <span>My Profile</span>
+            <span>Settings</span>
           </div>
+          <!-- Hidden tabs triggered cleanly from contextual toggles & Cmd+K -->
+          <div class="tab" data-p="check" style="display:none"><span>Check URLs</span></div>
+          <div class="tab" data-p="analytics" style="display:none"><span>Analytics</span></div>
           <div class="tab" data-p="admin" id="adminNavTab" style="display:none">
             <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l3 7 7-3-3 12H5L2 6l7 3z"/></svg>
             <span>Super Admin</span>
@@ -775,26 +905,23 @@
     </div>
 
     <div class="sidebar-footer">
-      <div id="dailyGoal" class="sidebar-widget"></div>
+      <div id="dailyGoal" style="display:none"></div>
 
-      <!-- User Quota / Membership Widget -->
-      <div id="userQuotaCard" class="sidebar-widget">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <span style="font-weight:600;font-size:12px;color:var(--txt)" id="quotaPlanBadge">Free Plan</span>
-          <button type="button" id="sidebarUpgradeBtn" onclick="openPricingModal()" style="padding:2px 8px;font-size:11px;border-radius:6px;background:var(--acc-soft);color:var(--acc);border:none;cursor:pointer;font-weight:600">Upgrade</button>
+      <!-- Compact Single-Row Plan Quota -->
+      <div id="userQuotaCard" class="sidebar-quota-mini">
+        <div style="min-width:0">
+          <span style="font-weight:600;color:var(--txt)" id="quotaPlanBadge">Free</span>
+          <span style="margin:0 4px">&middot;</span>
+          <span id="quotaRemainingText" class="tabular">10 left</span>
+          <span id="quotaUsedText" style="display:none">0 / 10 used today</span>
+          <div id="quotaProgressBar" style="display:none"></div>
         </div>
-        <div style="height:5px;border-radius:99px;background:var(--card2);overflow:hidden;margin-bottom:5px">
-          <div id="quotaProgressBar" style="height:100%;width:0%;background:var(--acc);transition:width .3s"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)" class="tabular">
-          <span id="quotaUsedText">0 / 10 used today</span>
-          <span id="quotaRemainingText" style="font-weight:600;color:var(--txt)">10 left</span>
-        </div>
+        <button type="button" id="sidebarUpgradeBtn" onclick="openPricingModal()" style="padding:3px 9px;font-size:11.5px;border-radius:7px;background:var(--acc-soft);color:var(--acc);border:none;font-weight:600">Upgrade</button>
       </div>
 
       <div class="user-card" id="sidebarUserCard" onclick="openAuthModal()">
         <div class="avatar" id="sidebarAvatar">U</div>
-        <div style="min-width:0;flex:1"><b id="sidebarUserName">Guest User</b><span id="sidebarUserSubtitle">Click to Sign In / Register</span></div>
+        <div style="min-width:0;flex:1"><b id="sidebarUserName">Guest User</b><span id="sidebarUserSubtitle">Sign in or register</span></div>
       </div>
     </div>
   </aside>
@@ -804,7 +931,7 @@
         <button type="button" id="mobileMenuBtn" class="sec mobile-only-btn" onclick="toggleMobileSidebar()" aria-label="Open menu" style="padding:6px 8px;flex-shrink:0">
           <svg class="ico" style="width:17px;height:17px" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
-        <h2 id="pageTitle">Business Leads</h2>
+        <h2 id="pageTitle">Find Leads</h2>
         <span id="pageSubtitle" class="hdr-subtitle">· Multi-source discovery &amp; ad-pixel intelligence</span>
       </div>
       <div class="hdr-actions">
@@ -826,22 +953,51 @@
   <div id="dueBanner" style="display:none;margin-bottom:12px;padding:9px 14px;border-radius:10px;background:var(--warn-soft);border:1px solid rgba(217,119,6,.28);color:var(--warn);font-size:12.5px;align-items:center;justify-content:space-between;gap:10px"></div>
   <!-- LEADS -->
   <section class="panel active" id="leads">
-    <!-- Minimal Editorial Discovery Header (Shown on fresh load / when no leads) -->
-    <div id="freshHeroBanner" class="fresh-hero">
+    <!-- Calm Top Row with Contextual Mode Toggle -->
+    <div id="freshHeroBanner" class="calm-top-row">
       <div>
-        <h1>Find verified high-ticket clients</h1>
-        <p>Pick a city and business niche below, or launch a one-click playbook to discover leads with ad-pixel &amp; contact intelligence.</p>
+        <h1>Find clients who need your work</h1>
+        <p>Pick a city and business type below — get verified contacts and send tailored pitches in seconds.</p>
+        <div class="steps-hint">
+          <span><i>1</i> Search city &amp; niche</span>
+          <span><i>2</i> Pick a business</span>
+          <span><i>3</i> Click Pitch &rarr;</span>
+        </div>
+      </div>
+      <div class="mode-switch">
+        <button type="button" class="active">Discover Leads</button>
+        <button type="button" onclick="document.querySelector('.tab[data-p=check]')?.click()">Check URLs</button>
       </div>
     </div>
 
-    <!-- Zone 1: Unified Search Command Dock -->
+    <!-- Clean Airbnb-Style Search Dock (Only City + Niche + Find Leads visible by default!) -->
     <div class="search-card">
-      <div class="search-row-main">
+      <div class="search-row-calm">
         <div class="search-box-field">
-          <span>
-            <svg class="ico" style="width:13px;height:13px;color:var(--acc)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            Country
-          </span>
+          <span>City / Location</span>
+          <div class="ms" id="areaMS"></div>
+        </div>
+        <div class="search-box-field">
+          <span>Business Type / Niche</span>
+          <div class="ms" id="catMS"></div>
+        </div>
+        <button type="button" id="searchExtraBtn" class="sec" onclick="toggleSearchExtra()" style="height:42px;padding:0 14px;border-radius:10px;font-size:12.5px">
+          <svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span>Options</span>
+        </button>
+        <div style="display:flex;gap:8px;align-items:flex-end">
+          <button id="goLeads" class="search-btn-primary">
+            <svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Find Leads</span>
+          </button>
+          <button id="stopLeads" class="sec" style="display:none;color:#b91c1c;border-color:#fecaca;background:#fef2f2;height:42px;padding:0 14px">Stop</button>
+        </div>
+      </div>
+
+      <!-- Optional Search Controls (Country + Platform + Quick Picks) Hidden Until Needed -->
+      <div id="searchExtraDrawer" class="search-extra-drawer">
+        <div class="search-box-field">
+          <span>Country</span>
           <select id="countrySelect" onchange="onCountryDropdownChange(this.value)">
             <option value="ALL">All Countries</option>
             <option value="India">India</option>
@@ -854,146 +1010,108 @@
           </select>
         </div>
         <div class="search-box-field">
-          <span>
-            <svg class="ico" style="width:13px;height:13px;color:var(--acc)" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            State / City
-          </span>
-          <div class="ms" id="areaMS"></div>
-        </div>
-        <div class="search-box-field">
-          <span>
-            <svg class="ico" style="width:13px;height:13px;color:var(--acc)" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-            Business Category / Niche
-          </span>
-          <div class="ms" id="catMS"></div>
-        </div>
-        <div class="search-box-field">
-          <span>
-            <svg class="ico" style="width:13px;height:13px;color:var(--acc)" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            Platform / Tech Need
-          </span>
+          <span>Platform / Tech Need</span>
           <div class="ms" id="platMS"></div>
         </div>
-        <div style="display:flex;gap:8px;align-items:flex-end">
-          <button id="goLeads" class="search-btn-primary">
-            <svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>Find Leads</span>
-          </button>
-          <button id="stopLeads" class="sec" style="display:none;color:#b91c1c;border-color:#fecaca;background:#fef2f2;height:42px;padding:0 14px">Stop</button>
-        </div>
-      </div>
-
-      <!-- Compact Search Footer: Quick Picks & Active Filter Chips (Hidden when empty) -->
-      <div class="chips-container" id="searchHelperRow" style="justify-content:space-between">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button type="button" id="userPersonalPick" class="qp-chip" style="display:none;background:linear-gradient(135deg,#0f172a,#1e293b);color:#ffffff;border-color:#0f172a;font-weight:700;padding:5px 12px" onclick="triggerMyNicheSearch()">My Niche</button>
-          <button type="button" id="quickTrayBtn" class="sec" onclick="toggleQuickTray()" style="padding:5px 11px;font-size:11.5px;border-radius:99px;font-weight:600;color:var(--acc-dark);border-color:var(--bd2)">Quick Picks &amp; Presets ▾</button>
-          <span class="small" style="font-size:11.5px;color:#94a3b8" id="freshFilterHint">Select City + Category above — auto-searches on selection</span>
+          <button type="button" id="userPersonalPick" class="qp-chip" style="display:none" onclick="triggerMyNicheSearch()">My Niche</button>
+          <button type="button" id="quickTrayBtn" class="sec" onclick="toggleQuickTray()" style="height:42px;padding:0 14px;border-radius:10px;font-size:12.5px">Quick Picks &#9662;</button>
+          <div id="userPersonalBadge" class="user-personal-badge" style="display:none"></div>
         </div>
-        <div id="userPersonalBadge" class="user-personal-badge" style="display:none"></div>
       </div>
 
-      <div class="chips-container" id="activeChipsBar" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed #e2e8f0">
+      <div class="chips-container" id="activeChipsBar" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)">
         <div id="chipsList" style="display:inline-flex;gap:6px;flex-wrap:wrap"></div>
-        <button type="button" class="sec" onclick="clearAllSelections()" style="padding:3px 10px;font-size:11px;border-radius:99px;margin-left:auto;color:#ef4444">Reset All Filters</button>
+        <button type="button" class="sec" onclick="clearAllSelections()" style="padding:4px 10px;font-size:11.5px;border-radius:8px;margin-left:auto;color:var(--muted)">Clear</button>
       </div>
 
-      <!-- Collapsible Quick Picks & Saved Presets Tray (Hidden by Default) -->
       <div class="quick-tray" id="quickPicksTray">
         <div class="quick-ribbon" id="quickPicksRibbon">
-          <div class="qp-chip" onclick="quickSearchPreset('smo_post_design')">SMO &amp; Post Design</div>
-          <div class="qp-chip" onclick="quickSearchPreset('flyer_brochure')">Flyer &amp; Print Leads</div>
-          <div class="qp-chip" onclick="quickSearchPreset('seo_local')">SEO &amp; GMB Ranking</div>
-          <div class="qp-chip" onclick="quickSearchPreset('dubai_food')">Dubai Restaurants</div>
           <div class="qp-chip" onclick="quickSearchPreset('indore_health_noweb')">Indore Clinics (No Web)</div>
+          <div class="qp-chip" onclick="quickSearchPreset('dubai_food')">Dubai Restaurants</div>
           <div class="qp-chip" onclick="quickSearchPreset('usa_shopify')">USA Shopify Stores</div>
           <div class="qp-chip" onclick="quickSearchPreset('mumbai_realestate')">Mumbai Real Estate</div>
+          <div class="qp-chip" onclick="quickSearchPreset('seo_local')">SEO &amp; GMB Ranking</div>
           <div class="qp-chip" onclick="quickSearchPreset('speed_fix')">WP Speed Fix</div>
-          <div class="qp-chip" onclick="quickSearchPreset('delhi_taxi')">Delhi Car Rental</div>
           <div class="qp-chip" onclick="quickSearchPreset('jaipur_resorts')">Jaipur Resorts</div>
         </div>
         <div id="presetBar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
       </div>
     </div>
 
-    <!-- Zone 2: Clean Single-Row Toolbar (Revealed when results appear) -->
+    <!-- Calm Single-Line Summary Strip (Shown only when leads exist) -->
+    <div class="stats calm-strip" id="lstats"></div>
+
+    <!-- Clean Minimal Results Bar (Revealed when results appear) -->
     <div id="resultsToolbar" style="display:none;flex-direction:column">
       <div class="refinement-bar">
         <div class="refinement-left">
-          <input id="leadFilter" placeholder="Filter results (name, city, issue)..." style="min-width:210px;max-width:260px;padding:6.5px 11px;font-size:12.5px" />
-          <div class="tog-pill" id="pillWhatsApp" onclick="toggleQuickFilter('whatsapp')">WhatsApp</div>
-          <div class="tog-pill" id="pillNoWeb" onclick="toggleQuickFilter('noweb')">No Website</div>
-          <div class="tog-pill" id="pillEmail" onclick="toggleQuickFilter('email')">Email</div>
-          <button type="button" class="sec" id="advToggleBtn" onclick="toggleAdvDrawer()" style="padding:5.5px 11px;font-size:12px">
-            <span>Filters &amp; Sort</span> <span id="advChevron">▾</span>
+          <input id="leadFilter" placeholder="Filter by business name, city..." style="min-width:220px;max-width:280px;height:36px;padding:6px 12px;font-size:13px;border-radius:10px" />
+          <button type="button" class="sec" id="advToggleBtn" onclick="toggleAdvDrawer()" style="height:36px;padding:0 13px;font-size:12.5px;border-radius:10px">
+            <span>Filters &amp; Sort</span> <span id="advChevron">&#9662;</span>
           </button>
-
           <input type="checkbox" id="onlyEmail" style="display:none" />
           <input type="checkbox" id="hidePitched" style="display:none" />
           <input type="checkbox" id="highReputation" style="display:none" />
         </div>
 
         <div class="refinement-right">
-          <div style="display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#f8fafc">
-            <button type="button" id="btnViewTable" onclick="setLeadViewMode('table')" style="padding:6px 10px;font-size:12px;background:var(--acc);color:#fff;border:none;border-radius:0;box-shadow:none" title="Table View">Table</button>
-            <button type="button" id="btnViewCards" onclick="setLeadViewMode('cards')" class="sec" style="padding:6px 10px;font-size:12px;border:none;border-radius:0;box-shadow:none" title="Card Grid View">Cards</button>
+          <div class="mode-switch">
+            <button type="button" id="btnViewTable" onclick="setLeadViewMode('table')" class="active">List</button>
+            <button type="button" id="btnViewCards" onclick="setLeadViewMode('cards')">Cards</button>
           </div>
-
-          <button class="sec" onclick="startPitchQueue()" style="color:var(--acc-dark);font-weight:700;padding:6px 11px;font-size:12px" title="Pitch unpitched leads one-by-one">Pitch Queue</button>
-          <button type="button" class="sec" onclick="exportLeadsCSV()" style="padding:6px 12px;font-size:12px;font-weight:700;color:#047857;background:#ecfdf5;border-color:#a7f3d0" title="Export current leads to Excel / CSV">Export CSV</button>
-
+          <button type="button" class="sec" onclick="exportLeadsCSV()" style="height:36px;padding:0 13px;font-size:12.5px;border-radius:10px">Export CSV</button>
           <div style="position:relative;display:inline-block">
-            <button type="button" class="sec" onclick="toggleMoreTools()" style="padding:6px 10px;font-size:12px">More ▾</button>
+            <button type="button" class="sec" onclick="toggleMoreTools()" style="height:36px;padding:0 12px;font-size:12.5px;border-radius:10px">More &#9662;</button>
             <div id="moreToolsMenu" class="dropdown-menu">
-              <button type="button" class="dropdown-item" onclick="saveCurrentLeadList();toggleMoreTools()">Save Current Lead List</button>
-              <button type="button" class="dropdown-item" onclick="openOutreachWithLeads();toggleMoreTools()">📧 Send Leads to Bulk Campaign</button>
+              <button type="button" class="dropdown-item" onclick="startPitchQueue();toggleMoreTools()">Pitch Queue (1-by-1)</button>
+              <button type="button" class="dropdown-item" onclick="saveCurrentLeadList();toggleMoreTools()">Save Current List</button>
+              <button type="button" class="dropdown-item" onclick="openOutreachWithLeads();toggleMoreTools()">Send to Bulk Campaign</button>
               <button type="button" class="dropdown-item" onclick="searchGoogleMapsLeads();toggleMoreTools()">Search Google Maps</button>
               <button type="button" class="dropdown-item" onclick="searchLinkedInLeads();toggleMoreTools()">Search LinkedIn Leads</button>
-              <a href="/" target="_blank" class="dropdown-item" style="text-decoration:none" onclick="toggleMoreTools()">OrbitZeno Landing Page ↗</a>
-              <a href="https://docs.google.com/spreadsheets/d/1qyaz_ecGGaj80m6r207WKzYuytHO53r91MMnyHWmQBQ/edit?usp=sharing" target="_blank" class="dropdown-item" style="text-decoration:none" onclick="toggleMoreTools()">Open Connected Sheet</a>
+              <a href="/" target="_blank" class="dropdown-item" style="text-decoration:none" onclick="toggleMoreTools()">OrbitZeno Landing Page &#8599;</a>
               <button type="button" class="dropdown-item" onclick="toggleShortcutsModal();toggleMoreTools()">Keyboard Shortcuts (?)</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Collapsible Filters, Sort & Scan Settings Drawer -->
+      <!-- Clean Collapsible Filters & Sort Drawer -->
       <div class="adv-drawer" id="advDrawer">
+        <div class="tog-pill" id="pillNoWeb" onclick="toggleQuickFilter('noweb')">No Website</div>
+        <div class="tog-pill" id="pillWhatsApp" onclick="toggleQuickFilter('whatsapp')">WhatsApp</div>
+        <div class="tog-pill" id="pillEmail" onclick="toggleQuickFilter('email')">Has Email</div>
         <div class="tog-pill" id="pillHidePitched" onclick="toggleQuickFilter('hidepitched')">Hide Pitched</div>
-        <div class="tog-pill" id="pillHighRep" onclick="toggleQuickFilter('highrep')">High-Value Only</div>
-        <div class="tog-pill" id="pillRunningAds" onclick="toggleQuickFilter('ads')">💰 Running Ads</div>
+        <div class="tog-pill" id="pillHighRep" onclick="toggleQuickFilter('highrep')">High-Value</div>
+        <div class="tog-pill" id="pillRunningAds" onclick="toggleQuickFilter('ads')">Running Ads</div>
         <label style="flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--muted)">Sort:
-          <select id="leadSort" onchange="renderLeads()" style="min-width:150px;padding:5px 9px;font-size:12px">
-            <option value="hot">Hot Score</option>
+          <select id="leadSort" onchange="renderLeads()" style="min-width:140px;padding:5px 9px;font-size:12px">
+            <option value="hot">Best Match</option>
             <option value="noweb">No Website First</option>
             <option value="email">Has Email First</option>
             <option value="phone">Has Phone First</option>
-            <option value="name">Name A–Z</option>
+            <option value="name">Name A-Z</option>
           </select>
         </label>
         <label style="flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--muted)">Source:
-          <select id="sourceFilter" style="min-width:165px;padding:5px 9px;font-size:12px">
+          <select id="sourceFilter" style="min-width:145px;padding:5px 9px;font-size:12px">
             <option value="all">All Sources</option>
-            <option value="Google Places / Maps">Google Places / Maps</option>
-            <option value="JustDial">JustDial (India)</option>
-            <option value="IndiaMART">IndiaMART (B2B)</option>
+            <option value="Google Places / Maps">Google Places</option>
+            <option value="JustDial">JustDial</option>
+            <option value="IndiaMART">IndiaMART</option>
             <option value="YellowPages">YellowPages</option>
             <option value="Yelp">Yelp</option>
             <option value="OpenStreetMap">OpenStreetMap</option>
             <option value="Shopify Store">Shopify Store</option>
-            <option value="Web Discovery">Web Discovery</option>
           </select>
         </label>
-        <label style="flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--muted)">Max scan:
-          <input id="maxScan" type="number" value="300" min="10" max="500" style="min-width:76px;max-width:84px;padding:5px 8px;font-size:12px" />
+        <label style="flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--muted)">Max:
+          <input id="maxScan" type="number" value="300" min="10" max="500" style="min-width:68px;max-width:74px;padding:5px 8px;font-size:12px" />
         </label>
       </div>
     </div>
 
-    <!-- Saved Lead Lists / Folders (Shown only when lists exist) -->
     <div id="savedListsBar" style="display:none;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center"></div>
-
-    <!-- Compact Progress Bar & 1-Line Status Strip (Raw log hidden unless toggled) -->
     <div class="bar" id="barWrap"><div id="bar"></div></div>
     <div class="status-strip" id="liveStatusStrip">
       <span id="liveStatusText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Ready</span>
@@ -1001,22 +1119,21 @@
     </div>
     <div id="log"></div>
 
-    <!-- Clean 4-KPI Bar -->
-    <div class="stats" id="lstats"></div>
-
-    <!-- Guided First-Time Onboarding Empty Hero -->
+    <!-- Guided Starter Cards -->
     <div id="leadsEmptyHero" class="onboarding-hero" style="display:none"></div>
 
-    <!-- Table View -->
+    <!-- Clean 3-Column List View -->
     <div class="wrap" id="ltableWrap"><table id="ltable"></table></div>
 
-    <!-- Card Grid View -->
+    <!-- Clean Minimal Card Grid View -->
     <div class="leads-cards-grid" id="lcardsWrap"></div>
+    <div id="leadsUnlockBanner" style="display:none;margin-top:16px;padding:18px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--acc-bd);align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;box-shadow:var(--shadow)"></div>
   </section>
 
   <!-- CHECK URLS -->
   <section class="panel" id="check">
-    <p class="small">Paste any websites (one per line) – Google Maps, Instagram bio, directories, etc. Agent will tell the platform, contacts & problems to pitch.</p>
+    <div class="calm-top-row" style="margin-bottom:14px"><div><h1 style="font-size:22px">Check Website URLs</h1><p>Paste any list of websites to inspect tech stack, contacts, and pitch opportunities.</p></div><div class="mode-switch"><button type="button" onclick="document.querySelector('.tab[data-p=leads]')?.click()">Discover Leads</button><button type="button" class="active">Check URLs</button></div></div>
+    <p class="small" style="display:none">Paste any websites (one per line) – Google Maps, Instagram bio, directories, etc. Agent will tell the platform, contacts & problems to pitch.</p>
     <textarea id="urls" placeholder="example-jewels.com&#10;https://somerestaurant.ae"></textarea>
     <div class="row" style="margin-top:10px"><button id="goCheck">Check Websites</button><button class="sec" onclick="exportCSV('check')">⬇ CSV</button></div>
     <div class="bar"><div id="cbar"></div></div>
@@ -1101,7 +1218,8 @@
         <button onclick="openQuickAddApp('single')">➕ Add / Recover Pitch</button>
         <div style="display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#f8fafc">
           <button type="button" id="btnAppsTable" onclick="setAppsViewMode('table')" style="padding:6px 10px;font-size:12px;background:var(--acc);color:#fff;border:none;border-radius:0;box-shadow:none">📋 Table</button>
-          <button type="button" id="btnAppsKanban" onclick="setAppsViewMode('kanban')" class="sec" style="padding:6px 10px;font-size:12px;border:none;border-radius:0;box-shadow:none">📊 CRM Kanban</button>
+          <button type="button" id="btnAppsKanban" onclick="setAppsViewMode('kanban')" class="sec" style="padding:6px 10px;font-size:12px;border:none;border-radius:0;box-shadow:none">Kanban</button>
+          <button type="button" onclick="document.querySelector('.tab[data-p=analytics]')?.click()" class="sec" style="padding:6px 10px;font-size:12px;border:none;border-radius:0;box-shadow:none">Analytics</button>
         </div>
         <select id="appFilter" onchange="renderApps()" style="min-width:160px;padding:6px 10px;font-size:12px">
           <option value="">All Records</option>
@@ -3857,11 +3975,17 @@ async function openDirectInstaDM(kind, idx) {
   showToast('📋 Instagram DM copied to clipboard! Just paste & send.');
 }
 
+function toggleSearchExtra() {
+  const d = $('searchExtraDrawer');
+  const b = $('searchExtraBtn');
+  if (!d) return;
+  const open = d.classList.toggle('open');
+  if (b) b.style.borderColor = open ? 'var(--acc)' : '';
+}
+
 function compactScoreBadge(l) {
   const s = leadScoreNum(l);
-  const cls = s >= 80 ? 'score-hot' : (s >= 55 ? 'score-warm' : 'score-cool');
-  const lbl = s >= 80 ? 'Hot' : (s >= 55 ? 'Warm' : 'Lead');
-  return `<span class="score-chip ${cls}" title="Lead Priority Score: ${s}/100">${lbl} ${s}</span>`;
+  return `<span class="calm-tag" title="Lead Priority Score: ${s}/100">${s}</span>`;
 }
 
 function leadRow(l, kind, idx) {
@@ -3869,63 +3993,47 @@ function leadRow(l, kind, idx) {
   const isNoWeb = l.platform === 'No Website' || !l.website;
   const key = l.website || l.osm || l.name;
   const st = trackedMap().get(key);
-  const src = l.source || 'Web Discovery';
   const waDigits = getWhatsAppDigits(l);
   const emails = l.emails || [];
   const phones = l.phones || [];
-  const socLinks = Object.entries(l.socials || {}).slice(0, 3).map(([k, v]) => `<a target="_blank" href="${esc(v)}" style="font-size:11px;text-transform:capitalize">${esc(k)}</a>`).join(' &middot; ');
 
-  const websiteCell = isNoWeb
-    ? `<span class="pill Restricted" style="margin:0">No Website</span>`
-    : `<div style="min-width:0"><a target="_blank" href="${esc(l.website)}" style="font-size:12.5px;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(l.website)}">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a><div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap"><span class="pill ${['WordPress','Shopify'].includes(l.platform) ? l.platform : 'other'}" style="margin:0;font-size:10.5px">${esc(l.platform)}</span>${l.woocommerce ? '<span class="pill WordPress" style="margin:0;font-size:10.5px">Woo</span>' : ''}</div></div>`;
+  const statusTag = isNoWeb
+    ? '<span class="calm-tag noweb">No Website</span>'
+    : `<span class="calm-tag web">${esc(l.platform)}</span>`;
 
-  const opps = (l.opportunities || []).filter((o) => !isNoWeb || !/no website|high value web/i.test(o));
-  let angleHtml = '';
-  if (isNoWeb) {
-    angleHtml = `<span class="small" style="color:var(--txt);font-weight:500">New website &amp; Google profile</span>`;
-  } else if (opps.length) {
-    angleHtml = `<div style="display:flex;flex-wrap:wrap;gap:4px">${opps.slice(0, 2).map((o) => `<span class="pill op" style="margin:0;font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(o)}">${esc(o.length > 28 ? o.slice(0, 27) + '...' : o)}</span>`).join('')}${opps.length > 2 ? `<span class="pill other" style="margin:0;font-size:10.5px" title="${esc(opps.slice(2).join(', '))}">+${opps.length - 2}</span>` : ''}</div>`;
-  } else {
-    angleHtml = `<span class="pill Shopify" style="margin:0;font-size:11px">Maintenance &amp; SEO</span>`;
-  }
+  const domainLine = !isNoWeb
+    ? ` &middot; <a target="_blank" href="${esc(l.website)}" style="color:var(--muted);font-weight:500">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>`
+    : '';
 
   const icoWa = '<svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
-  const icoCall = '<svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
-  const icoUser = '<svg class="ico" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
 
   return `<tr>
     <td>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-        <span class="tbl-biz-name" title="${esc(l.name)}">${esc(l.name)}</span>
-        ${compactScoreBadge(l)}
-        ${st ? `<span class="pill Shopify" style="margin:0;font-size:10.5px">&#10003; ${esc(st)}</span>` : ''}
-        ${l.isRunningAds ? `<span class="pill op" style="margin:0;font-size:10.5px" title="${esc((l.adSignals||[]).join(', '))}">Ads</span>` : ''}
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="tbl-biz-name" style="font-size:14px" title="${esc(l.name)}">${esc(l.name)}</span>
+        ${statusTag}
+        ${st ? `<span class="calm-tag done">&#10003; ${esc(st)}</span>` : ''}
       </div>
-      <div class="tbl-sub" title="${esc((l.category || '') + ' - ' + (l.address || ''))}">
-        ${esc(l.category || 'Business')}${l.address ? ' &middot; ' + esc(l.address) : ''} &middot; <span style="color:var(--ok);font-weight:500">${esc(src)}</span>
-      </div>
-    </td>
-    <td>${websiteCell}</td>
-    <td>
-      <div class="tbl-contact">
-        ${emails.length ? `<a target="_blank" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emails[0])}" title="${esc(emails[0])}">${esc(emails[0])}</a>` : ''}
-        ${phones.length ? `<span class="tabular" style="color:var(--txt);font-weight:500" title="${esc(phones.join(', '))}">${esc(phones[0])}${phones.length > 1 ? ` +${phones.length - 1}` : ''}</span>` : ''}
-        ${socLinks ? `<div>${socLinks}</div>` : ''}
-        ${(!emails.length && !phones.length && !socLinks) ? '<span class="small">&mdash;</span>' : ''}
+      <div class="tbl-sub" style="margin-top:4px" title="${esc((l.category || '') + ' - ' + (l.address || ''))}">
+        ${esc(l.category || 'Business')}${l.address ? ' &middot; ' + esc(l.address) : ''}${domainLine}
       </div>
     </td>
-    <td>${angleHtml}</td>
     <td>
-      <div class="tbl-actions">
-        <button onclick="openPitch('${kind}',${idx})" style="padding:6px 11px;font-size:12px;white-space:nowrap">${isNoWeb ? 'Pitch Web' : 'Pitch'}</button>
-        ${waDigits ? `<button type="button" class="sec icon-btn-sm" style="color:var(--ok);border-color:rgba(5,150,105,.3);background:var(--ok-soft)" onclick="openDirectWhatsApp('${kind}',${idx})" title="WhatsApp Pitch">${icoWa}</button>` : ''}
-        ${phones.length ? `<button type="button" class="sec icon-btn-sm" onclick="openColdCallModal('${kind}',${idx})" title="Cold Call Script">${icoCall}</button>` : ''}
-        <button type="button" class="sec icon-btn-sm" onclick="openOwnerModal('${kind}',${idx})" title="Find Owner / Decision Maker">${icoUser}</button>
+      <div class="tbl-contact" style="gap:4px">
+        ${phones.length ? `<span class="tabular" style="color:var(--txt);font-weight:500;font-size:13px">${esc(phones[0])}${phones.length > 1 ? ` +${phones.length - 1}` : ''}</span>` : ''}
+        ${emails.length ? `<a target="_blank" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emails[0])}" style="font-size:12px;color:var(--muted)" title="${esc(emails[0])}">${esc(emails[0])}</a>` : ''}
+        ${(!emails.length && !phones.length) ? '<span class="small">No direct contact</span>' : ''}
+      </div>
+    </td>
+    <td>
+      <div class="tbl-actions" style="gap:7px">
+        ${waDigits ? `<button type="button" class="sec icon-btn-sm" onclick="openDirectWhatsApp('${kind}',${idx})" title="Quick WhatsApp">${icoWa}</button>` : ''}
+        <button onclick="openPitch('${kind}',${idx})" style="padding:7px 14px;font-size:12.5px;border-radius:9px;white-space:nowrap">Pitch &rarr;</button>
       </div>
     </td>
   </tr>`;
 }
-const LHEAD = '<tr><th style="width:28%">Business</th><th style="width:15%">Website &amp; Stack</th><th style="width:21%">Contact</th><th style="width:16%">Pitch Angle</th><th style="width:20%;text-align:right">Actions</th></tr>';
+const LHEAD = '<tr><th style="width:46%">Business</th><th style="width:34%">Contact</th><th style="width:20%;text-align:right">Action</th></tr>';
 
 let filterOnlyEmail = false;
 let filterDirectWA = false;
@@ -4039,17 +4147,11 @@ function setLeadViewMode(mode) {
   leadViewMode = mode;
   lsSet('leadViewMode', mode);
   const isTable = mode === 'table';
-  
   const btnT = $('btnViewTable'), btnC = $('btnViewCards');
   if (btnT && btnC) {
-    btnT.className = isTable ? '' : 'sec';
-    btnT.style.background = isTable ? 'var(--acc)' : '';
-    btnT.style.color = isTable ? '#fff' : '';
-    btnC.className = isTable ? 'sec' : '';
-    btnC.style.background = isTable ? '' : 'var(--acc)';
-    btnC.style.color = isTable ? '' : '#fff';
+    btnT.classList.toggle('active', isTable);
+    btnC.classList.toggle('active', !isTable);
   }
-
   const tableWrap = $('ltableWrap');
   const cardsWrap = $('lcardsWrap');
   if (tableWrap && cardsWrap) {
@@ -4064,61 +4166,37 @@ function leadCard(l, idx) {
   const isNoWeb = l.platform === 'No Website' || !l.website;
   const key = l.website || l.osm || l.name;
   const st = trackedMap().get(key);
-  const src = l.source || 'Web Discovery';
   const waDigits = getWhatsAppDigits(l);
   const phones = l.phones || [];
   const emails = l.emails || [];
 
-  const cleanOpps = (l.opportunities || []).filter((o) => !isNoWeb || !/no website|high value web/i.test(o));
-  const icoWeb = '<svg class="ico" style="width:13px;height:13px;color:var(--muted)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
-  const icoPin = '<svg class="ico" style="width:13px;height:13px;color:var(--muted)" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
-  const icoPhone = '<svg class="ico" style="width:13px;height:13px;color:var(--ok)" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
-  const icoMail = '<svg class="ico" style="width:13px;height:13px;color:var(--acc)" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
+  const statusTag = isNoWeb
+    ? '<span class="calm-tag noweb">No Website</span>'
+    : `<span class="calm-tag web">${esc(l.platform)}</span>`;
 
-  const statusTags = [
-    isNoWeb
-      ? '<span class="pill Restricted" style="margin:0">No Website</span>'
-      : `<span class="pill ${['WordPress','Shopify'].includes(l.platform) ? l.platform : 'other'}" style="margin:0">${esc(l.platform)}</span>`,
-    l.woocommerce ? '<span class="pill WordPress" style="margin:0">WooCommerce</span>' : '',
-    l.isRunningAds ? `<span class="pill op" style="margin:0" title="${esc((l.adSignals||[]).join(', '))}">Running Ads</span>` : '',
-    l.ownerName ? `<span class="pill other" style="margin:0">${esc(l.ownerName)}</span>` : '',
-    st ? `<span class="pill Shopify" style="margin:0">&#10003; ${esc(st)}</span>` : ''
-  ].filter(Boolean).join('');
-
-  const angleSection = isNoWeb
-    ? `<div class="lead-card-angle"><span style="color:var(--txt);font-weight:500">Pitch:</span> <span>Modern mobile website &amp; Google Maps setup</span></div>`
-    : (cleanOpps.length
-        ? `<div class="lead-card-angle">${cleanOpps.slice(0, 2).map((o) => `<span class="pill op" style="margin:0;font-size:11px">${esc(o.length > 36 ? o.slice(0, 35) + '...' : o)}</span>`).join('')}${cleanOpps.length > 2 ? `<span class="pill other" style="margin:0;font-size:10.5px" title="${esc(cleanOpps.slice(2).join(', '))}">+${cleanOpps.length - 2} more</span>` : ''}</div>`
-        : `<div class="lead-card-angle"><span class="pill Shopify" style="margin:0;font-size:11px">Clean site &middot; Speed &amp; SEO growth pitch</span></div>`);
+  const icoWa = '<svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
 
   return `<div class="lead-card-box">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
       <div style="min-width:0">
-        <div style="font-size:15px;font-weight:700;color:var(--txt);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(l.name)}">${esc(l.name)}</div>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.category || 'Business')} &middot; <span style="color:var(--ok);font-weight:500">${esc(src)}</span></div>
+        <div style="font-size:15px;font-weight:700;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(l.name)}">${esc(l.name)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.category || 'Business')}${l.address ? ' &middot; ' + esc(l.address) : ''}</div>
       </div>
-      <div style="flex-shrink:0">${compactScoreBadge(l)}</div>
+      <div style="display:flex;gap:5px;flex-shrink:0">
+        ${statusTag}
+        ${st ? `<span class="calm-tag done">&#10003;</span>` : ''}
+      </div>
     </div>
 
-    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-      ${statusTags}
+    <div style="display:flex;flex-direction:column;gap:5px;font-size:12.5px">
+      ${!isNoWeb ? `<a target="_blank" href="${esc(l.website)}" style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}
+      ${phones.length ? `<div class="tabular" style="color:var(--txt);font-weight:500">${phones.slice(0, 2).map(esc).join(', ')}</div>` : ''}
+      ${emails.length ? `<a target="_blank" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emails[0])}" style="color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(emails[0])}</a>` : ''}
     </div>
-
-    <div class="lead-card-contact">
-      ${!isNoWeb ? `<div class="lead-card-contact-row">${icoWeb}<a target="_blank" href="${esc(l.website)}" style="font-weight:600">${esc(l.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></div>` : ''}
-      ${l.address ? `<div class="lead-card-contact-row" style="color:var(--muted)" title="${esc(l.address)}">${icoPin}<span>${esc(l.address)}</span></div>` : ''}
-      ${phones.length ? `<div class="lead-card-contact-row tabular" style="color:var(--txt);font-weight:600">${icoPhone}<span>${phones.slice(0, 2).map(esc).join(', ')}</span></div>` : ''}
-      ${emails.length ? `<div class="lead-card-contact-row">${icoMail}<a target="_blank" href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emails[0])}">${esc(emails[0])}</a></div>` : ''}
-    </div>
-
-    ${angleSection}
 
     <div class="lead-card-footer">
-      <button onclick="openPitch('leads',${idx})" class="card-cta-dark">${isNoWeb ? 'Pitch Website' : 'Pitch Lead'}</button>
-      ${waDigits ? `<button type="button" class="sec" style="color:var(--ok);background:var(--ok-soft);border-color:rgba(5,150,105,.28);font-weight:600;padding:7px 11px;font-size:12px" onclick="openDirectWhatsApp('leads',${idx})">WhatsApp</button>` : ''}
-      ${phones.length ? `<button type="button" class="sec icon-btn-sm" onclick="openColdCallModal('leads',${idx})" title="Cold Call Script"><svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>` : ''}
-      ${l.socials?.instagram ? `<button type="button" class="sec icon-btn-sm" onclick="openDirectInstaDM('leads',${idx})" title="Instagram DM"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></button>` : ''}
-      <button type="button" class="sec icon-btn-sm" onclick="openOwnerModal('leads',${idx})" title="Find Decision Maker / Owner"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+      <button onclick="openPitch('leads',${idx})" class="card-cta-dark" style="padding:8px 14px;border-radius:9px">Pitch &rarr;</button>
+      ${waDigits ? `<button type="button" class="sec icon-btn-sm" style="width:34px;height:34px" onclick="openDirectWhatsApp('leads',${idx})" title="Quick WhatsApp">${icoWa}</button>` : ''}
     </div>
   </div>`;
 }
@@ -4250,11 +4328,44 @@ function renderLeads() {
     ['Web', sc('Web Discovery')]
   ].filter(([, n]) => n > 0).map(([lbl, n]) => `<span>${lbl}: <strong style="color:var(--txt)">${n}</strong></span>`).join(' &middot; ');
 
-  $('lstats').innerHTML = `<div class="stat"><b>${data.leads.length}</b> Total Leads</div>
-    <div class="stat clickable" onclick="toggleQuickFilter('noweb')" title="Click to filter No Website leads" style="${filterNoWebOnly ? 'border-color:#dc2626;background:#fef2f2' : ''}"><b style="color:#b91c1c">${c('No Website')}</b> No Website</div>
-    <div class="stat clickable" onclick="toggleQuickFilter('whatsapp')" title="Click to filter Phone / WhatsApp leads" style="${filterDirectWA ? 'border-color:#059669;background:#ecfdf5' : ''}"><b style="color:#047857">${data.leads.filter((l) => (l.phones||[]).length).length}</b> Phone / WA</div>
-    <div class="stat clickable" onclick="toggleQuickFilter('email')" title="Click to filter Email leads" style="${filterOnlyEmail ? 'border-color:var(--acc);background:#f0fdfa' : ''}"><b>${data.leads.filter((l) => (l.emails||[]).length).length}</b> With Email</div>
-    ${sourceSummary ? `<div class="stat" style="justify-content:center"><span style="font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)">Sources</span><div style="font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;line-height:1.4">${sourceSummary}</div></div>` : ''}`;
+  $('lstats').innerHTML = `<span class="calm-metric" onclick="clearQuickFilters()"><b>${data.leads.length}</b> Total</span>
+    <span class="calm-sep">&middot;</span>
+    <span class="calm-metric ${filterNoWebOnly ? 'is-on' : ''}" onclick="toggleQuickFilter('noweb')"><b>${c('No Website')}</b> No Website</span>
+    <span class="calm-sep">&middot;</span>
+    <span class="calm-metric ${filterDirectWA ? 'is-on' : ''}" onclick="toggleQuickFilter('whatsapp')"><b>${data.leads.filter((l) => (l.phones||[]).length).length}</b> Phone / WA</span>
+    <span class="calm-sep">&middot;</span>
+    <span class="calm-metric ${filterOnlyEmail ? 'is-on' : ''}" onclick="toggleQuickFilter('email')"><b>${data.leads.filter((l) => (l.emails||[]).length).length}</b> Email</span>`;
+  updateLeadsUnlockBanner();
+}
+
+function updateLeadsUnlockBanner() {
+  const el = $('leadsUnlockBanner');
+  if (!el) return;
+  const locked = Number(window._lastLockedLeads || 0);
+  if (!data.leads.length || (locked <= 0 && currentUser)) {
+    el.style.display = 'none';
+    return;
+  }
+  if (!currentUser) {
+    el.style.display = 'flex';
+    el.innerHTML = `<div>
+      <div style="font-size:14.5px;font-weight:700;color:var(--txt)">${locked > 0 ? '+' + locked + ' more matching leads found' : 'Showing Guest Preview (max 5 leads)'}</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:2px">Create a free account in 10 seconds to unlock more leads, save lists, and export CSV.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="button" class="sec" onclick="openAuthModal('login')">Sign In</button>
+      <button type="button" onclick="openAuthModal('register')">Create Free Account &rarr;</button>
+    </div>`;
+  } else if (locked > 0) {
+    el.style.display = 'flex';
+    el.innerHTML = `<div>
+      <div style="font-size:14.5px;font-weight:700;color:var(--txt)">+${locked} more leads available in this search</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:2px">You reached your Free plan daily limit (10 leads/day). Upgrade to Pro (150/day) or Agency (Unlimited).</div>
+    </div>
+    <button type="button" onclick="openPricingModal()">Upgrade Plan &rarr;</button>`;
+  } else {
+    el.style.display = 'none';
+  }
 }
 
 $('onlyEmail').onchange = renderLeads;
@@ -4298,11 +4409,16 @@ $('goLeads').onclick = async () => {
       else if (m.stage === 'limit_reached') {
         if (getCurrentUserPlan() === 'agency') { log('log', 'Refreshing session quota...'); return; }
         log('log', `${m.msg}`);
-        showToast('Daily lead limit reached. Upgrade to Pro for more leads!');
-        openPricingModal();
+        if (m.requiresAuth || !currentUser) {
+          showToast('Free preview limit reached (5 leads). Create a free account to unlock more!');
+          openAuthModal('register');
+        } else {
+          showToast('Daily lead limit reached. Upgrade to Pro for 150 leads/day!');
+          openPricingModal();
+        }
       }
       else if (m.stage === 'progress') $('bar').style.width = (m.done / m.total * 100) + '%';
-      else if (m.stage === 'result') { data.leads = m.leads; renderLeads(); $('bar').style.width = '100%'; log('log', `Found ${m.leads.length} live leads.`); }
+      else if (m.stage === 'result') { data.leads = m.leads || []; window._lastLockedLeads = Number(m.lockedCount || 0); window._lastTotalFound = Number(m.totalFound || data.leads.length); renderLeads(); $('bar').style.width = '100%'; log('log', window._lastLockedLeads > 0 ? `Showing ${data.leads.length} of ${window._lastTotalFound} leads (${window._lastLockedLeads} locked).` : `Found ${data.leads.length} live leads.`); }
       else if (m.msg) log('log', (m.stage === 'error' ? 'Error: ' : '• ') + m.msg);
     }, leadAbort.signal);
   } catch (e) {
